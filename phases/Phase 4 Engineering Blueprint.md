@@ -23,7 +23,7 @@
 9. [Sub-Phase 4.4: Cross-Platform Developer CLI Architecture (`iconfigly-cli`)](#9-sub-phase-44-cross-platform-developer-cli-architecture-iconfigly-cli)
 10. [Sub-Phase 4.5: Node.js & TypeScript SDK Architecture (`iconfigly-sdk-js`)](#10-sub-phase-45-nodejs--typescript-sdk-architecture-iconfigly-sdk-js)
 11. [Sub-Phase 4.6: Idiomatic Go SDK Architecture (`iconfigly-sdk-go`)](#11-sub-phase-46-idiomatic-go-sdk-architecture-iconfigly-sdk-go)
-12. [Sub-Phase 4.7: Java 21 & Spring Boot 3 Starter SDK Architecture (`iconfigly-sdk-java`)](#12-sub-phase-47-java-21--spring-boot-3-starter-sdk-architecture-iconfigly-sdk-java)
+12. [Sub-Phase 4.7: Java latest & Spring Boot 3 Starter SDK Architecture (`iconfigly-sdk-java`)](#12-sub-phase-47-java-latest--spring-boot-3-starter-sdk-architecture-iconfigly-sdk-java)
 13. [Sub-Phase 4.8: Next.js Web Dashboard Architecture & UI (`iconfigly-web` Phase 4)](#13-sub-phase-48-nextjs-web-dashboard-architecture--ui-iconfigly-web-phase-4)
 14. [Sub-Phase 4.9: Comprehensive Testing Strategy & Phase 4 Verification Checklist](#14-sub-phase-49-comprehensive-testing-strategy--phase-4-verification-checklist)
 
@@ -53,7 +53,7 @@ Phase 4 activates **four new repositories** (`iconfigly-cli`, `iconfigly-sdk-js`
 | **`iconfigly-cli`** | **Activated in Phase 4** | Cross-platform Go CLI (`iconfigly` / alias `icfg`) for terminal login, context inspection, config diffing, temporary access credentials, and `iconfigly run` process injection + heartbeat reporting. |
 | **`iconfigly-sdk-js`** | **Activated in Phase 4** | Zero-dependency TypeScript / Node.js 26 SDK with typed config loading, hot-reload event emitter, and automatic heartbeat timer. |
 | **`iconfigly-sdk-go`** | **Activated in Phase 4** | Idiomatic Go 1.27 SDK with `context.Context` lifecycle management, atomic snapshot swapping, and background heartbeat goroutine. |
-| **`iconfigly-sdk-java`** | **Activated in Phase 4** | Multi-module Maven project (`Java 21`) providing both `iconfigly-client` and `iconfigly-spring-boot-starter` (`PropertySource` + `@ConfigurationProperties` binding + scheduled heartbeat reporter). |
+| **`iconfigly-sdk-java`** | **Activated in Phase 4** | Multi-module Maven project (`Java latest`) providing both `iconfigly-client` and `iconfigly-spring-boot-starter` (`PropertySource` + `@ConfigurationProperties` binding + scheduled heartbeat reporter). |
 | **`iconfigly-docs`** | **Active** | Phase 4 engineering blueprint, CLI reference manual, and SDK integration guides. |
 | **`iconfigly-operator`** | Dormant (Phase 5) | Empty repository placeholder (activated in Phase 5 for Kubernetes CRD & ConfigMap/Secret reconciliation). |
 
@@ -81,8 +81,8 @@ Phase 4 activates **four new repositories** (`iconfigly-cli`, `iconfigly-sdk-js`
 | **ADR-035** | **Thundering Herd Prevention in SDKs** | **Full Jitter on Poll & Heartbeat Intervals ($T_{\text{sleep}} = T_{\text{base}} \pm \text{Uniform}(0, 0.15 \times T_{\text{base}})$)** | If 50 microservice instances start simultaneously after a deployment, fixed 30.0s timers will hit `iconfigly-api` at the exact same millisecond forever. Adding $\pm 15\%$ random jitter spreads requests smoothly over time. | **Fixed interval timers (`setInterval(fn, 30000)`):** Causes periodic CPU and database connection spikes every 30 seconds. |
 | **ADR-036** | **CLI Framework** | **Go `spf13/cobra` + Standard Library `net/http` + `0600` Credential Store** | `cobra` is the industry standard powering `kubectl`, `docker`, `gh`, and `helm`. Pairing it with a strict `0600` permission check on `~/.config/iconfigly/credentials.json` ensures PAT tokens are protected on Linux/macOS/WSL2. | **Node.js CLI (`oclif` / `commander`):** Requires users to have a specific Node.js runtime installed on target servers, whereas Go compiles to a single dependency-free static binary. |
 | **ADR-037** | **Node.js / TypeScript SDK Design** | **Zero-Dependency Native `fetch` + `EventEmitter` (`iconfigly-sdk-js`)** | Node.js 20–26 includes native `fetch` and `AbortSignal.timeout`. Building `iconfigly-sdk-js` with zero runtime `node_modules` dependencies eliminates supply-chain vulnerabilities and keeps bundle size under $15\text{ KB}$. | **Depending on `axios` or `lodash`:** Introduces transitive security advisories and version conflicts in consumer apps. |
-| **ADR-038** | **Java SDK & Spring Boot Integration** | **Java 21 `HttpClient` Core (`iconfigly-client`) + Spring Boot 3 `EnvironmentPostProcessor` (`iconfigly-spring-boot-starter`)** | Enterprise banking and fintech teams heavily use Spring Boot. Providing a native `EnvironmentPostProcessor` injects `iconfigly` configs directly into Spring's `Environment` before beans initialize, so `@Value("${db.pool.max}")` works out of the box! | **Requiring Java developers to manually call `iconfiglyClient.get("KEY")` everywhere:** Breaks standard Spring Boot dependency injection patterns. |
-| **ADR-039** | **Containerized Polyglot Dev & Testing** | **Docker Compose `tools` Profile Services for CLI, JS, Go, and Java SDKs** | Preserves our strict rule that you never need Go, Node.js, or Maven/JDK installed on Windows 11. All 4 new repositories are built and tested inside reproducible Docker containers mounting the workspace. | **Requiring local JDK 21, Maven, and Go installations on Windows:** Breaks environment reproducibility. |
+| **ADR-038** | **Java SDK & Spring Boot Integration** | **Java latest `HttpClient` Core (`iconfigly-client`) + Spring Boot 3 `EnvironmentPostProcessor` (`iconfigly-spring-boot-starter`)** | Enterprise banking and fintech teams heavily use Spring Boot. Providing a native `EnvironmentPostProcessor` injects `iconfigly` configs directly into Spring's `Environment` before beans initialize, so `@Value("${db.pool.max}")` works out of the box! | **Requiring Java developers to manually call `iconfiglyClient.get("KEY")` everywhere:** Breaks standard Spring Boot dependency injection patterns. |
+| **ADR-039** | **Containerized Polyglot Dev & Testing** | **Docker Compose `tools` Profile Services for CLI, JS, Go, and Java SDKs** | Preserves our strict rule that you never need Go, Node.js, or Maven/JDK installed on Windows 11. All 4 new repositories are built and tested inside reproducible Docker containers mounting the workspace. | **Requiring local JDK latest, Maven, and Go installations on Windows:** Breaks environment reproducibility. |
 
 ---
 
@@ -96,7 +96,7 @@ flowchart TD
         CLI["iconfigly-cli\n(iconfigly run / context / pull)"]
         SDKJS["iconfigly-sdk-js\n(Node.js / TypeScript Services)"]
         SDKGO["iconfigly-sdk-go\n(Go Microservices)"]
-        SDKJAVA["iconfigly-sdk-java\n(Java 21 / Spring Boot Services)"]
+        SDKJAVA["iconfigly-sdk-java\n(Java latest / Spring Boot Services)"]
     end
 
     subgraph ControlPlaneAPI["iconfigly-api (Go Modular Monolith)"]
@@ -307,9 +307,9 @@ iconfigly-sdk-go/
 ```
 iconfigly-sdk-java/
 ├── .gitignore
-├── pom.xml                                   # Parent Maven POM (Java 21, Jackson, JUnit 5, Spring Boot 3.4 dependencies)
+├── pom.xml                                   # Parent Maven POM (Java latest, Jackson, JUnit 5, Spring Boot 3.4 dependencies)
 ├── iconfigly-client/
-│   ├── pom.xml                               # Pure Java 21 client module (uses java.net.http.HttpClient)
+│   ├── pom.xml                               # Pure Java latest client module (uses java.net.http.HttpClient)
 │   └── src/
 │       ├── main/java/dev/iconfigly/client/
 │       │   ├── IconfiglyClient.java          # Thread-safe client with AtomicReference<RuntimeBundle>, ETag polling & Closeable
@@ -582,13 +582,13 @@ Instead of copying `.env` files over Slack or pasting production database passwo
 
 ---
 
-## 12. Sub-Phase 4.7: Java 21 & Spring Boot 3 Starter SDK Architecture (`iconfigly-sdk-java`)
+## 12. Sub-Phase 4.7: Java latest & Spring Boot 3 Starter SDK Architecture (`iconfigly-sdk-java`)
 
 ### 12.1 Multi-Module Architecture for Enterprise Java Microservices
 
-Because Java is heavily used in banking and fintech backends (like our `payment-service`, `invoice-service`, and `reconciliation-service` examples), `iconfigly-sdk-java` is structured as a clean two-module Maven project targeting **Java 21**:
+Because Java is heavily used in banking and fintech backends (like our `payment-service`, `invoice-service`, and `reconciliation-service` examples), `iconfigly-sdk-java` is structured as a clean two-module Maven project targeting **Java latest**:
 
-1. **`iconfigly-client`:** Pure Java 21 client using `java.net.http.HttpClient`, `AtomicReference<RuntimeBundle>`, and virtual-thread/daemon `ScheduledExecutorService` timers. Can be used in any plain Java, Quarkus, Micronaut, or Kotlin application.
+1. **`iconfigly-client`:** Pure Java latest client using `java.net.http.HttpClient`, `AtomicReference<RuntimeBundle>`, and virtual-thread/daemon `ScheduledExecutorService` timers. Can be used in any plain Java, Quarkus, Micronaut, or Kotlin application.
 2. **`iconfigly-spring-boot-starter`:** Plug-and-play Spring Boot 3 integration. By simply adding `iconfigly.enabled=true`, `iconfigly.api-url`, `iconfigly.token`, `iconfigly.project`, `iconfigly.service`, and `iconfigly.environment` to `application.yml`, the starter automatically loads the `RuntimeBundle` during Spring Boot bootstrap and maps keys into Spring's `PropertySource`!
 
 ### 12.2 How Spring Property Name Normalization Works (`IconfiglyPropertySource`)
