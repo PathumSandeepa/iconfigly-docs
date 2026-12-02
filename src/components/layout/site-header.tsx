@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ensureGsapRegistered, gsap, REDUCED_MOTION_QUERY, useGSAP } from "@/lib/gsap";
 import { consoleLink, primaryNavigation } from "@/content/navigation";
 import { site } from "@/content/site";
 import { GithubIcon } from "@/components/icons/github-icon";
@@ -11,9 +12,43 @@ import { ButtonLink } from "@/components/ui/button-link";
 
 export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const progressRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(() => {
+    ensureGsapRegistered();
+    if (!progressRef.current) return;
+
+    const mm = gsap.matchMedia();
+    mm.add(REDUCED_MOTION_QUERY, () => {
+      gsap.set(progressRef.current, { scaleX: 0 });
+    });
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(
+        progressRef.current,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: document.documentElement,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.25,
+          },
+        },
+      );
+    });
+
+    return () => mm.revert();
+  });
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-zinc-200/80 bg-white/95 backdrop-blur-md">
+      <div
+        ref={progressRef}
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-gradient-to-r from-brand via-brand to-lime will-change-transform"
+      />
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <AppLink href="/" aria-label={`${site.name} home`}>
