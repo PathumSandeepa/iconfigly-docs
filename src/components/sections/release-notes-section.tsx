@@ -58,11 +58,53 @@ export function ReleaseNotesSection() {
               key={highlight}
               className="flex items-start gap-2.5 rounded-2xl bg-white/10 p-3.5 text-xs text-white backdrop-blur-xs"
             >
-              <ArrowBadge tone="lime" className="size-6 text-ink" />
+              <ArrowBadge tone="lime" className="size-6 shrink-0 text-ink" />
               <span className="leading-snug">{highlight}</span>
             </div>
           ))}
         </div>
+      </div>
+
+      {v2DevelopmentMilestone.metrics && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {v2DevelopmentMilestone.metrics.map((metric) => (
+            <div key={metric.label} className="rounded-2xl border border-ink/15 bg-canvas/40 p-4">
+              <span className="block text-2xl font-bold text-brand">{metric.value}</span>
+              <span className="text-xs font-medium text-ink/70">{metric.label}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div>
+        <h4 className="text-base font-semibold text-ink">Phase 2 Sub-Phase Deliverables (2.0 – 2.10)</h4>
+        <StaggeredContainer
+          selector="[data-v2-deliverable-card]"
+          stagger={0.05}
+          className="mt-4 grid gap-3 sm:grid-cols-2"
+        >
+          {v2DevelopmentMilestone.subPhases.map((sub) => (
+            <div key={sub.id} data-v2-deliverable-card>
+              <Card className="p-4.5 border-ink/20">
+                <CardHeader className="items-center">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-brand">{sub.code}</span>
+                    <span className="rounded-md bg-ink/5 px-2 py-0.5 font-mono text-[11px] text-ink/60">
+                      {sub.scope}
+                    </span>
+                  </div>
+                </CardHeader>
+                <Separator className="bg-ink/10" />
+                <CardContent className="mt-2 gap-2">
+                  <CardTitle className="text-sm font-semibold">{sub.title}</CardTitle>
+                  <CardDescription className="text-xs leading-relaxed text-ink/70">
+                    {sub.deliverable}
+                  </CardDescription>
+                </CardContent>
+              </Card>
+            </div>
+          ))}
+        </StaggeredContainer>
       </div>
 
       <div className="flex flex-col gap-6">
