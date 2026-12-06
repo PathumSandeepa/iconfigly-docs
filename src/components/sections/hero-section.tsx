@@ -87,37 +87,37 @@ export function HeroSection() {
     <section
       ref={sectionRef}
       aria-labelledby="hero-wordmark"
-      className="relative -mx-4 overflow-hidden px-4 pb-16 pt-6 sm:-mx-6 sm:px-6 sm:pb-20 sm:pt-10 lg:-mx-8 lg:px-8 lg:pb-24 lg:pt-12"
+      className="relative flex min-h-[calc(100vh-4rem)] w-full flex-col justify-center overflow-hidden bg-white px-6 py-14 sm:px-10 md:py-20 lg:px-16"
     >
       {/* Centered architectural dot-grid canvas inspired by reference */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-[26rem] max-w-4xl bg-dot-matrix opacity-90 sm:h-[31rem] md:h-[34rem]"
+        className="pointer-events-none absolute inset-0 m-auto h-[30rem] max-w-5xl bg-dot-matrix opacity-95 sm:h-[36rem] md:h-[40rem]"
         style={{
-          maskImage: "radial-gradient(ellipse 72% 72% at 50% 48%, black 52%, transparent 100%)",
-          WebkitMaskImage: "radial-gradient(ellipse 72% 72% at 50% 48%, black 52%, transparent 100%)",
+          maskImage: "radial-gradient(ellipse 72% 72% at 50% 50%, black 52%, transparent 100%)",
+          WebkitMaskImage: "radial-gradient(ellipse 72% 72% at 50% 50%, black 52%, transparent 100%)",
         }}
       />
 
       {/* Soft ambient palette halos */}
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/4 top-16 h-56 w-56 -translate-x-1/2 rounded-full bg-coral/10 blur-3xl"
+        className="pointer-events-none absolute left-1/4 top-1/4 h-72 w-72 -translate-x-1/2 rounded-full bg-coral/10 blur-3xl"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute right-1/4 top-14 h-60 w-60 translate-x-1/2 rounded-full bg-violet/10 blur-3xl"
+        className="pointer-events-none absolute right-1/4 top-1/4 h-72 w-72 translate-x-1/2 rounded-full bg-violet/10 blur-3xl"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-28 h-48 w-64 -translate-x-1/2 rounded-full bg-aqua/8 blur-3xl"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-56 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-aqua/8 blur-3xl"
       />
 
       {/* Top minimal release badge */}
       <div className="relative z-20 flex justify-center">
         <AppLink
           href="/releases"
-          className="inline-flex items-center gap-2 rounded-full border border-zinc-200/90 bg-white/95 px-3.5 py-1.5 text-xs font-medium text-zinc-600 shadow-2xs backdrop-blur-xs transition-colors hover:border-magenta/40 hover:text-ink"
+          className="inline-flex items-center gap-2 rounded-full border border-zinc-200/90 bg-white/95 px-4 py-1.5 text-xs font-medium text-zinc-600 shadow-2xs backdrop-blur-xs transition-colors hover:border-magenta/40 hover:text-ink"
         >
           <span className="relative flex size-2">
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-aqua opacity-75" />
@@ -129,14 +129,14 @@ export function HeroSection() {
         </AppLink>
       </div>
 
-      {/* Centerpiece Wordmark + Weaving Flowing Ribbon */}
-      <div className="relative mx-auto mt-8 flex max-w-6xl flex-col items-center justify-center py-6 sm:mt-10 sm:py-10 md:py-12">
-        {/* Back Ribbon Layer (passes behind wordmark) */}
+      {/* Edge-to-Edge Flowing Ribbon + Centerpiece Wordmark */}
+      <div className="relative -mx-6 my-8 flex items-center justify-center py-8 sm:-mx-10 sm:py-12 md:my-10 md:py-14 lg:-mx-16">
+        {/* Back Ribbon Layer (passes behind wordmark, full viewport bleed) */}
         <svg
           aria-hidden
           viewBox="0 0 1440 280"
           preserveAspectRatio="xMidYMid slice"
-          className="pointer-events-none absolute inset-x-0 top-1/2 z-10 h-44 w-full -translate-y-1/2 overflow-visible sm:h-56 md:h-64"
+          className="pointer-events-none absolute inset-x-0 top-1/2 z-10 h-48 w-full -translate-y-1/2 overflow-visible sm:h-60 md:h-72"
         >
           <defs>
             <linearGradient id={gradId} x1="0" y1="140" x2="1440" y2="140" gradientUnits="userSpaceOnUse">
@@ -149,11 +149,6 @@ export function HeroSection() {
             <filter id={glowId} x="-10%" y="-40%" width="120%" height="180%">
               <feDropShadow dx="0" dy="10" stdDeviation="8" floodColor="#df488e" floodOpacity="0.22" />
             </filter>
-            <clipPath id={weaveClipId}>
-              {/* Segments where the spline weaves in front of the iConfigly. letters */}
-              <rect x="445" y="0" width="142" height="280" />
-              <rect x="700" y="0" width="182" height="280" />
-            </clipPath>
           </defs>
           <path
             ref={backPathRef}
@@ -168,7 +163,7 @@ export function HeroSection() {
         </svg>
 
         {/* Eyebrow + Giant Wordmark Layer */}
-        <div className="relative z-20 inline-flex flex-col items-start px-2">
+        <div className="relative z-20 inline-flex flex-col items-start px-4">
           <span
             ref={eyebrowRef}
             className="mb-1 ml-1 text-sm font-bold tracking-tight text-coral-hover sm:mb-1.5 sm:text-base md:text-xl"
@@ -178,7 +173,7 @@ export function HeroSection() {
           <h1
             id="hero-wordmark"
             ref={wordmarkRef}
-            className="select-none text-[3.75rem] font-extrabold leading-[0.94] tracking-[-0.045em] text-ink sm:text-[5.75rem] md:text-[7.25rem] lg:text-[8.5rem]"
+            className="select-none text-[3.85rem] font-extrabold leading-[0.94] tracking-[-0.045em] text-ink sm:text-[6rem] md:text-[7.75rem] lg:text-[9.25rem]"
           >
             iConfigly.
           </h1>
@@ -189,7 +184,7 @@ export function HeroSection() {
           aria-hidden
           viewBox="0 0 1440 280"
           preserveAspectRatio="xMidYMid slice"
-          className="pointer-events-none absolute inset-x-0 top-1/2 z-30 h-44 w-full -translate-y-1/2 overflow-visible sm:h-56 md:h-64"
+          className="pointer-events-none absolute inset-x-0 top-1/2 z-30 h-48 w-full -translate-y-1/2 overflow-visible sm:h-60 md:h-72"
         >
           <defs>
             <linearGradient id={`${gradId}-front`} x1="0" y1="140" x2="1440" y2="140" gradientUnits="userSpaceOnUse">
@@ -200,7 +195,6 @@ export function HeroSection() {
               <stop offset="100%" stopColor="#7c3aed" />
             </linearGradient>
             <clipPath id={weaveClipId}>
-              {/* Segments where the spline weaves in front of the iConfigly. letters */}
               <rect x="445" y="0" width="142" height="280" />
               <rect x="700" y="0" width="182" height="280" />
             </clipPath>
@@ -220,7 +214,7 @@ export function HeroSection() {
 
       {/* Concise Description + Signature Gradient Pill CTA */}
       <div className="relative z-20 mx-auto flex max-w-2xl flex-col items-center text-center">
-        <p ref={descRef} className="mt-1 text-sm leading-relaxed text-zinc-600 sm:text-base">
+        <p ref={descRef} className="text-sm leading-relaxed text-zinc-600 sm:text-base">
           {site.description}
         </p>
 
@@ -246,7 +240,7 @@ export function HeroSection() {
         {/* Minimal 4-color architecture strip */}
         <div
           ref={pillarsRef}
-          className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-zinc-500"
+          className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-zinc-500"
         >
           {HERO_PILLARS.map((pillar) => (
             <span key={pillar.label} className="inline-flex items-center gap-2">
