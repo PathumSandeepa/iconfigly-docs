@@ -7,6 +7,12 @@ import { site } from "@/content/site";
 import { ArrowBadge } from "@/components/brand/arrow-badge";
 import { ButtonLink } from "@/components/ui/button-link";
 
+const stepBadgeGradients: readonly string[] = [
+  "bg-coral text-white",
+  "bg-magenta text-white",
+  "bg-violet text-white",
+];
+
 export function QuickStartSection() {
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -88,30 +94,48 @@ export function QuickStartSection() {
       ref={sectionRef}
       id="quick-start"
       aria-labelledby="quick-start-heading"
-      className="mt-12 grid scroll-mt-8 gap-8 rounded-[2.5rem] bg-brand p-6 text-white md:grid-cols-2 md:p-10 will-change-transform"
+      className="relative mt-16 grid scroll-mt-8 gap-8 overflow-hidden rounded-[2rem] border border-zinc-200/80 bg-white bg-dot-matrix p-6 text-ink shadow-2xs md:grid-cols-2 md:p-10 will-change-transform"
     >
-      <div data-qs-intro className="flex flex-col items-start gap-5 will-change-transform">
-        <h2 id="quick-start-heading" className="text-3xl font-semibold tracking-tight">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/90 via-white/75 to-coral/5"
+      />
+
+      <div data-qs-intro className="relative z-10 flex flex-col items-start justify-center gap-5 will-change-transform">
+        <span className="inline-flex items-center gap-2 rounded-full border border-aqua/30 bg-aqua/10 px-3 py-1 text-xs font-semibold text-aqua-hover">
+          <span className="size-1.5 rounded-full bg-aqua" />
+          Self-Hosted Docker Stack
+        </span>
+        <h2 id="quick-start-heading" className="text-3xl font-bold tracking-tight text-ink">
           Up and Running in Three Steps
         </h2>
-        <p className="max-w-sm text-sm leading-relaxed text-white/80">
-          iconfigly runs entirely on Docker Compose. No cloud account, no license key and no data leaving your
+        <p className="max-w-sm text-sm leading-relaxed text-zinc-600">
+          iconfigly runs entirely on Docker Compose. No cloud account, no license key, and no data leaving your
           machine.
         </p>
-        <ButtonLink href={site.links.console} variant="lime" size="lg">
+        <ButtonLink href={site.links.console} variant="gradient" size="lg">
+          <ArrowBadge tone="ink" className="size-9" />
           Open Console
-          <ArrowBadge tone="brand" />
         </ButtonLink>
       </div>
-      <ol className="flex flex-col gap-4">
+
+      <ol className="relative z-10 flex flex-col gap-4">
         {quickStartSteps.map((step, index) => (
-          <li key={step.title} data-qs-step className="flex items-start gap-4 will-change-transform">
-            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-lime text-sm font-bold text-ink">
+          <li
+            key={step.title}
+            data-qs-step
+            className="flex items-start gap-4 rounded-2xl border border-zinc-200/80 bg-white/95 p-4 shadow-2xs will-change-transform"
+          >
+            <span
+              className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold shadow-xs ${
+                stepBadgeGradients[index] ?? "bg-hero-gradient text-white"
+              }`}
+            >
               {index + 1}
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <span className="text-sm font-semibold">{step.title}</span>
-              <code className="block overflow-x-auto rounded-xl bg-ink px-4 py-3 font-mono text-sm text-lime">
+              <span className="text-sm font-semibold text-ink">{step.title}</span>
+              <code className="block overflow-x-auto rounded-xl bg-ink px-4 py-3 font-mono text-sm text-aqua">
                 {step.command}
               </code>
             </div>

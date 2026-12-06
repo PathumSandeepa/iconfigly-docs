@@ -12,11 +12,11 @@ import {
 import { FeatureIcon } from "@/components/icons/feature-icon";
 import { cn } from "@/lib/utils";
 
-const chipClassName = "rounded-xl bg-white text-xs font-medium text-ink";
+const chipClassName = "rounded-xl bg-white text-xs font-medium text-ink shadow-2xs ring-1 ring-zinc-200/70";
 
 const levelDot: Record<AccessLevel, string> = {
-  write: "bg-brand",
-  read: "bg-ink/50",
+  write: "bg-aqua",
+  read: "bg-magenta/70",
   none: "bg-ink/15",
 };
 
@@ -26,12 +26,22 @@ const levelLabel: Record<AccessLevel, string> = {
   none: "None",
 };
 
+const tierStyles: readonly string[] = [
+  "text-coral-hover",
+  "text-magenta",
+  "text-violet",
+  "text-aqua-hover",
+];
+
 function CatalogVisualContent() {
   return (
     <div className="flex flex-col gap-2">
       <div className="grid grid-cols-4 gap-1.5">
-        {environmentTiers.map((tier) => (
-          <span key={tier} className={cn(chipClassName, "py-1.5 text-center font-semibold text-brand")}>
+        {environmentTiers.map((tier, index) => (
+          <span
+            key={tier}
+            className={cn(chipClassName, "py-1.5 text-center font-semibold", tierStyles[index] ?? "text-coral-hover")}
+          >
             {tier}
           </span>
         ))}
@@ -39,10 +49,10 @@ function CatalogVisualContent() {
       {sampleResources.map((resource) => (
         <div key={resource.name} className={cn(chipClassName, "flex items-center justify-between gap-2 px-3 py-2")}>
           <span className="flex min-w-0 items-center gap-2">
-            <FeatureIcon name={resource.icon} className="size-4 shrink-0 text-brand" />
+            <FeatureIcon name={resource.icon} className="size-4 shrink-0 text-coral-hover" />
             <span className="truncate">{resource.name}</span>
           </span>
-          <span className="text-[10px] font-semibold text-brand">{resource.kind}</span>
+          <span className="text-[10px] font-semibold text-magenta">{resource.kind}</span>
         </div>
       ))}
     </div>
@@ -54,19 +64,19 @@ function AccessVisualContent() {
     <div className="grid grid-cols-[auto_repeat(3,minmax(0,1fr))] gap-1.5">
       <span aria-hidden />
       {accessColumns.map((column) => (
-        <span key={column} className={cn(chipClassName, "py-1.5 text-center font-semibold text-brand")}>
+        <span key={column} className="rounded-xl bg-white/95 py-1.5 text-center text-xs font-semibold text-ink shadow-2xs">
           {column}
         </span>
       ))}
       {accessRows.map((row) => (
         <div key={row.team} className="contents">
-          <span className={cn(chipClassName, "flex items-center whitespace-nowrap px-2.5 py-2 font-semibold")}>
+          <span className="flex items-center whitespace-nowrap rounded-xl bg-white/95 px-2.5 py-2 text-xs font-semibold text-ink shadow-2xs">
             {row.team}
           </span>
           {row.levels.map((level, index) => (
             <span
               key={accessColumns[index]}
-              className={cn(chipClassName, "flex items-center justify-center gap-1 px-1 py-2 text-[11px]")}
+              className="flex items-center justify-center gap-1 rounded-xl bg-white/95 px-1 py-2 text-[11px] font-medium text-ink shadow-2xs"
             >
               <span className={cn("size-1.5 rounded-full", levelDot[level])} />
               {levelLabel[level]}
@@ -87,11 +97,11 @@ function AuditVisualContent() {
             <span>{entry.action}</span>
             <span className="font-mono text-ink/50">{entry.hash}…</span>
           </div>
-          {index < auditChain.length - 1 && <Link2 aria-hidden className="size-4 text-white" />}
+          {index < auditChain.length - 1 && <Link2 aria-hidden className="size-4 text-aqua-hover" />}
         </div>
       ))}
-      <span className={cn(chipClassName, "mt-1 flex items-center justify-center gap-1.5 py-2 font-semibold text-brand")}>
-        <CircleCheck aria-hidden className="size-4" />
+      <span className={cn(chipClassName, "mt-1 flex items-center justify-center gap-1.5 py-2 font-semibold text-aqua-hover")}>
+        <CircleCheck aria-hidden className="size-4 text-aqua" />
         Chain verified
       </span>
     </div>

@@ -2,15 +2,20 @@ import { ArrowUpLeft, ArrowUpRight } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const arrowBadgeVariants = cva("inline-flex size-10 shrink-0 items-center justify-center rounded-full", {
+const arrowBadgeVariants = cva("inline-flex size-10 shrink-0 items-center justify-center rounded-full transition-transform duration-200", {
   variants: {
     tone: {
       lime: "bg-lime text-ink",
       brand: "bg-brand text-white",
+      coral: "bg-coral text-white",
+      magenta: "bg-magenta text-white",
+      aqua: "bg-aqua text-white",
+      gradient: "bg-hero-gradient text-white",
+      ink: "bg-ink text-white",
     },
   },
   defaultVariants: {
-    tone: "lime",
+    tone: "gradient",
   },
 });
 
