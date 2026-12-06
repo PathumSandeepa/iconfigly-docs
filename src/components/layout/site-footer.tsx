@@ -6,7 +6,7 @@ import { AppLink } from "@/components/ui/app-link";
 export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-zinc-200 bg-zinc-50/50 py-14">
-      <div className="mx-auto w-full max-w-[96rem] px-6 sm:px-10 lg:px-16">
+      <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-20">
         <div className="grid gap-8 md:grid-cols-4">
           <div className="flex flex-col gap-3 md:col-span-2">
             <Logo name={site.name} />

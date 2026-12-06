@@ -48,7 +48,7 @@ export function SiteHeader() {
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-hero-gradient will-change-transform"
       />
-      <div className="mx-auto flex h-16 w-full max-w-[96rem] items-center justify-between px-6 sm:px-10 lg:px-16">
+      <div className="flex h-16 w-full items-center justify-between px-6 sm:px-10 lg:px-14 xl:px-20">
         <div className="flex items-center gap-4">
           <AppLink href="/" aria-label={`${site.name} home`}>
             <Logo name={site.name} />
