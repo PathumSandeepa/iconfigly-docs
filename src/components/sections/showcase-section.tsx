@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { ensureGsapRegistered, gsap, REDUCED_MOTION_QUERY, useGSAP } from "@/lib/gsap";
 import { showcaseTiles } from "@/content/showcase";
 import { ShowcaseTile } from "@/components/sections/showcase-tile";
 
 export function ShowcaseSection() {
   const containerRef = useRef<HTMLElement>(null);
+  const gradId = useId().replace(/:/g, "");
 
   useGSAP(
     () => {
@@ -62,12 +63,36 @@ export function ShowcaseSection() {
     <section
       ref={containerRef}
       aria-label="Product highlights"
-      className="flex items-center justify-center gap-3 pb-16 md:gap-5"
+      className="relative flex items-center justify-center gap-3 pb-16 md:gap-5"
     >
+      {/* Subtle flowing spline echoing hero ribbon behind showcase tiles */}
+      <svg
+        aria-hidden
+        viewBox="0 0 1200 180"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 h-36 w-full -translate-y-1/2 opacity-40"
+      >
+        <defs>
+          <linearGradient id={gradId} x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stopColor="#f47463" />
+            <stop offset="45%" stopColor="#df488e" />
+            <stop offset="75%" stopColor="#7c3aed" />
+            <stop offset="100%" stopColor="#06b6d4" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M -20 110 C 200 20, 380 170, 600 85 C 820 0, 1000 160, 1220 65"
+          fill="none"
+          stroke={`url(#${gradId})`}
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </svg>
+
       {showcaseTiles.map((tile) => (
         <div
           key={tile.id}
-          className="showcase-tile-item flex flex-1 min-w-0 will-change-transform transition-transform duration-300 ease-out hover:-translate-y-1.5"
+          className="showcase-tile-item flex min-w-0 flex-1 will-change-transform transition-transform duration-300 ease-out hover:-translate-y-1.5"
         >
           <ShowcaseTile tile={tile} />
         </div>

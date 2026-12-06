@@ -47,14 +47,14 @@ export function SiteHeader() {
       <div
         ref={progressRef}
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-gradient-to-r from-brand via-brand to-lime will-change-transform"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-hero-gradient will-change-transform"
       />
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <AppLink href="/" aria-label={`${site.name} home`}>
             <Logo name={site.name} />
           </AppLink>
-          <span className="hidden rounded-full border border-brand/20 bg-brand/5 px-2.5 py-0.5 text-[11px] font-semibold text-brand sm:inline-block">
+          <span className="hidden rounded-full border border-magenta/25 bg-magenta/8 px-2.5 py-0.5 text-[11px] font-semibold text-magenta sm:inline-block">
             v1.0 GA
           </span>
         </div>
@@ -81,7 +81,7 @@ export function SiteHeader() {
           </AppLink>
           <ButtonLink href={consoleLink.href} size="default" className="text-xs">
             {consoleLink.label}
-            <ArrowUpRight aria-hidden className="size-4 text-brand" strokeWidth={2.5} />
+            <ArrowUpRight aria-hidden className="size-4 text-magenta" strokeWidth={2.5} />
           </ButtonLink>
           <button
             type="button"
