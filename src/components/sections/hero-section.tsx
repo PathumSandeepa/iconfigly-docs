@@ -65,7 +65,7 @@ export function HeroSection() {
       aria-labelledby="hero-heading"
       className="relative flex min-h-[calc(100vh-4rem)] w-full flex-col justify-between overflow-hidden bg-white px-6 pb-8 pt-6 sm:px-12 sm:pb-10 sm:pt-8 lg:px-20 xl:px-24"
     >
-      {/* Subtle architectural dot-matrix backdrop across the full stage */}
+      {/* Subtle architectural dot-matrix backdrop */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-dot-matrix opacity-45"
@@ -87,12 +87,12 @@ export function HeroSection() {
         </span>
       </div>
 
-      {/* Main Hero Collage Stage — expansive across full viewport */}
-      <div className="relative z-10 my-auto flex w-full flex-col items-center justify-center py-6 md:py-8">
+      {/* Main Hero Collage Stage — loosened rows with generous breathing room */}
+      <div className="relative z-10 my-auto flex w-full flex-col items-center justify-center py-8 md:py-10">
         {/* Warm orange ambient under-glow */}
         <div
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-[85%] max-w-6xl -translate-x-1/2 -translate-y-1/2 rounded-full bg-signal/20 blur-3xl"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-96 w-[88%] max-w-6xl -translate-x-1/2 -translate-y-1/2 rounded-full bg-signal/16 blur-3xl"
         />
 
         {/* Balanced left/right floating accent dots */}
@@ -107,31 +107,31 @@ export function HeroSection() {
           iconfigly control plane — Self-Hosted Internal Developer Platform
         </h1>
 
-        <div className="relative flex flex-col items-center lg:scale-[1.06] xl:scale-[1.16] 2xl:scale-[1.24]">
+        <div className="relative flex flex-col items-center gap-3.5 sm:gap-5 md:gap-6">
           {/* ROW 1: [ iconfigly ] =====orange===== ( vector cube ) ( amber orb ) */}
           <div
             ref={row1Ref}
-            className="relative z-20 flex items-center justify-center drop-shadow-[0_22px_36px_rgba(255,72,0,0.22)]"
+            className="relative z-20 flex items-center justify-center drop-shadow-[0_20px_34px_rgba(255,72,0,0.18)]"
           >
-            <div className="relative flex items-center rounded-full bg-signal p-1 pr-0 shadow-sm">
-              <div className="relative z-10 flex h-16 items-center rounded-full border-2 border-signal bg-white px-7 sm:h-22 sm:px-11 md:h-26 md:px-14 lg:h-28 lg:px-16">
-                <span className="text-[2.25rem] font-extrabold leading-none tracking-[-0.045em] text-ink sm:text-[3.5rem] md:text-[4.5rem] lg:text-[5.25rem]">
+            <div className="relative flex items-center rounded-full bg-signal p-1.5 pr-1.5 shadow-sm">
+              <div className="relative z-10 flex h-16 items-center rounded-full border-2 border-signal bg-white px-8 sm:h-22 sm:px-12 md:h-26 md:px-16 lg:h-28 lg:px-20">
+                <span className="pb-1 text-[2.15rem] font-extrabold leading-[1.1] tracking-[-0.04em] text-ink sm:text-[3.35rem] md:text-[4.35rem] lg:text-[5rem]">
                   iconfigly
                 </span>
               </div>
 
               {/* Generous orange connector bridge */}
-              <div className="hidden h-16 w-12 bg-signal sm:block sm:h-22 sm:w-20 md:h-26 md:w-28 lg:h-28 lg:w-36" />
+              <div className="hidden h-16 w-12 bg-signal sm:block sm:h-22 sm:w-20 md:h-26 md:w-28 lg:h-28 lg:w-40" />
 
-              <div className="relative flex h-16 items-center rounded-full bg-gradient-to-r from-white via-[#ffe8c2] to-amber pl-1 pr-2 sm:h-22 sm:pr-4 md:h-26 md:pr-5 lg:h-28 lg:pr-6">
-                <div className="flex size-14 items-center justify-center rounded-full border-2 border-signal/70 bg-white shadow-xs sm:size-20 md:size-24 lg:size-26">
-                  <svg viewBox="0 0 40 40" className="size-8 sm:size-11 md:size-13 lg:size-14" fill="none" aria-hidden>
+              <div className="relative flex h-16 items-center gap-2.5 rounded-full bg-gradient-to-r from-white via-[#ffe8c2] to-amber pl-1.5 pr-2.5 sm:h-22 sm:gap-3.5 sm:pr-4 md:h-26 md:pr-5 lg:h-28 lg:pr-6">
+                <div className="flex size-14 items-center justify-center rounded-full border-2 border-signal/70 bg-white shadow-xs sm:size-19 md:size-23 lg:size-25">
+                  <svg viewBox="0 0 40 40" className="size-8 sm:size-11 md:size-13" fill="none" aria-hidden>
                     <path d="M20 7L31 13V26L20 32L9 26V13L20 7Z" fill="#dbeafe" stroke="#3b82f6" strokeWidth="1.5" />
                     <path d="M20 7V19.5M31 13L20 19.5M9 13L20 19.5" stroke="#3b82f6" strokeWidth="1.4" />
                     <rect x="18" y="17.5" width="4" height="4" fill="#ffffff" stroke="#3b82f6" strokeWidth="1.2" />
                   </svg>
                 </div>
-                <div className="ml-2 hidden size-12 rounded-full bg-gradient-to-br from-[#fde68a] via-amber to-signal opacity-95 sm:block sm:size-16 md:size-20 lg:size-22" />
+                <div className="hidden size-12 rounded-full bg-gradient-to-br from-[#fde68a] via-amber to-signal opacity-95 sm:block sm:size-16 md:size-20 lg:size-22" />
               </div>
             </div>
           </div>
@@ -139,18 +139,18 @@ export function HeroSection() {
           {/* ROW 2: ( control (amber orb) )   [ dark speech bubble: iconfigly Core ] */}
           <div
             ref={row2Ref}
-            className="relative z-20 -mt-2 flex flex-wrap items-center justify-center gap-3 sm:-mt-3 sm:gap-5"
+            className="relative z-20 flex flex-wrap items-center justify-center gap-4 sm:gap-7 md:gap-9"
           >
-            <div className="flex h-15 items-center gap-3.5 rounded-full bg-amber-pill pl-7 pr-2 shadow-[0_16px_30px_-10px_rgba(255,72,0,0.45)] sm:h-20 sm:pl-10 sm:pr-2.5 md:h-24 md:pl-14">
-              <span className="text-[1.85rem] font-extrabold leading-none tracking-[-0.035em] text-white sm:text-[3rem] md:text-[3.75rem] lg:text-[4.25rem]">
+            <div className="flex h-15 items-center gap-4 rounded-full bg-amber-pill pl-8 pr-2.5 shadow-[0_14px_28px_-10px_rgba(255,72,0,0.4)] sm:h-20 sm:gap-5 sm:pl-11 sm:pr-3 md:h-24 md:pl-14">
+              <span className="text-[1.85rem] font-extrabold leading-none tracking-[-0.03em] text-white sm:text-[2.85rem] md:text-[3.5rem] lg:text-[4rem]">
                 control
               </span>
-              <span className="flex size-11 items-center justify-center rounded-full bg-white shadow-inner sm:size-15 md:size-19">
+              <span className="flex size-11 items-center justify-center rounded-full bg-white shadow-inner sm:size-15 md:size-18">
                 <span className="size-5 rounded-full bg-gradient-to-br from-[#fef08a] via-amber to-signal shadow-xs sm:size-7 md:size-8" />
               </span>
             </div>
 
-            <div className="relative flex h-15 items-center rounded-full rounded-bl-sm bg-gradient-to-r from-ink via-[#26262a] to-[#52525b] px-3.5 shadow-md sm:h-20 sm:px-5 md:h-24 lg:px-6">
+            <div className="relative flex h-15 items-center rounded-full rounded-bl-sm bg-gradient-to-r from-ink via-[#26262a] to-[#52525b] px-3.5 shadow-md sm:h-20 sm:px-5 md:h-24 md:px-6">
               <div className="flex items-center gap-3 rounded-full bg-white px-4 py-2 shadow-xs sm:px-5 sm:py-2.5 md:px-6 md:py-3">
                 <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-signal text-white sm:size-9">
                   <Layers className="size-4 sm:size-5" />
@@ -165,41 +165,40 @@ export function HeroSection() {
           </div>
 
           {/* ROW 3: ( (catalog icon) ===orange=== [ plane. ] ) + aligned dashed arrow */}
-          <div ref={row3Ref} className="relative z-20 -mt-2 flex items-center justify-center sm:-mt-3">
-            <div className="relative flex items-center rounded-full bg-signal p-1.5 shadow-[0_16px_30px_-10px_rgba(255,72,0,0.42)]">
-              <div className="flex h-13 items-center pl-2 pr-4 sm:h-18 sm:pl-3 sm:pr-6 md:h-21 md:pr-8">
+          <div ref={row3Ref} className="relative z-20 flex items-center justify-center">
+            <div className="relative flex items-center rounded-full bg-signal p-1.5 shadow-[0_14px_28px_-10px_rgba(255,72,0,0.38)]">
+              <div className="flex h-14 items-center pl-2.5 pr-4 sm:h-18 sm:pl-4 sm:pr-7 md:h-22 md:pr-9">
                 <span className="flex size-10 items-center justify-center rounded-full border-2 border-white/90 text-white sm:size-14 md:size-16">
                   <Presentation className="size-5 sm:size-6 md:size-7" />
                 </span>
               </div>
 
-              <div className="relative flex h-13 items-center rounded-full bg-white px-7 shadow-xs sm:h-18 sm:px-11 md:h-21 md:px-14">
-                <span className="bg-gradient-to-r from-ink via-ink to-zinc-400 bg-clip-text text-[2rem] font-extrabold leading-none tracking-[-0.04em] text-transparent sm:text-[3.25rem] md:text-[4rem]">
+              <div className="relative flex h-14 items-center rounded-full bg-white px-8 shadow-xs sm:h-18 sm:px-12 md:h-22 md:px-16">
+                <span className="bg-gradient-to-r from-ink via-ink to-zinc-400 bg-clip-text text-[2rem] font-extrabold leading-none tracking-[-0.035em] text-transparent sm:text-[3.1rem] md:text-[3.85rem]">
                   plane.
                 </span>
-                {/* Amber dot right on the pill edge */}
                 <span
                   aria-hidden
                   className="absolute -right-1.5 top-1/2 size-3.5 -translate-y-1/2 rounded-full bg-gradient-to-br from-[#fde047] to-signal shadow-xs"
                 />
               </div>
 
-              {/* Dashed technical callout curve starting outside right edge and pointing cleanly to Row 4 */}
+              {/* Dashed technical callout curve linking Row 3 right edge cleanly down to Row 4 */}
               <svg
                 aria-hidden
-                viewBox="0 0 96 92"
+                viewBox="0 0 112 118"
                 fill="none"
-                className="pointer-events-none absolute -right-20 top-1/2 hidden h-24 w-24 sm:block"
+                className="pointer-events-none absolute -right-22 top-1/2 hidden h-28 w-28 sm:block md:-right-26 md:h-32 md:w-32"
               >
                 <path
-                  d="M 4 8 H 44 C 66 8, 76 20, 76 42 V 56 C 76 74, 66 82, 44 82 H 6"
+                  d="M 4 10 H 56 C 80 10, 92 24, 92 48 V 78 C 92 98, 80 108, 56 108 H 8"
                   stroke="#71717a"
                   strokeWidth="1.6"
                   strokeDasharray="4 4"
                   strokeLinecap="round"
                 />
                 <path
-                  d="M 13 77 L 4 82 L 13 87"
+                  d="M 16 102 L 6 108 L 16 114"
                   stroke="#52525b"
                   strokeWidth="1.6"
                   strokeLinecap="round"
@@ -209,20 +208,20 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* ROW 4: Bottom 3 touching circular nodes inside orange track */}
-          <div ref={row4Ref} className="relative z-10 -mt-2 flex items-center justify-center sm:-mt-3">
-            <div className="flex items-center gap-1 rounded-full bg-signal p-1.5 shadow-[0_20px_36px_-12px_rgba(255,72,0,0.45)]">
-              <div className="flex size-13 items-center justify-center rounded-full bg-sand sm:size-17 md:size-20">
+          {/* ROW 4: Bottom 3 spaced circular nodes inside orange pill track */}
+          <div ref={row4Ref} className="relative z-10 flex items-center justify-center">
+            <div className="flex items-center gap-2 rounded-full bg-signal p-2 shadow-[0_18px_32px_-12px_rgba(255,72,0,0.4)] sm:gap-3 sm:p-2.5">
+              <div className="flex size-13 items-center justify-center rounded-full bg-sand sm:size-17 md:size-19">
                 <span className="flex size-8 items-center justify-center rounded-md bg-ink text-xs font-extrabold leading-none text-white sm:size-10">
                   iC.
                 </span>
               </div>
-              <div className="flex size-13 items-center justify-center rounded-full bg-ink sm:size-17 md:size-20">
+              <div className="flex size-13 items-center justify-center rounded-full bg-ink sm:size-17 md:size-19">
                 <span className="relative flex size-9 items-center justify-center rounded-full border border-zinc-700 sm:size-12">
                   <span className="absolute left-2 top-2 size-2.5 rounded-full bg-white" />
                 </span>
               </div>
-              <div className="flex size-13 items-center justify-center rounded-full bg-white sm:size-17 md:size-20">
+              <div className="flex size-13 items-center justify-center rounded-full bg-white sm:size-17 md:size-19">
                 <svg viewBox="0 0 32 32" className="size-7 sm:size-8" fill="none" aria-hidden>
                   <path d="M22 8C15 10 12 16 22 24" stroke="#141416" strokeWidth="1.8" strokeLinecap="round" />
                   <path d="M8 16H14" stroke="#71717a" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2 2" />
