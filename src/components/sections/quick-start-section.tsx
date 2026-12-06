@@ -79,7 +79,7 @@ export function QuickStartSection() {
       aria-labelledby="quick-start-heading"
       className="relative w-full scroll-mt-8 overflow-hidden bg-white py-16 text-ink md:py-24"
     >
-      <div className="relative z-10 grid w-full gap-10 px-6 sm:px-10 lg:grid-cols-12 lg:items-center lg:px-14 xl:px-20">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-10 px-6 sm:px-10 lg:grid-cols-12 lg:items-center lg:px-14">
         <div data-qs-intro className="flex flex-col items-start gap-5 lg:col-span-5 will-change-transform">
           <span className="inline-flex items-center gap-2 rounded-full border border-mint/30 bg-mint/12 px-3 py-1 text-xs font-bold text-mint-hover">
             <span className="size-1.5 rounded-full bg-mint" />

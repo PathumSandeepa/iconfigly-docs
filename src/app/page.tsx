@@ -4,7 +4,6 @@ import { PageLayout } from "@/components/layout/page-layout";
 import { CapabilitiesSection } from "@/components/sections/capabilities-section";
 import { ClosingSection } from "@/components/sections/closing-section";
 import { EditorialStatementBand } from "@/components/sections/editorial-statement-band";
-import { EditorialTooltipBand } from "@/components/sections/editorial-tooltip-band";
 import { HeroSection } from "@/components/sections/hero-section";
 import { QuickStartSection } from "@/components/sections/quick-start-section";
 import { SecuritySection } from "@/components/sections/security-section";
@@ -28,12 +27,11 @@ export default function HomePage() {
         <ShowcaseSection />
         <SecuritySection />
         <CapabilitiesSection />
-        <EditorialTooltipBand />
 
-        {/* Full-bleed Architecture & Engineering Band */}
+        {/* Full-bleed Architecture & Engineering Band with balanced margins */}
         <ScrollScrubBand yOffset={30} initialScale={0.985} scrub={0.8}>
-          <section className="relative w-full overflow-hidden bg-white py-16 md:py-24">
-            <div className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20">
+          <section className="relative w-full overflow-hidden border-t border-zinc-200/80 bg-white py-16 md:py-24">
+            <div className="relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-14">
               <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                 <div className="max-w-2xl">
                   <span className="text-xs font-bold uppercase tracking-wider text-signal">
@@ -112,7 +110,7 @@ export default function HomePage() {
           </section>
         </ScrollScrubBand>
 
-        {/* Full-bleed Obsidian Ink v2.0 Milestone Band */}
+        {/* Full-bleed Obsidian Ink v2.0 Milestone Band with balanced margins */}
         <ScrollScrubBand yOffset={30} initialScale={0.985} scrub={0.8}>
           <section className="relative w-full overflow-hidden bg-ink bg-dot-matrix-dark py-20 text-white md:py-24">
             <div
@@ -124,7 +122,7 @@ export default function HomePage() {
               className="pointer-events-none absolute right-0 -bottom-24 size-96 rounded-full bg-amber/20 blur-3xl"
             />
 
-            <div className="relative z-10 flex w-full flex-col gap-10 px-6 sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:px-14 xl:px-20">
+            <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-10 px-6 sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:px-14">
               <div className="max-w-2xl">
                 <div className="flex items-center gap-3">
                   <span className="inline-flex items-center gap-1.5 rounded-md bg-live px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">
@@ -160,7 +158,7 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2 lg:w-[30rem]">
+              <div className="grid gap-3 sm:grid-cols-2 lg:w-[28rem]">
                 {V2_SCOPE_PILLS.map((item) => (
                   <div
                     key={item.label}
