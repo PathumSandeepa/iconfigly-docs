@@ -3,8 +3,11 @@ import { ScrollScrubBand, StaggeredContainer } from "@/components/brand/animated
 import { PageLayout } from "@/components/layout/page-layout";
 import { CapabilitiesSection } from "@/components/sections/capabilities-section";
 import { ClosingSection } from "@/components/sections/closing-section";
+import { EditorialStatementBand } from "@/components/sections/editorial-statement-band";
+import { EditorialTooltipBand } from "@/components/sections/editorial-tooltip-band";
 import { HeroSection } from "@/components/sections/hero-section";
 import { QuickStartSection } from "@/components/sections/quick-start-section";
+import { SecuritySection } from "@/components/sections/security-section";
 import { ShowcaseSection } from "@/components/sections/showcase-section";
 import { AppLink } from "@/components/ui/app-link";
 import { Badge } from "@/components/ui/badge";
@@ -21,13 +24,16 @@ export default function HomePage() {
     <PageLayout>
       <div className="flex w-full flex-col">
         <HeroSection />
+        <EditorialStatementBand />
         <ShowcaseSection />
+        <SecuritySection />
         <CapabilitiesSection />
+        <EditorialTooltipBand />
 
         {/* Full-bleed Architecture & Engineering Band */}
         <ScrollScrubBand yOffset={30} initialScale={0.985} scrub={0.8}>
-          <section className="relative w-full overflow-hidden border-y border-zinc-200/80 bg-canvas py-16 md:py-24">
-            <div className="relative z-10 mx-auto w-full max-w-[96rem] px-6 sm:px-10 lg:px-16">
+          <section className="relative w-full overflow-hidden bg-white py-16 md:py-24">
+            <div className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20">
               <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                 <div className="max-w-2xl">
                   <span className="text-xs font-bold uppercase tracking-wider text-signal">
@@ -59,7 +65,7 @@ export default function HomePage() {
               >
                 <div
                   data-home-adr
-                  className="rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-2xs transition-colors hover:border-signal/60"
+                  className="rounded-3xl border border-zinc-200/90 bg-canvas p-6 shadow-2xs transition-colors hover:border-signal/60"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs font-bold text-signal">ADR-001 / ADR-002</span>
@@ -74,7 +80,7 @@ export default function HomePage() {
 
                 <div
                   data-home-adr
-                  className="rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-2xs transition-colors hover:border-amber/70"
+                  className="rounded-3xl border border-zinc-200/90 bg-canvas p-6 shadow-2xs transition-colors hover:border-amber/70"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs font-bold text-amber-700">ADR-003 / ADR-004</span>
@@ -89,7 +95,7 @@ export default function HomePage() {
 
                 <div
                   data-home-adr
-                  className="rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-2xs transition-colors hover:border-mint/60"
+                  className="rounded-3xl border border-zinc-200/90 bg-canvas p-6 shadow-2xs transition-colors hover:border-mint/60"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs font-bold text-mint-hover">ADR-009 / ADR-010</span>
@@ -118,7 +124,7 @@ export default function HomePage() {
               className="pointer-events-none absolute right-0 -bottom-24 size-96 rounded-full bg-amber/20 blur-3xl"
             />
 
-            <div className="relative z-10 mx-auto flex w-full max-w-[96rem] flex-col gap-10 px-6 sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:px-16">
+            <div className="relative z-10 flex w-full flex-col gap-10 px-6 sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:px-14 xl:px-20">
               <div className="max-w-2xl">
                 <div className="flex items-center gap-3">
                   <span className="inline-flex items-center gap-1.5 rounded-md bg-live px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">
@@ -154,7 +160,7 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2 lg:w-[28rem]">
+              <div className="grid gap-3 sm:grid-cols-2 lg:w-[30rem]">
                 {V2_SCOPE_PILLS.map((item) => (
                   <div
                     key={item.label}
