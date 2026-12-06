@@ -67,7 +67,7 @@ export function ShowcaseSection() {
       aria-label="Unified control plane workbench"
       className="relative w-full border-y border-zinc-200/80 bg-white py-16 md:py-24"
     >
-      <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-20">
+      <div className="mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-14">
         {/* Top Full-Width Header */}
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-3xl">

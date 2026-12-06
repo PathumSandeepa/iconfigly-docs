@@ -20,7 +20,7 @@ export function CapabilitiesSection() {
       aria-labelledby="capabilities-heading"
       className="relative w-full scroll-mt-24 bg-white py-16 md:py-24"
     >
-      <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-20">
+      <div className="mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-14">
         {/* Section Heading */}
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">

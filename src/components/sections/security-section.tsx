@@ -1,53 +1,68 @@
-import { KeyRound, Lock, ShieldAlert, ShieldCheck } from "lucide-react";
+import { CheckCircle2, KeyRound, Lock, ShieldAlert, ShieldCheck } from "lucide-react";
 
-const SECURITY_PILLARS = [
+const SECURITY_LAYERS = [
   {
-    step: "01",
+    layer: "01",
     title: "Argon2id + Revocable Sessions",
-    badge: "HttpOnly · SameSite=Lax · CSRF",
+    tag: "HttpOnly · SameSite=Lax · CSRF",
     summary:
-      "Browser sessions store only SHA-256 digests in PostgreSQL—allowing instant server-side revocation the moment a team member changes roles.",
+      "Browser sessions store only SHA-256 digests in PostgreSQL—allowing instant server-side revocation on role changes or offboarding.",
     icon: KeyRound,
-    toneClass: "bg-signal text-white",
-    badgeClass: "border-signal/30 bg-signal/15 text-signal",
+    iconBg: "bg-signal text-white",
+    tagClass: "border-signal/25 bg-signal/10 text-signal",
   },
   {
-    step: "02",
+    layer: "02",
     title: "Scoped RBAC & Separation of Duties",
-    badge: "approver != requester",
+    tag: "approver != requester",
     summary:
-      "authz.Can evaluates permissions down the Org → Project → Env tree while Domain invariants block self-approval in governed production environments.",
+      "authz.Can evaluates permissions down Org → Project → Env while Domain invariants forbid self-approval in governed environments.",
     icon: Lock,
-    toneClass: "bg-amber text-ink",
-    badgeClass: "border-amber/30 bg-amber/15 text-amber",
+    iconBg: "bg-amber text-ink",
+    tagClass: "border-amber/35 bg-amber/15 text-amber-800",
   },
   {
-    step: "03",
-    title: "AES-256-GCM + OpenBao Secret Pointers",
-    badge: "Zero Plaintext Secrets",
+    layer: "03",
+    title: "AES-256-GCM + OpenBao Secret Refs",
+    tag: "Zero Plaintext Secrets",
     summary:
-      "Config versions never hold raw passwords—sensitive credentials resolve via openbao:// URI pointers, and webhook keys use AES-256-GCM 12-byte nonces.",
+      "Config versions never store raw passwords—credentials resolve via openbao:// URIs, and webhook keys encrypt with 12-byte nonces.",
     icon: ShieldAlert,
-    toneClass: "bg-ice text-white",
-    badgeClass: "border-ice/30 bg-ice/15 text-ice",
+    iconBg: "bg-ice text-white",
+    tagClass: "border-ice/25 bg-ice/10 text-ice",
   },
   {
-    step: "04",
-    title: "PostgreSQL Trigger-Locked SHA-256 Ledger",
-    badge: "BEFORE UPDATE / DELETE",
+    layer: "04",
+    title: "Trigger-Locked SHA-256 Ledger",
+    tag: "BEFORE UPDATE / DELETE",
     summary:
-      "Append-only database triggers reject any UPDATE or DELETE on audit_logs while every row hashes the previous record's SHA-256 digest.",
+      "Database triggers block any UPDATE or DELETE on audit_logs while every row hashes the previous record's SHA-256 digest.",
     icon: ShieldCheck,
-    toneClass: "bg-mint text-ink",
-    badgeClass: "border-mint/30 bg-mint/15 text-mint",
+    iconBg: "bg-mint text-white",
+    tagClass: "border-mint/30 bg-mint/12 text-mint-hover",
+  },
+] as const;
+
+const THREAT_MITIGATIONS = [
+  {
+    threat: "XSS Token Exfiltration",
+    defense: "Blocked via HttpOnly Cookies + SHA-256 Sessions",
+  },
+  {
+    threat: "Unauthorized Prod Self-Merge",
+    defense: "Blocked by Domain Separation-of-Duties Guard",
+  },
+  {
+    threat: "Silent Audit Log Tampering",
+    defense: "Blocked by PostgreSQL Append-Only Triggers",
   },
 ] as const;
 
 const HASH_CHAIN_NODES = [
-  { block: "Genesis", hash: "0000…0000", state: "Root" },
-  { block: "#0416 · Binding", hash: "e91a…c03a", state: "Chained" },
-  { block: "#0417 · RBAC Grant", hash: "4d21…91f7", state: "Chained" },
-  { block: "#0418 · Secret Ref", hash: "8f3c…d20e", state: "Verified" },
+  { block: "Genesis", hash: "0000…0000" },
+  { block: "#0416 · Binding", hash: "e91a…c03a" },
+  { block: "#0417 · RBAC", hash: "4d21…91f7" },
+  { block: "#0418 · Secret", hash: "8f3c…d20e" },
 ] as const;
 
 export function SecuritySection() {
@@ -55,94 +70,105 @@ export function SecuritySection() {
     <section
       id="security"
       aria-labelledby="security-heading"
-      className="relative w-full scroll-mt-20 overflow-hidden bg-ink bg-dot-matrix-dark py-16 text-white md:py-24"
+      className="relative w-full scroll-mt-20 border-y border-zinc-200/80 bg-canvas py-16 md:py-24"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-24 top-0 size-80 rounded-full bg-signal/20 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-24 right-0 size-96 rounded-full bg-mint/10 blur-3xl"
-      />
-
-      <div className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20">
-        {/* Header */}
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-mint/30 bg-mint/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-mint">
-              <span className="size-2 rounded-full bg-mint" />
-              Zero-Trust Architecture
-            </span>
-            <h2 id="security-heading" className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Security engineered into every byte, trigger, and boundary.
-            </h2>
-          </div>
-
-          <p className="max-w-md text-sm leading-relaxed text-zinc-300">
-            Built to run 100% inside your own network with zero external SaaS dependencies, constant-time token verification, and database-enforced immutability.
-          </p>
-        </div>
-
-        {/* 4 Security Pillars */}
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {SECURITY_PILLARS.map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <div
-                key={pillar.step}
-                className="flex flex-col justify-between rounded-[1.75rem] border border-white/10 bg-white/5 p-6 backdrop-blur-xs transition-colors hover:border-white/25"
+      <div className="mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-14">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+          {/* Left Column: Narrative + Threat Defense Matrix */}
+          <div className="flex flex-col gap-6 lg:col-span-5">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-mint/30 bg-white px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-mint-hover shadow-2xs">
+                <span className="size-2 rounded-full bg-mint" />
+                Zero-Trust Architecture
+              </span>
+              <h2
+                id="security-heading"
+                className="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl"
               >
-                <div>
+                Security engineered into every byte, trigger, and boundary.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-zinc-600 sm:text-base">
+                Built to run 100% inside your own network with zero external SaaS dependencies, constant-time token
+                verification, and database-enforced immutability.
+              </p>
+            </div>
+
+            {/* Threat Mitigation Rows */}
+            <div className="flex flex-col gap-3">
+              {THREAT_MITIGATIONS.map((item) => (
+                <div
+                  key={item.threat}
+                  className="flex flex-col gap-1 rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-2xs"
+                >
                   <div className="flex items-center justify-between gap-2">
-                    <span className={`inline-flex size-10 items-center justify-center rounded-2xl ${pillar.toneClass}`}>
-                      <Icon className="size-5" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                      Threat: {item.threat}
                     </span>
-                    <span className={`rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold ${pillar.badgeClass}`}>
-                      {pillar.badge}
-                    </span>
+                    <CheckCircle2 className="size-4 shrink-0 text-mint" />
                   </div>
-
-                  <h3 className="mt-5 text-lg font-bold tracking-tight text-white">{pillar.title}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-zinc-300 sm:text-sm">{pillar.summary}</p>
+                  <span className="text-sm font-bold text-ink">{item.defense}</span>
                 </div>
-
-                <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-3 font-mono text-[11px] text-zinc-400">
-                  <span>LAYER {pillar.step}</span>
-                  <span className="text-mint">ENFORCED</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Live Cryptographic Hash Chain Strip */}
-        <div className="mt-8 rounded-[1.75rem] border border-white/10 bg-black/35 p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-amber">
-              Cryptographic Audit Chain Proof
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-mint/15 px-3 py-1 font-mono text-[11px] font-bold text-mint">
-              <ShieldCheck className="size-3.5" />
-              SHA256(prev_hash || payload) = Tamper-Evident
-            </span>
+              ))}
+            </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {HASH_CHAIN_NODES.map((node, index) => (
-              <div
-                key={node.block}
-                className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3"
-              >
-                <div>
-                  <div className="text-xs font-bold text-white">{node.block}</div>
-                  <div className="mt-0.5 font-mono text-[11px] text-amber">{node.hash}</div>
-                </div>
-                <span className="font-mono text-[10px] font-bold text-mint">
-                  {index < HASH_CHAIN_NODES.length - 1 ? `${node.state} →` : `✓ ${node.state}`}
+          {/* Right Column: 4-Layer Security Shield Stack + Live Chain Bar */}
+          <div className="flex flex-col gap-5 rounded-[2rem] border border-zinc-200/90 bg-white p-6 shadow-sm sm:p-8 lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-ink">
+                Defense-in-Depth Control Stack
+              </span>
+              <span className="rounded-full bg-mint/12 px-3 py-1 font-mono text-[11px] font-bold text-mint-hover">
+                4 Active Layers
+              </span>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              {SECURITY_LAYERS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.layer}
+                    className="flex flex-col justify-between gap-3 rounded-2xl border border-zinc-200/80 bg-canvas/70 p-4"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`inline-flex size-9 items-center justify-center rounded-xl ${item.iconBg}`}>
+                          <Icon className="size-4.5" />
+                        </span>
+                        <span className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold ${item.tagClass}`}>
+                          {item.tag}
+                        </span>
+                      </div>
+                      <h3 className="mt-3 text-sm font-bold text-ink">{item.title}</h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">{item.summary}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Compact Dark Ledger Verification Bar */}
+            <div className="rounded-2xl bg-ink p-4 text-white">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber">
+                  Cryptographic Audit Chain
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-mint">
+                  <ShieldCheck className="size-3.5" />
+                  SHA256(prev || payload) Verified
                 </span>
               </div>
-            ))}
+
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {HASH_CHAIN_NODES.map((node) => (
+                  <div key={node.block} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                    <div className="truncate text-[11px] font-bold text-white">{node.block}</div>
+                    <div className="mt-0.5 font-mono text-[10px] text-amber">{node.hash}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
