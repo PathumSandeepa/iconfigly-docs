@@ -16,19 +16,19 @@ const FILTER_OPTIONS: ReadonlyArray<{ readonly value: FilterValue; readonly labe
 
 const categoryStyles: Record<AdrCategory, { idClass: string; badgeClass: string; borderHover: string }> = {
   core: {
-    idClass: "text-coral-hover",
-    badgeClass: "border-coral/25 bg-coral/10 text-coral-hover",
-    borderHover: "hover:border-coral/50",
+    idClass: "text-signal",
+    badgeClass: "border-signal/25 bg-signal/10 text-signal",
+    borderHover: "hover:border-signal/60",
   },
   security: {
-    idClass: "text-magenta",
-    badgeClass: "border-magenta/25 bg-magenta/10 text-magenta",
-    borderHover: "hover:border-magenta/50",
+    idClass: "text-ink",
+    badgeClass: "border-amber/35 bg-amber/15 text-amber-800",
+    borderHover: "hover:border-amber/70",
   },
   "change-safety": {
-    idClass: "text-aqua-hover",
-    badgeClass: "border-aqua/30 bg-aqua/10 text-aqua-hover",
-    borderHover: "hover:border-aqua/60",
+    idClass: "text-mint-hover",
+    badgeClass: "border-mint/30 bg-mint/12 text-mint-hover",
+    borderHover: "hover:border-mint/60",
   },
 };
 
@@ -76,8 +76,8 @@ export function ArchitectureAdrCatalog({
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-all",
                   isActive
-                    ? "bg-hero-gradient text-white shadow-xs"
-                    : "border border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-magenta/40 hover:text-ink",
+                    ? "bg-ink text-white shadow-xs"
+                    : "border border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-signal/50 hover:text-ink",
                 )}
               >
                 <span>{opt.label}</span>
@@ -101,7 +101,7 @@ export function ArchitectureAdrCatalog({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search ADR, technology, topic..."
-            className="h-9 w-full rounded-full border border-zinc-200 bg-zinc-50 pl-9 pr-4 text-xs text-ink placeholder:text-zinc-400 focus:border-magenta focus:bg-white focus:outline-none"
+            className="h-9 w-full rounded-full border border-zinc-200 bg-zinc-50 pl-9 pr-4 text-xs text-ink placeholder:text-zinc-400 focus:border-signal focus:bg-white focus:outline-none"
           />
         </label>
       </div>

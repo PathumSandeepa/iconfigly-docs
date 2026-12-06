@@ -26,7 +26,7 @@ export interface DddLayerSpec {
   readonly files: string;
   readonly rule: string;
   readonly summary: string;
-  readonly tone: "coral" | "magenta" | "violet" | "aqua";
+  readonly tone: "signal" | "amber" | "ink" | "mint";
 }
 
 export interface LifecycleStep {
@@ -40,12 +40,12 @@ export interface SecurityControlSpec {
   readonly title: string;
   readonly mechanism: string;
   readonly summary: string;
-  readonly tone: "coral" | "magenta" | "violet" | "aqua";
+  readonly tone: "signal" | "amber" | "ink" | "mint";
 }
 
 export interface VerificationGateSpec {
   readonly label: string;
   readonly command: string;
   readonly scope: string;
-  readonly tone: "coral" | "magenta" | "violet" | "aqua";
+  readonly tone: "signal" | "amber" | "ink" | "mint";
 }

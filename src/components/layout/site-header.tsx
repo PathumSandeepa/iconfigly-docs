@@ -8,7 +8,6 @@ import { site } from "@/content/site";
 import { GithubIcon } from "@/components/icons/github-icon";
 import { Logo } from "@/components/brand/logo";
 import { AppLink } from "@/components/ui/app-link";
-import { ButtonLink } from "@/components/ui/button-link";
 
 export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -50,21 +49,22 @@ export function SiteHeader() {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-hero-gradient will-change-transform"
       />
       <div className="mx-auto flex h-16 w-full max-w-[96rem] items-center justify-between px-6 sm:px-10 lg:px-16">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4">
           <AppLink href="/" aria-label={`${site.name} home`}>
             <Logo name={site.name} />
           </AppLink>
-          <span className="hidden rounded-full border border-magenta/25 bg-magenta/8 px-2.5 py-0.5 text-[11px] font-semibold text-magenta sm:inline-block">
+          <span className="hidden items-center gap-1.5 rounded-full border border-signal/25 bg-signal/8 px-2.5 py-0.5 text-[11px] font-semibold text-signal sm:inline-flex">
+            <span className="size-1.5 rounded-full bg-mint" />
             v1.0 GA
           </span>
         </div>
 
-        <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
           {primaryNavigation.map((item) => (
             <AppLink
               key={item.href}
               href={item.href}
-              className="text-sm font-medium text-zinc-600 transition-colors hover:text-brand"
+              className="text-sm font-medium text-zinc-600 transition-colors hover:text-ink"
             >
               {item.label}
             </AppLink>
@@ -75,14 +75,17 @@ export function SiteHeader() {
           <AppLink
             href={site.links.docs}
             aria-label="GitHub Repository"
-            className="hidden rounded-full border border-zinc-200 p-2 text-zinc-700 transition-colors hover:border-zinc-300 hover:text-black sm:inline-flex"
+            className="hidden rounded-full border border-zinc-200 p-2 text-zinc-700 transition-colors hover:border-ink hover:text-ink sm:inline-flex"
           >
             <GithubIcon className="size-4" />
           </AppLink>
-          <ButtonLink href={consoleLink.href} size="default" className="text-xs">
-            {consoleLink.label}
-            <ArrowUpRight aria-hidden className="size-4 text-magenta" strokeWidth={2.5} />
-          </ButtonLink>
+          <AppLink
+            href={consoleLink.href}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-ink px-5 text-xs font-semibold text-white shadow-xs transition-all duration-200 hover:bg-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
+          >
+            <span>{consoleLink.label}</span>
+            <ArrowUpRight aria-hidden className="size-3.5" strokeWidth={2.5} />
+          </AppLink>
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -95,14 +98,14 @@ export function SiteHeader() {
       </div>
 
       {mobileOpen && (
-        <div className="border-b border-zinc-200 bg-white px-4 py-4 md:hidden">
+        <div className="border-b border-zinc-200 bg-white px-6 py-4 md:hidden">
           <nav className="flex flex-col gap-3">
             {primaryNavigation.map((item) => (
               <AppLink
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="py-1 text-sm font-medium text-zinc-700 hover:text-brand"
+                className="py-1 text-sm font-medium text-zinc-700 hover:text-signal"
               >
                 {item.label}
               </AppLink>
