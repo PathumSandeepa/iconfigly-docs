@@ -67,27 +67,27 @@ export function ClosingSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative mt-16 flex flex-col items-center gap-6 overflow-hidden rounded-3xl px-4 pb-10 pt-12 text-center"
+      className="relative flex w-full flex-col items-center gap-6 overflow-hidden border-t border-zinc-200/80 bg-zinc-50/50 px-6 py-20 text-center sm:px-10 md:py-28 lg:px-16"
     >
       {/* Centered dot-grid fade mirroring hero */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 mx-auto max-w-2xl bg-dot-matrix opacity-70"
+        className="pointer-events-none absolute inset-0 mx-auto max-w-3xl bg-dot-matrix opacity-75"
         style={{
           maskImage: "radial-gradient(ellipse 70% 70% at 50% 50%, black 45%, transparent 100%)",
           WebkitMaskImage: "radial-gradient(ellipse 70% 70% at 50% 50%, black 45%, transparent 100%)",
         }}
       />
 
-      {/* Delicate spline wave echoing hero */}
+      {/* Edge-to-edge gentle spline wave echoing hero */}
       <svg
         aria-hidden
-        viewBox="0 0 800 80"
-        fill="none"
-        className="pointer-events-none relative z-10 h-10 w-64 opacity-80 sm:w-80"
+        viewBox="0 0 1440 90"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-x-0 top-1/2 h-24 w-full -translate-y-1/2 opacity-40"
       >
         <defs>
-          <linearGradient id={gradId} x1="0" y1="40" x2="800" y2="40" gradientUnits="userSpaceOnUse">
+          <linearGradient id={gradId} x1="0" y1="45" x2="1440" y2="45" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#f47463" />
             <stop offset="45%" stopColor="#df488e" />
             <stop offset="78%" stopColor="#7c3aed" />
@@ -95,16 +95,17 @@ export function ClosingSection() {
           </linearGradient>
         </defs>
         <path
-          d="M 10 48 C 140 8, 250 76, 400 38 C 540 2, 660 72, 790 28"
+          d="M -20 58 C 280 6, 540 86, 760 40 C 990 -6, 1220 78, 1460 24"
+          fill="none"
           stroke={`url(#${gradId})`}
-          strokeWidth="4"
+          strokeWidth="3.5"
           strokeLinecap="round"
         />
       </svg>
 
       <p
         ref={quoteRef}
-        className="relative z-10 text-3xl font-bold leading-snug tracking-tight text-ink md:text-4xl will-change-transform"
+        className="relative z-10 text-3xl font-extrabold leading-snug tracking-tight text-ink sm:text-4xl md:text-5xl will-change-transform"
       >
         Keep{" "}
         <span className="inline-flex items-center rounded-full border-2 border-coral/60 bg-white px-5 py-0.5 text-ink shadow-2xs">
