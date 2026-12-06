@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useRef } from "react";
 import { ArrowUpRight, CheckCircle2, GitBranch, Layers, Lock, ShieldCheck } from "lucide-react";
 import { ensureGsapRegistered, gsap, REDUCED_MOTION_QUERY, useGSAP } from "@/lib/gsap";
 import { AppLink } from "@/components/ui/app-link";
@@ -13,9 +13,9 @@ const TOPOLOGY_NODES = [
     description:
       "Register microservices, datastores, and queues across DEV, QA, UAT, and PROD with explicit dependency edges.",
     href: "/docs#catalog-management",
-    accentBorder: "hover:border-coral/50",
-    badgeClass: "bg-coral/12 text-coral-hover border-coral/25",
-    dotClass: "bg-coral",
+    badgeClass: "bg-signal text-white border-transparent",
+    dotClass: "bg-white",
+    cardClass: "border-zinc-200/90 bg-white hover:border-signal/60 text-ink",
     dark: false,
     items: [
       { label: "payments-api", meta: "PROD · Go 1.27" },
@@ -30,9 +30,9 @@ const TOPOLOGY_NODES = [
     description:
       "Evaluate permissions hierarchically across organization, project, and environment scopes with zero drift.",
     href: "/docs#rbac-governance",
-    accentBorder: "border-ink",
-    badgeClass: "bg-hero-gradient text-white border-transparent",
-    dotClass: "bg-magenta",
+    badgeClass: "bg-amber-pill text-white border-transparent",
+    dotClass: "bg-white",
+    cardClass: "border-ink bg-ink bg-dot-matrix-dark text-white shadow-md",
     dark: true,
     items: [
       { label: "Org · Platform", meta: "Admin Inherited" },
@@ -47,9 +47,9 @@ const TOPOLOGY_NODES = [
     description:
       "Every mutation appends to a trigger-enforced SHA-256 hash chain so compliance checks are instant and provable.",
     href: "/docs#audit-trail",
-    accentBorder: "hover:border-aqua/60",
-    badgeClass: "bg-aqua/12 text-aqua-hover border-aqua/30",
-    dotClass: "bg-aqua",
+    badgeClass: "border-mint/30 bg-mint/12 text-mint-hover",
+    dotClass: "bg-mint",
+    cardClass: "border-zinc-200/90 bg-sand/65 hover:border-ink/40 text-ink",
     dark: false,
     items: [
       { label: "secret.rotated", meta: "8f3c…a19e" },
@@ -60,14 +60,13 @@ const TOPOLOGY_NODES = [
 ] as const;
 
 const METRICS = [
-  { value: "4 Tiers", label: "DEV · QA · UAT · PROD", colorClass: "text-coral-hover" },
-  { value: "3 Scopes", label: "Org → Project → Env", colorClass: "text-magenta" },
-  { value: "SHA-256", label: "Cryptographic Audit Chain", colorClass: "text-aqua-hover" },
+  { value: "4 Tiers", label: "DEV · QA · UAT · PROD", colorClass: "text-signal" },
+  { value: "3 Scopes", label: "Org → Project → Env", colorClass: "text-ink" },
+  { value: "SHA-256", label: "Cryptographic Audit Chain", colorClass: "text-mint-hover" },
 ] as const;
 
 export function ShowcaseSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const gradId = useId().replace(/:/g, "");
 
   useGSAP(
     () => {
@@ -111,40 +110,16 @@ export function ShowcaseSection() {
     <section
       ref={sectionRef}
       aria-label="Unified control plane flow"
-      className="relative w-full overflow-hidden border-y border-zinc-200/80 bg-zinc-50/70 py-16 md:py-24"
+      className="relative w-full overflow-hidden border-y border-zinc-200/80 bg-canvas py-16 md:py-24"
     >
-      {/* Full-width background ribbon flow */}
-      <svg
-        aria-hidden
-        viewBox="0 0 1440 160"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 top-1/2 h-40 w-full -translate-y-1/2 opacity-35"
-      >
-        <defs>
-          <linearGradient id={gradId} x1="0%" y1="50%" x2="100%" y2="50%">
-            <stop offset="0%" stopColor="#f47463" />
-            <stop offset="38%" stopColor="#df488e" />
-            <stop offset="72%" stopColor="#7c3aed" />
-            <stop offset="100%" stopColor="#06b6d4" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M -40 96 C 240 16, 480 148, 720 76 C 960 4, 1200 144, 1480 56"
-          fill="none"
-          stroke={`url(#${gradId})`}
-          strokeWidth="3.5"
-          strokeLinecap="round"
-        />
-      </svg>
-
       <div className="relative z-10 mx-auto w-full max-w-[96rem] px-6 sm:px-10 lg:px-16">
-        {/* Editorial Header Row */}
+        {/* Balanced Left/Right Editorial Header Row */}
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <span className="text-xs font-bold uppercase tracking-wider text-hero-gradient">
+            <span className="inline-flex items-center gap-2 rounded-full border border-signal/25 bg-signal/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-signal">
               Control Plane Blueprint
             </span>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
               Every service, scope, and audit proof in one connected plane.
             </h2>
           </div>
@@ -167,18 +142,14 @@ export function ShowcaseSection() {
             <div
               key={node.step}
               data-topology-node
-              className={`relative flex flex-col justify-between rounded-3xl border p-6 shadow-xs transition-all duration-200 hover:-translate-y-1 md:p-8 ${
-                node.dark
-                  ? "border-ink bg-ink bg-dot-matrix-dark text-white shadow-md"
-                  : `border-zinc-200/90 bg-white bg-dot-matrix text-ink ${node.accentBorder}`
-              }`}
+              className={`relative flex flex-col justify-between rounded-[2rem] border p-6 shadow-xs transition-all duration-200 hover:-translate-y-1 md:p-8 ${node.cardClass}`}
             >
               <div>
                 <div className="flex items-center justify-between gap-3">
                   <span
-                    className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${node.badgeClass}`}
+                    className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-bold ${node.badgeClass}`}
                   >
-                    <span className={`size-1.5 rounded-full ${node.dark ? "bg-aqua" : node.dotClass}`} />
+                    <span className={`size-1.5 rounded-full ${node.dotClass}`} />
                     {node.step} · {node.eyebrow}
                   </span>
 
@@ -187,8 +158,8 @@ export function ShowcaseSection() {
                     aria-label={`Read ${node.title}`}
                     className={`inline-flex size-9 items-center justify-center rounded-full border transition-colors ${
                       node.dark
-                        ? "border-white/20 bg-white/10 text-white hover:bg-white/20"
-                        : "border-zinc-200 bg-white text-ink hover:border-magenta/40 hover:text-magenta"
+                        ? "border-white/20 bg-white/10 text-white hover:bg-signal"
+                        : "border-zinc-200 bg-white text-ink hover:border-signal hover:bg-signal hover:text-white"
                     }`}
                   >
                     <ArrowUpRight className="size-4" />
@@ -207,7 +178,7 @@ export function ShowcaseSection() {
                 className={`mt-6 flex flex-col gap-2 rounded-2xl p-4 ${
                   node.dark
                     ? "border border-white/10 bg-white/5"
-                    : "border border-zinc-200/80 bg-zinc-50/90"
+                    : "border border-zinc-200/80 bg-white/90"
                 }`}
               >
                 {node.items.map((item, itemIdx) => (
@@ -216,27 +187,27 @@ export function ShowcaseSection() {
                     className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs ${
                       node.dark
                         ? "bg-white/10 text-white"
-                        : "bg-white text-ink shadow-2xs ring-1 ring-zinc-200/70"
+                        : "bg-canvas text-ink ring-1 ring-zinc-200/70"
                     }`}
                   >
                     <span className="flex items-center gap-2 font-medium">
-                      {index === 0 && <Layers className="size-3.5 text-coral" />}
-                      {index === 1 && <Lock className="size-3.5 text-magenta" />}
+                      {index === 0 && <Layers className="size-3.5 text-signal" />}
+                      {index === 1 && <Lock className="size-3.5 text-amber" />}
                       {index === 2 &&
                         (itemIdx === 2 ? (
-                          <CheckCircle2 className="size-3.5 text-aqua" />
+                          <CheckCircle2 className="size-3.5 text-mint" />
                         ) : (
-                          <ShieldCheck className="size-3.5 text-aqua-hover" />
+                          <ShieldCheck className="size-3.5 text-ice" />
                         ))}
                       <span className="font-mono">{item.label}</span>
                     </span>
                     <span
                       className={`inline-flex items-center gap-1 font-mono text-[11px] font-semibold ${
                         node.dark
-                          ? "text-aqua"
+                          ? "text-amber"
                           : index === 0
-                            ? "text-coral-hover"
-                            : "text-aqua-hover"
+                            ? "text-signal"
+                            : "text-mint-hover"
                       }`}
                     >
                       {index === 0 && itemIdx === 0 && <GitBranch className="size-3" />}

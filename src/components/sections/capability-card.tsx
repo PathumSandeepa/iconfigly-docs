@@ -21,18 +21,18 @@ export function CapabilityCard({ capability }: { readonly capability: Capability
   return (
     <Card
       className={cn(
-        "flex h-full flex-col gap-4 border p-6 shadow-2xs transition-all duration-200 hover:-translate-y-0.5",
+        "flex h-full flex-col gap-4 rounded-[2rem] border p-6 shadow-2xs transition-all duration-200 hover:-translate-y-0.5",
         highlighted
           ? "border-ink bg-ink bg-dot-matrix-dark text-white shadow-md"
           : isAudit
-            ? "border-zinc-200/90 bg-white hover:border-aqua/50"
-            : "border-zinc-200/90 bg-white hover:border-coral/50",
+            ? "border-zinc-200/90 bg-sand/50 hover:border-mint/60"
+            : "border-zinc-200/90 bg-white hover:border-signal/60",
       )}
     >
       <CardHeader>
         <CardTitle className={highlighted ? "text-white" : "text-ink"}>{capability.title}</CardTitle>
         <AppLink href={docLink} aria-label={`Read documentation for ${capability.title}`}>
-          <ArrowBadge tone={highlighted ? "gradient" : isAudit ? "aqua" : "coral"} />
+          <ArrowBadge tone={highlighted ? "gradient" : isAudit ? "mint" : "signal"} />
         </AppLink>
       </CardHeader>
 
@@ -42,8 +42,8 @@ export function CapabilityCard({ capability }: { readonly capability: Capability
           highlighted
             ? "bg-hero-gradient"
             : isAudit
-              ? "bg-gradient-to-r from-aqua to-violet/60"
-              : "bg-gradient-to-r from-coral to-magenta/60",
+              ? "bg-gradient-to-r from-mint to-ice/60"
+              : "bg-gradient-to-r from-signal to-amber",
         )}
       />
 
@@ -55,10 +55,10 @@ export function CapabilityCard({ capability }: { readonly capability: Capability
           className={cn(
             "mt-auto rounded-2xl p-4",
             highlighted
-              ? "bg-hero-gradient shadow-[0_10px_24px_-8px_rgba(223,72,142,0.45)]"
+              ? "bg-hero-gradient shadow-[0_10px_24px_-8px_rgba(255,72,0,0.45)]"
               : isAudit
-                ? "border border-aqua/20 bg-gradient-to-br from-aqua/10 via-violet/5 to-white"
-                : "border border-coral/20 bg-gradient-to-br from-coral/12 via-magenta/5 to-white",
+                ? "border border-mint/25 bg-white"
+                : "border border-signal/20 bg-canvas",
           )}
         >
           <Visual />

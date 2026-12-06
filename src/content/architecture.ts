@@ -15,7 +15,7 @@ export const dddLayers: readonly DddLayerSpec[] = [
     rule: "Depends on Application",
     summary:
       "Decodes net/http requests, enforces body limits, delegates to use-case services, and maps domain errors to RFC 9457 Problem Details.",
-    tone: "coral",
+    tone: "signal",
   },
   {
     step: "02",
@@ -24,7 +24,7 @@ export const dddLayers: readonly DddLayerSpec[] = [
     rule: "Orchestrates Tx & RBAC",
     summary:
       "Runs hierarchical authz.Can checks, opens atomic TxManager.WithTx transactions, invokes domain methods, and records audit + outbox events.",
-    tone: "magenta",
+    tone: "amber",
   },
   {
     step: "03",
@@ -33,7 +33,7 @@ export const dddLayers: readonly DddLayerSpec[] = [
     rule: "Zero external imports",
     summary:
       "Pure Go entities, self-validating immutable Value Objects (Slug, RoleName, AccessMode), state invariants, and repository interfaces.",
-    tone: "violet",
+    tone: "ink",
   },
   {
     step: "04",
@@ -42,7 +42,7 @@ export const dddLayers: readonly DddLayerSpec[] = [
     rule: "Implements Domain Interface",
     summary:
       "Executes explicit SQL with pgxpool, native PostgreSQL 18 uuidv7() keys, recursive CTE graph traversals, and trigger-enforced ledger writes.",
-    tone: "aqua",
+    tone: "mint",
   },
 ];
 
@@ -79,28 +79,28 @@ export const securityControls: readonly SecurityControlSpec[] = [
     mechanism: "HttpOnly · SameSite=Lax · CSRF",
     summary:
       "Passwords hash with Argon2id; browser sessions store only SHA-256 token digests in PostgreSQL for instant revocation.",
-    tone: "coral",
+    tone: "signal",
   },
   {
     title: "Scoped Personal Access Tokens",
     mechanism: "icfg_pat_ · Constant-Time Verify",
     summary:
       "Machine and CLI credentials support prefix lookup, scoped permissions, expiration dates, and independent revocation.",
-    tone: "magenta",
+    tone: "amber",
   },
   {
     title: "AES-256-GCM Envelope Encryption",
     mechanism: "12-Byte Nonce · Master Key",
     summary:
       "Webhook signing secrets and sensitive integration payloads are encrypted at rest with authenticated AES-256-GCM.",
-    tone: "violet",
+    tone: "ink",
   },
   {
     title: "SHA-256 Hash-Chained Ledger",
     mechanism: "BEFORE UPDATE/DELETE Trigger",
     summary:
       "Database triggers block mutation or deletion of audit rows while every row hashes the prior record's digest.",
-    tone: "aqua",
+    tone: "mint",
   },
 ];
 
@@ -109,25 +109,25 @@ export const verificationGates: readonly VerificationGateSpec[] = [
     label: "Go Unit & Domain Suites",
     command: "go test -v ./...",
     scope: "Table-driven domain invariants, Value Objects, RBAC rules & mocked repos",
-    tone: "coral",
+    tone: "signal",
   },
   {
     label: "Concurrency & Race Safety",
     command: "go test -race ./...",
     scope: "Worker goroutines, pgxpool concurrency & idempotent request paths",
-    tone: "magenta",
+    tone: "amber",
   },
   {
     label: "PostgreSQL 18 Integration",
     command: "docker compose --profile tools run --rm migrate",
     scope: "Transactional fixtures with native uuidv7(), recursive CTEs & audit triggers",
-    tone: "violet",
+    tone: "ink",
   },
   {
     label: "Playwright E2E Browser Specs",
     command: "npx playwright test",
     scope: "Full Next.js proxy → Go API → PostgreSQL flows across catalog, RBAC & audit",
-    tone: "aqua",
+    tone: "mint",
   },
 ];
 

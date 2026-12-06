@@ -15,9 +15,9 @@ import { cn } from "@/lib/utils";
 const chipClassName = "rounded-xl bg-white text-xs font-medium text-ink shadow-2xs ring-1 ring-zinc-200/70";
 
 const levelDot: Record<AccessLevel, string> = {
-  write: "bg-aqua",
-  read: "bg-magenta/70",
-  none: "bg-ink/15",
+  write: "bg-mint",
+  read: "bg-signal",
+  none: "bg-ink/20",
 };
 
 const levelLabel: Record<AccessLevel, string> = {
@@ -27,10 +27,10 @@ const levelLabel: Record<AccessLevel, string> = {
 };
 
 const tierStyles: readonly string[] = [
-  "text-coral-hover",
-  "text-magenta",
-  "text-violet",
-  "text-aqua-hover",
+  "text-signal",
+  "text-amber-700",
+  "text-ice",
+  "text-ink",
 ];
 
 function CatalogVisualContent() {
@@ -40,7 +40,7 @@ function CatalogVisualContent() {
         {environmentTiers.map((tier, index) => (
           <span
             key={tier}
-            className={cn(chipClassName, "py-1.5 text-center font-semibold", tierStyles[index] ?? "text-coral-hover")}
+            className={cn(chipClassName, "py-1.5 text-center font-bold", tierStyles[index] ?? "text-signal")}
           >
             {tier}
           </span>
@@ -49,10 +49,10 @@ function CatalogVisualContent() {
       {sampleResources.map((resource) => (
         <div key={resource.name} className={cn(chipClassName, "flex items-center justify-between gap-2 px-3 py-2")}>
           <span className="flex min-w-0 items-center gap-2">
-            <FeatureIcon name={resource.icon} className="size-4 shrink-0 text-coral-hover" />
+            <FeatureIcon name={resource.icon} className="size-4 shrink-0 text-signal" />
             <span className="truncate">{resource.name}</span>
           </span>
-          <span className="text-[10px] font-semibold text-magenta">{resource.kind}</span>
+          <span className="text-[10px] font-bold text-ink/70">{resource.kind}</span>
         </div>
       ))}
     </div>
@@ -64,13 +64,13 @@ function AccessVisualContent() {
     <div className="grid grid-cols-[auto_repeat(3,minmax(0,1fr))] gap-1.5">
       <span aria-hidden />
       {accessColumns.map((column) => (
-        <span key={column} className="rounded-xl bg-white/95 py-1.5 text-center text-xs font-semibold text-ink shadow-2xs">
+        <span key={column} className="rounded-xl bg-white/95 py-1.5 text-center text-xs font-bold text-ink shadow-2xs">
           {column}
         </span>
       ))}
       {accessRows.map((row) => (
         <div key={row.team} className="contents">
-          <span className="flex items-center whitespace-nowrap rounded-xl bg-white/95 px-2.5 py-2 text-xs font-semibold text-ink shadow-2xs">
+          <span className="flex items-center whitespace-nowrap rounded-xl bg-white/95 px-2.5 py-2 text-xs font-bold text-ink shadow-2xs">
             {row.team}
           </span>
           {row.levels.map((level, index) => (
@@ -97,11 +97,11 @@ function AuditVisualContent() {
             <span>{entry.action}</span>
             <span className="font-mono text-ink/50">{entry.hash}…</span>
           </div>
-          {index < auditChain.length - 1 && <Link2 aria-hidden className="size-4 text-aqua-hover" />}
+          {index < auditChain.length - 1 && <Link2 aria-hidden className="size-4 text-mint-hover" />}
         </div>
       ))}
-      <span className={cn(chipClassName, "mt-1 flex items-center justify-center gap-1.5 py-2 font-semibold text-aqua-hover")}>
-        <CircleCheck aria-hidden className="size-4 text-aqua" />
+      <span className={cn(chipClassName, "mt-1 flex items-center justify-center gap-1.5 py-2 font-bold text-mint-hover")}>
+        <CircleCheck aria-hidden className="size-4 text-mint" />
         Chain verified
       </span>
     </div>
