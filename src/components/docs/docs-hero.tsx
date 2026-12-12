@@ -6,8 +6,10 @@ import { useGSAP } from "@gsap/react";
 import { Sparkles, BookOpen, Terminal, Shield } from "lucide-react";
 import { FloatingStar, FloatingSparkles } from "@/components/brand/animated-elements";
 import { AsteriskDecoration } from "@/components/brand/decorations";
+import { useAppVersion } from "@/components/providers/version-provider";
 
 export function DocsHero() {
+  const appVersion = useAppVersion();
   const containerRef = useRef<HTMLDivElement>(null);
   const badgeRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -61,7 +63,7 @@ export function DocsHero() {
             <Sparkles className="size-3.5 fill-brand text-brand" />
             <span>Platform Documentation & Engineering Manual</span>
             <span className="text-zinc-300">•</span>
-            <span className="text-zinc-600 font-mono">v1.0.0 Stable</span>
+            <span className="text-zinc-600 font-mono">v{appVersion} Stable</span>
           </div>
 
           <h1

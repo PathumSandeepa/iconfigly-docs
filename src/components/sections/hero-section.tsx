@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { ArrowUpRight, Layers, Presentation, Radio } from "lucide-react";
 import { ensureGsapRegistered, gsap, REDUCED_MOTION_QUERY, useGSAP } from "@/lib/gsap";
 import { site } from "@/content/site";
+import { useAppVersion } from "@/components/providers/version-provider";
 import { AppLink } from "@/components/ui/app-link";
 
 const TECH_LOGOS = [
@@ -14,6 +15,7 @@ const TECH_LOGOS = [
 ] as const;
 
 export function HeroSection() {
+  const appVersion = useAppVersion();
   const sectionRef = useRef<HTMLElement>(null);
   const row1Ref = useRef<HTMLDivElement>(null);
   const row2Ref = useRef<HTMLDivElement>(null);
@@ -158,7 +160,7 @@ export function HeroSection() {
                 </span>
                 <div className="flex flex-col leading-tight">
                   <span className="text-xs font-bold text-ink sm:text-sm md:text-base">iconfigly Core</span>
-                  <span className="text-[10px] text-zinc-500 sm:text-xs">@control-plane · v1.0 GA</span>
+                  <span className="text-[10px] text-zinc-500 sm:text-xs">@control-plane · v{appVersion} GA</span>
                 </div>
               </div>
             </div>
