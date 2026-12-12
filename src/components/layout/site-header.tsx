@@ -5,6 +5,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { ensureGsapRegistered, gsap, REDUCED_MOTION_QUERY, useGSAP } from "@/lib/gsap";
 import { consoleLink, primaryNavigation } from "@/content/navigation";
 import { site } from "@/content/site";
+import { useAppVersion } from "@/components/providers/version-provider";
 import { GithubIcon } from "@/components/icons/github-icon";
 import { Logo } from "@/components/brand/logo";
 import { AppLink } from "@/components/ui/app-link";
@@ -12,6 +13,7 @@ import { AppLink } from "@/components/ui/app-link";
 export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
+  const appVersion = useAppVersion();
 
   useGSAP(() => {
     ensureGsapRegistered();
@@ -55,7 +57,7 @@ export function SiteHeader() {
           </AppLink>
           <span className="hidden items-center gap-1.5 rounded-full border border-signal/25 bg-signal/8 px-2.5 py-0.5 text-[11px] font-semibold text-signal sm:inline-flex">
             <span className="size-1.5 rounded-full bg-mint" />
-            v1.0 GA
+            v{appVersion} GA
           </span>
         </div>
 
