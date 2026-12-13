@@ -11,7 +11,8 @@ const FILTER_OPTIONS: ReadonlyArray<{ readonly value: FilterValue; readonly labe
   { value: "all", label: "All Decisions" },
   { value: "core", label: "Core & Data" },
   { value: "security", label: "Security & Auth" },
-  { value: "change-safety", label: "Change Safety (v2.0)" },
+  { value: "change-safety", label: "Change Safety (v2)" },
+  { value: "secrets-engine", label: "OpenBao & Leases (v3)" },
 ];
 
 const categoryStyles: Record<AdrCategory, { idClass: string; badgeClass: string; borderHover: string }> = {
@@ -29,6 +30,11 @@ const categoryStyles: Record<AdrCategory, { idClass: string; badgeClass: string;
     idClass: "text-mint-hover",
     badgeClass: "border-mint/30 bg-mint/12 text-mint-hover",
     borderHover: "hover:border-mint/60",
+  },
+  "secrets-engine": {
+    idClass: "text-brand",
+    badgeClass: "border-brand/25 bg-brand/10 text-brand",
+    borderHover: "hover:border-brand/60",
   },
 };
 
@@ -56,7 +62,6 @@ export function ArchitectureAdrCatalog({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Filter Tabs + Quick Search */}
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200/80 bg-white p-4 shadow-2xs md:flex-row md:items-center">
         <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter ADRs by category">
           {FILTER_OPTIONS.map((opt) => {
@@ -106,7 +111,6 @@ export function ArchitectureAdrCatalog({
         </label>
       </div>
 
-      {/* ADR Grid */}
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center text-sm text-zinc-500">
           No architecture decisions matched &ldquo;{query}&rdquo;. Try clearing your search filter.

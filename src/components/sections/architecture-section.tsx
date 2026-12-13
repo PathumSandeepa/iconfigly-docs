@@ -1,7 +1,7 @@
 "use client";
 
 import { architectureDecisions, boundedContexts } from "@/content/architecture";
-import { FloatingSparkles, StaggeredContainer } from "@/components/brand/animated-elements";
+import { StaggeredContainer } from "@/components/brand/animated-elements";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -11,28 +11,24 @@ export function ArchitectureSection() {
     <section
       id="architecture"
       aria-labelledby="architecture-heading"
-      className="relative mt-12 flex scroll-mt-8 flex-col gap-8 rounded-[2.5rem] border border-ink/25 p-6 md:p-10 overflow-hidden"
+      className="relative mt-12 flex scroll-mt-8 flex-col gap-8 overflow-hidden rounded-[2.5rem] border border-ink/25 p-6 md:p-10"
     >
-      <div className="pointer-events-none absolute top-6 right-8">
-        <FloatingSparkles delay={0.4} />
-      </div>
-
       <div className="flex flex-col justify-between gap-3 md:flex-row md:items-start">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-brand">Architecture & Design</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-brand">Architecture &amp; Design</span>
           <h2 id="architecture-heading" className="text-3xl font-semibold tracking-tight text-ink">
-            Engineering Decisions & Bounded Contexts
+            Engineering Decisions &amp; Bounded Contexts
           </h2>
         </div>
         <p className="max-w-xs text-sm leading-relaxed text-ink/70 md:text-right">
-          Built on Domain-Driven Design (DDD), Clean Architecture, and zero reflection-heavy frameworks.
+          Built on Domain-Driven Design (DDD), Clean Architecture, and standard library Go packages.
         </p>
       </div>
 
       <div>
         <h3 className="text-xl font-bold tracking-tight text-ink">Domain-Driven Bounded Contexts</h3>
         <p className="mt-1 text-sm text-ink/70">
-          Strict package isolation enforced in internal/ keeping business logic independent from transport and SQL.
+          Package isolation under internal/ keeps business rules separate from HTTP, SQL, and OpenBao adapters.
         </p>
         <StaggeredContainer
           selector="[data-context-card]"
@@ -41,7 +37,7 @@ export function ArchitectureSection() {
         >
           {boundedContexts.map((ctx) => (
             <div key={ctx.name} data-context-card>
-              <Card className="flex flex-col p-5 border-ink/20">
+              <Card className="flex flex-col border-ink/20 p-5">
                 <CardHeader className="items-center">
                   <Badge variant={ctx.category === "Core" ? "brand" : "soft"}>{ctx.category}</Badge>
                   <span className="font-mono text-xs text-ink/50">{ctx.pkg}</span>
@@ -72,7 +68,7 @@ export function ArchitectureSection() {
       <div className="mt-4">
         <h3 className="text-xl font-bold tracking-tight text-ink">Key Architectural Decisions (ADRs)</h3>
         <p className="mt-1 text-sm text-ink/70">
-          Core technical decisions documented in Phase 1 Engineering Blueprint.
+          Core technical decisions documented across Phases 1, 2, and 3 (ADR-001 to ADR-030).
         </p>
         <StaggeredContainer
           selector="[data-adr-card]"

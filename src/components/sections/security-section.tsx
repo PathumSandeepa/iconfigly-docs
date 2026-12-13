@@ -3,30 +3,30 @@ import { CheckCircle2, KeyRound, Lock, ShieldAlert, ShieldCheck } from "lucide-r
 const SECURITY_LAYERS = [
   {
     layer: "01",
-    title: "Argon2id + Revocable Sessions",
-    tag: "HttpOnly · SameSite=Lax · CSRF",
+    title: "Argon2id & Revocable Sessions",
+    tag: "HttpOnly / SameSite=Lax / CSRF",
     summary:
-      "Browser sessions store only SHA-256 digests in PostgreSQL—allowing instant server-side revocation on role changes or offboarding.",
+      "Browser sessions store only SHA-256 digests in PostgreSQL, allowing instant server-side revocation on role changes or offboarding.",
     icon: KeyRound,
     iconBg: "bg-signal text-white",
     tagClass: "border-signal/25 bg-signal/10 text-signal",
   },
   {
     layer: "02",
-    title: "Scoped RBAC & Separation of Duties",
+    title: "Scoped RBAC & Break-Glass Review",
     tag: "approver != requester",
     summary:
-      "authz.Can evaluates permissions down Org → Project → Env while Domain invariants forbid self-approval in governed environments.",
+      "authz.Can checks permissions down Org -> Project -> Env. Emergency Break-Glass caps access at 60m, fires CRITICAL alerts, and requires peer sign-off.",
     icon: Lock,
     iconBg: "bg-amber text-ink",
     tagClass: "border-amber/35 bg-amber/15 text-amber-800",
   },
   {
     layer: "03",
-    title: "AES-256-GCM + OpenBao Secret Refs",
+    title: "OpenBao Leases & redact.SecretString",
     tag: "Zero Plaintext Secrets",
     summary:
-      "Config versions never store raw passwords—credentials resolve via openbao:// URIs, and webhook keys encrypt with 12-byte nonces.",
+      "Config versions never store raw passwords. OpenBao rotates KV v2 secrets and issues temporary SQL roles while SecretString masks logs and JSON.",
     icon: ShieldAlert,
     iconBg: "bg-ice text-white",
     tagClass: "border-ice/25 bg-ice/10 text-ice",
@@ -36,7 +36,7 @@ const SECURITY_LAYERS = [
     title: "Trigger-Locked SHA-256 Ledger",
     tag: "BEFORE UPDATE / DELETE",
     summary:
-      "Database triggers block any UPDATE or DELETE on audit_logs while every row hashes the previous record's SHA-256 digest.",
+      "Database triggers block any UPDATE or DELETE on audit_logs while every row hashes the previous record digest.",
     icon: ShieldCheck,
     iconBg: "bg-mint text-white",
     tagClass: "border-mint/30 bg-mint/12 text-mint-hover",
@@ -45,24 +45,28 @@ const SECURITY_LAYERS = [
 
 const THREAT_MITIGATIONS = [
   {
-    threat: "XSS Token Exfiltration",
-    defense: "Blocked via HttpOnly Cookies + SHA-256 Sessions",
+    threat: "Leaked Static DB Passwords",
+    defense: "Replaced by Ephemeral OpenBao SQL Leases Dropped on Expiry",
   },
   {
-    threat: "Unauthorized Prod Self-Merge",
-    defense: "Blocked by Domain Separation-of-Duties Guard",
+    threat: "Unauthorized Prod Self-Approval",
+    defense: "Blocked by Domain Separation-of-Duties Guardrails",
+  },
+  {
+    threat: "Accidental Secret Logging",
+    defense: "Blocked at Type Level by redact.SecretString & SanitizeMap",
   },
   {
     threat: "Silent Audit Log Tampering",
-    defense: "Blocked by PostgreSQL Append-Only Triggers",
+    defense: "Blocked by PostgreSQL Append-Only Triggers & SHA-256 Chains",
   },
 ] as const;
 
 const HASH_CHAIN_NODES = [
-  { block: "Genesis", hash: "0000…0000" },
-  { block: "#0416 · Binding", hash: "e91a…c03a" },
-  { block: "#0417 · RBAC", hash: "4d21…91f7" },
-  { block: "#0418 · Secret", hash: "8f3c…d20e" },
+  { block: "Genesis", hash: "0000...0000" },
+  { block: "#0416 Lease", hash: "e91a...c03a" },
+  { block: "#0417 Review", hash: "4d21...91f7" },
+  { block: "#0418 Rotate", hash: "8f3c...d20e" },
 ] as const;
 
 export function SecuritySection() {
@@ -74,7 +78,6 @@ export function SecuritySection() {
     >
       <div className="mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-14">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-          {/* Left Column: Narrative + Threat Defense Matrix */}
           <div className="flex flex-col gap-6 lg:col-span-5">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-mint/30 bg-white px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-mint-hover shadow-2xs">
@@ -85,15 +88,14 @@ export function SecuritySection() {
                 id="security-heading"
                 className="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl"
               >
-                Security engineered into every byte, trigger, and boundary.
+                Security built into every type, lease, and trigger.
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-zinc-600 sm:text-base">
-                Built to run 100% inside your own network with zero external SaaS dependencies, constant-time token
-                verification, and database-enforced immutability.
+                Runs inside your own network with zero external SaaS dependencies, OpenBao dynamic credentials,
+                constant-time token checks, and database-enforced audit immutability.
               </p>
             </div>
 
-            {/* Threat Mitigation Rows */}
             <div className="flex flex-col gap-3">
               {THREAT_MITIGATIONS.map((item) => (
                 <div
@@ -112,7 +114,6 @@ export function SecuritySection() {
             </div>
           </div>
 
-          {/* Right Column: 4-Layer Security Shield Stack + Live Chain Bar */}
           <div className="flex flex-col gap-5 rounded-[2rem] border border-zinc-200/90 bg-white p-6 shadow-sm sm:p-8 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-4">
               <span className="text-xs font-bold uppercase tracking-wider text-ink">
@@ -148,7 +149,6 @@ export function SecuritySection() {
               })}
             </div>
 
-            {/* Compact Dark Ledger Verification Bar */}
             <div className="rounded-2xl bg-ink p-4 text-white">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
                 <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber">

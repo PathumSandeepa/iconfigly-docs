@@ -11,7 +11,9 @@ export function SiteFooter() {
           <div className="flex flex-col gap-3 md:col-span-2">
             <Logo name={site.name} />
             <p className="max-w-md text-xs leading-relaxed text-zinc-600">
-              Open-source, self-hosted developer control plane. Catalog microservices and infrastructure across environments, enforce scoped RBAC with ancestor inheritance, and verify every mutation in a cryptographic SHA-256 audit ledger.
+              Open-source, self-hosted developer control plane. Map microservices and shared resources across
+              environments, run OpenBao secret rotations and dynamic SQL leases, enforce scoped RBAC, and verify every
+              change in a SHA-256 audit ledger.
             </p>
             <div className="mt-2 flex items-center gap-3">
               <AppLink
@@ -21,7 +23,7 @@ export function SiteFooter() {
                 <GithubIcon className="size-3.5" />
                 GitHub
               </AppLink>
-              <span className="text-xs text-zinc-400">Zero cloud cost • 100% Docker containerized</span>
+              <span className="text-xs text-zinc-400">Zero cloud cost, Docker Compose ready</span>
             </div>
           </div>
 
@@ -31,13 +33,13 @@ export function SiteFooter() {
               Product Overview
             </AppLink>
             <AppLink href="/architecture" className="text-xs text-zinc-600 hover:text-brand">
-              Architecture & ADRs
+              Architecture &amp; ADRs
             </AppLink>
             <AppLink href="/docs" className="text-xs text-zinc-600 hover:text-brand">
               Platform Docs
             </AppLink>
             <AppLink href="/releases" className="text-xs text-zinc-600 hover:text-brand">
-              Release Notes (v1.0 & v2.0)
+              Release Notes (v1 to v3)
             </AppLink>
             <AppLink href="/roadmap" className="text-xs text-zinc-600 hover:text-brand">
               9-Phase Roadmap
@@ -53,9 +55,9 @@ export function SiteFooter() {
               iconfigly-web (Next.js)
             </AppLink>
             <AppLink href={site.links.docs} className="text-xs text-zinc-600 hover:text-brand">
-              iconfigly-docs (Docs & Blueprints)
+              iconfigly-docs (Docs &amp; Blueprints)
             </AppLink>
-            <AppLink href={site.links.console} className="text-xs text-brand font-medium hover:underline">
+            <AppLink href={site.links.console} className="text-xs font-medium text-brand hover:underline">
               Launch Console (:3000)
             </AppLink>
           </div>
@@ -65,8 +67,8 @@ export function SiteFooter() {
           <p>© {new Date().getFullYear()} {site.name}. MIT Licensed Open-Source Platform.</p>
           <div className="flex items-center gap-4">
             <span>Built by {site.author.name}</span>
-            <span>•</span>
-            <span>Go 1.27 + Next.js 16 + PostgreSQL 18</span>
+            <span>|</span>
+            <span>Go 1.27, Next.js 16, PostgreSQL 18, OpenBao 2.1</span>
           </div>
         </div>
       </div>

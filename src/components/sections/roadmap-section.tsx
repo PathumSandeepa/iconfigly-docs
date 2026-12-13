@@ -2,7 +2,7 @@
 
 import { isInProgressPhase, isLivePhase, type RoadmapPhase } from "@/domain/roadmap";
 import { roadmapPhases } from "@/content/roadmap";
-import { FloatingSparkles, StaggeredContainer } from "@/components/brand/animated-elements";
+import { StaggeredContainer } from "@/components/brand/animated-elements";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,16 +44,12 @@ export function RoadmapSection() {
     <section
       id="roadmap"
       aria-labelledby="roadmap-heading"
-      className="relative mt-12 flex scroll-mt-8 flex-col gap-8 rounded-[2.5rem] border border-ink/25 p-6 md:p-10 overflow-hidden"
+      className="relative mt-12 flex scroll-mt-8 flex-col gap-8 overflow-hidden rounded-[2.5rem] border border-ink/25 p-6 md:p-10"
     >
-      <div className="pointer-events-none absolute top-6 right-8">
-        <FloatingSparkles delay={0.5} />
-      </div>
-
       <SectionHeading
         id="roadmap-heading"
         title="Multi-Phase Engineering Roadmap"
-        description="Phase 1 is generally available. Phase 2 change governance is in active engineering, followed by enterprise federation and Kubernetes native operators."
+        description="Phases 1 through 3 are live with catalog governance, change safety, OpenBao secret rotation, dynamic SQL leases, and Break-Glass review. Phase 4 CLI and SDKs is next."
       />
       <StaggeredContainer
         selector="li"

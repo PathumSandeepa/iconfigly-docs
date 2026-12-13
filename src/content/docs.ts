@@ -12,45 +12,48 @@ export const osPlatformGuides: readonly OSPlatformGuide[] = [
     badge: "Darwin / ARM64 & x86_64",
     prerequisites: [
       "macOS Ventura (13.0+) or macOS Sonoma (14.0+) / Sequoia (15.0+)",
-      "Docker Desktop for Mac 4.25+ (Enable VirtioFS and Rosetta 2 for accelerated container I/O)",
+      "Docker Desktop for Mac 4.25+ (enable VirtioFS and Rosetta 2 for fast container I/O)",
       "Alternative: Colima 0.6+ with docker CLI (colima start --cpu 4 --memory 8)",
-      "Homebrew package manager with Git installed (brew install git)",
+      "Homebrew with Git installed (brew install git)",
     ],
-    bootstrapCommands: `# 1. Clone repository (or navigate to workspace)
+    bootstrapCommands: `# 1. Navigate to the infra repository
 cd iconfigly-infra
 
-# 2. Boot the entire containerized stack in background
+# 2. Boot the containerized stack (Postgres, OpenBao, Mailpit, API, Web, Docs)
 docker compose up -d
 
-# 3. Apply PostgreSQL versioned database migrations
+# 3. Apply PostgreSQL versioned database migrations (000001 to 000017)
 docker compose --profile tools run --rm migrate
 
-# 4. Verify healthy container status
+# 4. Verify container health and OpenBao readiness
 docker compose ps
+curl -s http://localhost:8080/ready
 
-# 5. Access services in browser:
+# 5. Access local services:
 # Control Plane Console: http://localhost:3000
-# Documentation & Product Site: http://localhost:3001
-# Backend Go REST API: http://localhost:8080/health`,
-    testCommands: `# Execute all Go unit & PostgreSQL integration tests
+# Docs & Product Site: http://localhost:3001
+# Backend Go REST API: http://localhost:8080/health
+# OpenBao Secret Engine: http://localhost:8200
+# Mailpit Email Catcher: http://localhost:8025`,
+    testCommands: `# Run Go unit, redaction, OpenBao, and PostgreSQL tests
 docker exec -it iconfigly-api go test -v ./...
 
 # Run Go race detector tests
 docker exec -it iconfigly-api go test -race ./...
 
-# Run Web TypeScript check & ESLint
+# Run Web lint check
 docker exec -it iconfigly-web npm run lint
 
-# Run Playwright End-to-End browser test suite
+# Run Playwright End-to-End browser suites (Phases 1 to 3)
 docker exec -it iconfigly-web npx playwright test
 
-# Verify Documentation site build & typecheck
+# Verify Docs site typecheck and production build
 docker exec -it iconfigly-docs npm run typecheck
 docker exec -it iconfigly-docs npm run build`,
     architectureNotes: [
-      "Native ARM64 container execution on Apple Silicon (M1/M2/M3/M4) delivers near-bare-metal Go and Node performance.",
-      "VirtioFS file sharing in Docker Desktop ensures file watcher hot-reloading works seamlessly on host mounts.",
-      "Ports 3000, 3001, 8080, and 5432 bind directly to 127.0.0.1, preventing local loopback collisions.",
+      "Native ARM64 containers on Apple Silicon (M1/M2/M3/M4) run Go, OpenBao, and Node near native speed.",
+      "VirtioFS file sharing in Docker Desktop keeps hot-reload fast across host mounts.",
+      "Ports 3000, 3001, 8080, 5432, 8200, and 8025 bind to 127.0.0.1 to avoid network exposure.",
     ],
   },
   {
@@ -66,38 +69,39 @@ docker exec -it iconfigly-docs npm run build`,
     bootstrapCommands: `# 1. Navigate to infra directory
 cd iconfigly-infra
 
-# 2. Launch container stack
+# 2. Launch container stack (including OpenBao and openbao-init)
 docker compose up -d
 
-# 3. Run initial schema migrations
+# 3. Run schema migrations (000001 to 000017)
 docker compose --profile tools run --rm migrate
 
 # 4. Confirm container health status
 docker compose ps
 
-# 5. Verify local endpoints
+# 5. Verify local endpoints and deep readiness
 curl -s http://localhost:8080/health
+curl -s http://localhost:8080/ready
 curl -s http://localhost:3000 | head -n 5
 curl -s http://localhost:3001 | head -n 5`,
     testCommands: `# Run all Go tests with coverage report
 docker exec -t iconfigly-api go test -coverprofile=coverage.out ./...
 
-# Run Go memory race condition detector
+# Run Go race detector
 docker exec -t iconfigly-api go test -race ./...
 
-# Run Next.js control plane test suite
+# Run Next.js control plane E2E tests
 docker exec -t iconfigly-web npm test
 
 # Run Next.js production build check
 docker exec -t iconfigly-web npm run build
 
-# Run Docs site typecheck & lint
+# Run Docs site typecheck and lint
 docker exec -t iconfigly-docs npm run typecheck
 docker exec -t iconfigly-docs npm run lint`,
     architectureNotes: [
-      "Direct Linux epoll socket architecture provides lowest latency (< 0.2ms) for Go API calls.",
-      "Native Linux filesystem performance eliminates bind-mount overhead completely.",
-      "UFW / iptables firewall rules should allow localhost traffic on ports 3000, 3001, 8080, 5432.",
+      "Direct Linux epoll sockets give sub-millisecond latency for Go API calls.",
+      "Native Linux filesystem access avoids bind-mount overhead.",
+      "Keep localhost ports 3000, 3001, 8080, 5432, 8200, and 8025 allowed on loopback.",
     ],
   },
   {
@@ -108,7 +112,7 @@ docker exec -t iconfigly-docs npm run lint`,
       "Windows 11 64-bit (Build 22000+) or Windows 10 (Build 19044+)",
       "WSL2 installed with default Ubuntu distribution (wsl --install)",
       "Docker Desktop for Windows with WSL2 Backend Engine enabled in Settings",
-      "PowerShell 7+ or Windows Terminal with bash / PowerShell profiles",
+      "PowerShell or Windows Terminal with bash / PowerShell profiles",
     ],
     bootstrapCommands: `# In PowerShell (or inside WSL2 terminal):
 cd iconfigly-infra
@@ -116,7 +120,7 @@ cd iconfigly-infra
 # Start all containers in detached mode
 docker compose up -d
 
-# Run database migrations
+# Run database migrations (000001 to 000017)
 docker compose --profile tools run --rm migrate
 
 # Check container status
@@ -125,8 +129,8 @@ docker compose ps
 # Test endpoints via PowerShell:
 (Invoke-WebRequest -Uri 'http://127.0.0.1:3000' -UseBasicParsing).StatusCode
 (Invoke-WebRequest -Uri 'http://127.0.0.1:3001' -UseBasicParsing).StatusCode
-(Invoke-WebRequest -Uri 'http://127.0.0.1:8080/health' -UseBasicParsing).StatusCode`,
-    testCommands: `# Run Go unit & PostgreSQL integration tests
+(Invoke-WebRequest -Uri 'http://127.0.0.1:8080/ready' -UseBasicParsing).Content`,
+    testCommands: `# Run Go unit and integration tests
 docker exec -it iconfigly-api go test ./...
 
 # Run Go tests with race detection
@@ -135,24 +139,24 @@ docker exec -it iconfigly-api go test -race ./...
 # Run Playwright E2E browser tests in web container
 docker exec -it iconfigly-web npx playwright test
 
-# Run TypeScript compile validation in docs container
+# Run TypeScript check and build in docs container
 docker exec -it iconfigly-docs npm run typecheck
 docker exec -it iconfigly-docs npm run build`,
     architectureNotes: [
-      "Docker named volumes (web_node_modules, docs_node_modules, postgres_data) prevent slow cross-OS NTFS file translation.",
-      "WATCHPACK_POLLING=true is configured in compose.yaml to ensure Next.js Turbopack watches Windows host changes accurately.",
-      "CRLF line endings in Git should be normalized: git config --global core.autocrlf input.",
+      "Docker named volumes (web_node_modules, docs_node_modules, postgres_data) avoid slow cross-OS NTFS translation.",
+      "WATCHPACK_POLLING=true is configured in compose.yaml so Next.js Turbopack picks up Windows file saves reliably.",
+      "Keep openbao/bootstrap.sh in LF line endings via .gitattributes so container shell init runs cleanly.",
     ],
   },
 ];
 
 export const testSuiteCommands: readonly TestSuiteCommand[] = [
   {
-    name: "Go Unit & Integration Test Suite",
+    name: "Go Unit, Redaction & OpenBao Suites",
     target: "api",
     command: "docker exec -it iconfigly-api go test ./...",
     purpose:
-      "Runs all 20 internal Go packages covering Auth, Access RBAC, Audit hash chains, Catalogs, and Domain Value Objects.",
+      "Runs all internal Go packages covering Auth, RBAC, Audit hash chains, Blast-Radius CTEs, SecretString redaction, OpenBao provider contracts, and Break-Glass rules.",
     expectation: "ok github.com/PathumSandeepa/iconfigly-api/internal/... across all packages (0 failures).",
   },
   {
@@ -160,8 +164,8 @@ export const testSuiteCommands: readonly TestSuiteCommand[] = [
     target: "api",
     command: "docker exec -it iconfigly-api go test -race ./...",
     purpose:
-      "Instruments Go binaries with thread-sanitizer to catch concurrent goroutine memory access bugs.",
-    expectation: "Passes with zero race reports across database connection pools and HTTP handlers.",
+      "Instruments Go binaries with the race detector to catch concurrent memory access bugs in workers, pgxpool, and HTTP handlers.",
+    expectation: "Passes with zero race reports across OutboxWorker, ExpiryWorker, and handlers.",
   },
   {
     name: "Go Test Coverage Profile",
@@ -169,44 +173,105 @@ export const testSuiteCommands: readonly TestSuiteCommand[] = [
     command:
       "docker exec -it iconfigly-api go test -coverprofile=coverage.out ./... && docker exec -it iconfigly-api go tool cover -func=coverage.out",
     purpose:
-      "Calculates exact statement test coverage percentages across all domain entities and repositories.",
-    expectation: "Detailed function-by-function coverage table with > 90% coverage in core domain engines.",
+      "Calculates statement coverage across domain entities, repositories, redaction utilities, and provider adapters.",
+    expectation: "Prints per-function coverage with > 90% coverage in core domain packages.",
   },
   {
-    name: "Playwright End-to-End Browser Suite",
+    name: "Playwright Phase 3 OpenBao & Break-Glass Suite",
+    target: "web",
+    command: "docker exec -it iconfigly-web npx playwright test e2e/phase3-openbao-leases.spec.ts",
+    purpose:
+      "Automates OpenBao verification, cryptographic KV v2 rotation, dynamic ephemeral SQL credential generation, early revocation, and Break-Glass post-incident review.",
+    expectation: "Full Phase 3 E2E browser flow passes against live OpenBao, Mailpit, and PostgreSQL containers.",
+  },
+  {
+    name: "Playwright Full E2E Regression Suite",
     target: "web",
     command: "docker exec -it iconfigly-web npx playwright test",
     purpose:
-      "Launches headless Chromium to test the complete user lifecycle: cluster setup wizard, user login, project creation, cataloging, and audit log inspection.",
-    expectation: "Phase 1 Foundation E2E Workflow passes in ~12-18 seconds.",
+      "Launches headless Chromium to verify Phase 1 catalog and RBAC, Phase 2 change requests and diffs, and Phase 3 OpenBao leases end to end.",
+    expectation: "All Phase 1, Phase 2, and Phase 3 Playwright specs pass with zero failures.",
   },
   {
-    name: "Frontend Static Code Analysis (ESLint)",
+    name: "Frontend Lint & TypeScript Check",
     target: "web",
-    command: "docker exec -it iconfigly-web npm run lint",
+    command: "docker exec -it iconfigly-web npm run lint && docker exec -it iconfigly-web npx tsc --noEmit",
     purpose:
-      "Executes ESLint across all TypeScript App Router pages, components, and domain adapters.",
-    expectation: "Zero errors, zero warnings.",
+      "Validates ESLint rules and TypeScript types across App Router pages, features, and domain contracts.",
+    expectation: "Exits with code 0, zero errors, zero warnings.",
   },
   {
-    name: "TypeScript Compiler Verification",
-    target: "web",
-    command: "docker exec -it iconfigly-web npx tsc --noEmit",
-    purpose:
-      "Strict typecheck validating all React 19 JSX components, domain models, and API proxy contracts.",
-    expectation: "Exits cleanly with exit code 0.",
-  },
-  {
-    name: "Database Migration Integrity Check",
+    name: "Database Migration & Readiness Check",
     target: "infra",
     command: "docker compose --profile tools run --rm migrate version",
     purpose:
-      "Validates current PostgreSQL schema migration version against disk migration scripts.",
-    expectation: "Outputs active migration version (000001_initial_schema).",
+      "Checks the active PostgreSQL schema migration version against migration files 000001 to 000017.",
+    expectation: "Outputs active migration version 17 (000017_add_break_glass_and_incident_reviews).",
   },
 ];
 
 export const codeReferenceSpecs: readonly CodeReferenceSpec[] = [
+  {
+    layer: "API Backend (Go 1.27)",
+    packageOrModule: "internal/secretprovider",
+    symbol: "OpenBaoProvider",
+    kind: "Adapter",
+    signature: "func NewOpenBaoProvider(baseURL, token string, timeout time.Duration) (*OpenBaoProvider, error)",
+    description:
+      "Zero-dependency Go net/http client for OpenBao supporting KV v2 reads and rotations, Database dynamic SQL leases, lease revocation, and /v1/sys/health probes.",
+    details: [
+      "Resolves openbao://<mount>/<path>#<field> URIs via /v1/secret/data/* with optional version hints.",
+      "Generates 32-byte cryptographically random passwords on RotateSecret and writes new KV v2 versions.",
+      "Issues temporary PostgreSQL roles via /v1/database/creds/<role> and revokes them via /v1/sys/leases/revoke.",
+      "Wraps every returned secret and password in redact.SecretString so raw values never enter logs.",
+    ],
+  },
+  {
+    layer: "API Backend (Go 1.27)",
+    packageOrModule: "internal/shared/redact",
+    symbol: "SecretString",
+    kind: "Value Object",
+    signature: "func NewSecretString(raw string) SecretString",
+    description:
+      "Type-level secret wrapper that prevents resolved passwords or tokens from leaking into stdout logs, JSON payloads, or audit metadata.",
+    details: [
+      "Overrides String(), GoString(), MarshalJSON(), and LogValue() to always return [REDACTED].",
+      "Permits reading the raw value only through an explicit .Expose() call inside the final HTTP DTO serializer.",
+      "Paired with SanitizeMap() inside audit.Service.Record to scrub nested password, secret, and token keys.",
+    ],
+  },
+  {
+    layer: "API Backend (Go 1.27)",
+    packageOrModule: "internal/access",
+    symbol: "TriggerBreakGlassAccess",
+    kind: "Service",
+    signature:
+      "func (s *Service) TriggerBreakGlassAccess(ctx context.Context, actor *auth.Actor, projectID uuid.UUID, cmd BreakGlassCmd) (*AccessRequest, error)",
+    description:
+      "Grants bounded emergency access (15 to 60 minutes) during production outages while firing CRITICAL alerts and queuing mandatory post-incident audit review.",
+    details: [
+      "Validates access.break_glass permission, incident ticket format (e.g. INC-2026-0842), and 20-character minimum reason.",
+      "Rate-limits activations to 2 per user within 24 hours and creates the expiring role_binding atomically.",
+      "Enqueues a CRITICAL outbox alert for admins and sets post_incident_status to PENDING_REVIEW.",
+      "Peer reviewers inspect session actions via GetBreakGlassAuditWindow and sign off with Separation of Duties.",
+    ],
+  },
+  {
+    layer: "API Backend (Go 1.27)",
+    packageOrModule: "internal/access",
+    symbol: "IssueDynamicCredentialsForAccess",
+    kind: "Service",
+    signature:
+      "func (s *Service) IssueDynamicCredentialsForAccess(ctx context.Context, actor *auth.Actor, projectID, reqID uuid.UUID) (*DynamicCredentials, error)",
+    description:
+      "Issues an on-demand OpenBao PostgreSQL username and password for an active temporary database access grant without persisting the password.",
+    details: [
+      "Verifies the caller is the original requester, the grant is ACTIVE, and remaining TTL is greater than zero.",
+      "Calls OpenBaoProvider.IssueDynamicLease and stores only openbao_lease_id and ephemeral_username in secret_leases.",
+      "Returns the copy-once credentials and a ready-to-run psql connection string.",
+      "ExpiryWorker drops the SQL role on expiry or early revoke and retries REVOCATION_FAILED leases every 30s.",
+    ],
+  },
   {
     layer: "API Backend (Go 1.27)",
     packageOrModule: "internal/auth",
@@ -214,43 +279,12 @@ export const codeReferenceSpecs: readonly CodeReferenceSpec[] = [
     kind: "Handler",
     signature: "func (h *Handler) HandleLogin(w http.ResponseWriter, r *http.Request)",
     description:
-      "Authenticates user credentials using Argon2id verification, provisions an encrypted server-side PostgreSQL session, and attaches an HttpOnly SameSite=Lax cookie.",
+      "Authenticates user credentials with Argon2id, creates a revocable server-side PostgreSQL session, and sets an HttpOnly SameSite=Lax cookie.",
     details: [
-      "Decodes JSON LoginRequest payload containing email and plaintext password.",
-      "Invokes AuthService.Authenticate(ctx, email, password) to verify credentials.",
-      "Sets sliding session cookie: iconfigly_session=<token>; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800.",
-      "Audits the authentication event into the append-only audit ledger.",
-    ],
-  },
-  {
-    layer: "API Backend (Go 1.27)",
-    packageOrModule: "internal/auth",
-    symbol: "HandleSetup",
-    kind: "Handler",
-    signature: "func (h *Handler) HandleSetup(w http.ResponseWriter, r *http.Request)",
-    description:
-      "Executes first-time cluster initialization, creating the root Organization and Super Admin user within a single atomic PostgreSQL transaction.",
-    details: [
-      "Enforces that cluster setup can only run once; rejects subsequent requests with 409 Conflict.",
-      "Generates native UUIDv7 IDs for Organization and Super Admin principal.",
-      "Hashes initial administrator password using Argon2id with 64MB memory and 3 passes.",
-      "Signs in the administrator immediately upon completion, returning an authenticated session.",
-    ],
-  },
-  {
-    layer: "API Backend (Go 1.27)",
-    packageOrModule: "internal/access",
-    symbol: "Can",
-    kind: "Service",
-    signature:
-      "func (e *Evaluator) Can(ctx context.Context, actor *auth.Actor, action string, scope Scope) (bool, error)",
-    description:
-      "Core authorization engine evaluating hierarchical Role-Based Access Control (RBAC) with ancestor scope inheritance and deny-by-default security.",
-    details: [
-      "Resolves scope tree: Organization -> Project -> Environment -> Service / Resource.",
-      "Evaluates direct user role bindings, team-inherited bindings, and parent scope grants.",
-      "Checks time-boxed temporary access expiration timestamps; expires overdue leases dynamically.",
-      "Returns true if an explicit permission grant is verified; otherwise denies access.",
+      "Decodes the JSON LoginRequest payload with email and password.",
+      "Calls AuthService.Authenticate(ctx, email, password) to verify Argon2id hashes.",
+      "Sets a sliding session cookie with HttpOnly, SameSite=Lax, and 7-day Max-Age.",
+      "Writes the login event to the append-only SHA-256 audit ledger.",
     ],
   },
   {
@@ -261,26 +295,12 @@ export const codeReferenceSpecs: readonly CodeReferenceSpec[] = [
     signature:
       "func (r *Recorder) Record(ctx context.Context, tx pgx.Tx, evt Event) (*AuditEvent, error)",
     description:
-      "Appends a tamper-evident event to the audit ledger by computing a SHA-256 cryptographic hash linking the new event to its predecessor.",
+      "Appends a tamper-evident event to audit_logs by sanitizing metadata and computing a SHA-256 hash linked to the previous record.",
     details: [
-      "Locks the audit chain head within the active database transaction to guarantee sequential ordering.",
+      "Runs redact.SanitizeMap over event metadata before persisting to PostgreSQL.",
+      "Locks the chain head inside the active transaction to guarantee strict ordering.",
       "Computes record_hash = SHA256(previous_hash || actor_id || action || payload || timestamp).",
-      "Executes SQL insert; database triggers prevent any subsequent UPDATE or DELETE statements.",
-      "Enables continuous mathematical proof of tamper resistance.",
-    ],
-  },
-  {
-    layer: "API Backend (Go 1.27)",
-    packageOrModule: "internal/shared/crypto",
-    symbol: "HashPasswordArgon2id",
-    kind: "Service",
-    signature: "func HashPasswordArgon2id(password string) (string, error)",
-    description:
-      "Hashes plaintext passwords using the memory-hard Argon2id algorithm adhering to OWASP cryptographic guidelines.",
-    details: [
-      "Generates cryptographically secure 16-byte random salt using crypto/rand.",
-      "Configured parameters: Memory = 64MB, Iterations = 3, Parallelism = 2 threads, Key Length = 32 bytes.",
-      "Outputs standard PHC encoded string: $argon2id$v=19$m=65536,t=3,p=2$<salt>$<hash>.",
+      "Database triggers block any UPDATE or DELETE statements on audit_logs.",
     ],
   },
   {
@@ -291,40 +311,26 @@ export const codeReferenceSpecs: readonly CodeReferenceSpec[] = [
     signature:
       "export async function GET(request: NextRequest, { params }: { params: { path: string[] } })",
     description:
-      "Next.js Server-Side Same-Origin BFF Proxy forwarding requests to the upstream Go API over the internal Docker network.",
+      "Next.js server-side same-origin proxy forwarding console requests to the Go API over the private Docker network.",
     details: [
-      "Eliminates CORS complexity and enables SameSite=Lax HttpOnly cookie forwarding.",
-      "Sanitizes authentication headers; strips stale session cookies on public login and setup routes.",
-      "Injects request tracing headers (X-Request-Id, X-Forwarded-For) into upstream requests.",
-      "Translates upstream RFC 9457 Problem Details responses transparently to client components.",
+      "Removes CORS complexity and forwards SameSite=Lax HttpOnly session cookies safely.",
+      "Strips stale session cookies on public login and initial setup routes.",
+      "Propagates X-Request-Id and X-Forwarded-For headers into upstream API calls.",
+      "Passes RFC 9457 Problem Details payloads directly back to UI components.",
     ],
   },
   {
     layer: "Web Frontend (Next.js 16)",
-    packageOrModule: "src/components/layout",
-    symbol: "Sidebar",
+    packageOrModule: "src/features/secretrefs",
+    symbol: "EphemeralCredentialModal",
     kind: "Component",
-    signature: "export function Sidebar({ className }: { className?: string })",
+    signature: "export function EphemeralCredentialModal(props: EphemeralCredentialModalProps)",
     description:
-      "Responsive navigation sidebar rail supporting collapsed and expanded states with domain-aware route highlighting.",
+      "Copy-once credential modal rendering temporary OpenBao SQL usernames, passwords, psql commands, and a live lease TTL countdown.",
     details: [
-      "Renders primary navigation groups: Overview, Catalog, Dependency Graph, RBAC, Audit, and Settings.",
-      "Features quick project switcher and environment tier selector (DEV, QA, UAT, PROD).",
-      "Persists user collapse preference via localStorage.",
-    ],
-  },
-  {
-    layer: "Web Frontend (Next.js 16)",
-    packageOrModule: "src/domain/access",
-    symbol: "resolveEffectivePermissions",
-    kind: "Service",
-    signature:
-      "export function resolveEffectivePermissions(bindings: RoleBinding[], targetScope: string): EffectivePermission",
-    description:
-      "Client-side permission evaluator computing UI element visibility based on hierarchical role bindings.",
-    details: [
-      "Parses scope hierarchies and checks whether current user possesses ADMIN or WRITE permissions.",
-      "Enables proactive disabling of mutation buttons (e.g. Delete Service, Attach Resource) for VIEWER users.",
+      "Fetches credentials on demand via POST /access-requests/{id}/credentials.",
+      "Clears sensitive values from component state when closed so passwords are never cached.",
+      "Displays live remaining time until ExpiryWorker drops the PostgreSQL role.",
     ],
   },
 ];
@@ -334,34 +340,35 @@ export const documentationCategories: readonly DocCategory[] = [
     id: "getting-started",
     title: "1. Cluster Deployment & Initial Setup",
     summary:
-      "Deploy the full iconfigly platform locally in minutes using Docker Compose with zero cloud cost.",
+      "Run the full iconfigly stack locally in minutes with Docker Compose and zero cloud cost.",
     sections: [
       {
         id: "prerequisites",
         title: "Prerequisites & Stack Overview",
         description:
-          "The platform runs entirely containerized under Docker Desktop, Colima, or native Linux Docker Engine. No cloud accounts, external databases, or paid license keys are required.",
+          "The entire stack runs in containers under Docker Desktop, Colima, or Linux Docker Engine. No cloud account or license key is required.",
         codeExample: "docker --version && docker compose version",
         bulletPoints: [
           "Docker Desktop 4.25+ or Docker Engine 25+ with Compose v2",
-          "Host port 3000 allocated for the Next.js Developer Control Plane (iconfigly-web)",
-          "Host port 3001 allocated for the Documentation & Product Site (iconfigly-docs)",
-          "Host port 8080 allocated for the Go REST API engine (iconfigly-api)",
-          "Host port 5432 allocated for PostgreSQL 18 with native uuidv7() support",
+          "Port 3000 for the Next.js Control Plane Console (iconfigly-web)",
+          "Port 3001 for the Docs & Product Site (iconfigly-docs)",
+          "Port 8080 for the Go REST API engine (iconfigly-api)",
+          "Port 5432 for PostgreSQL 18 with native uuidv7() support",
+          "Port 8200 for OpenBao 2.1.0 Secret Engine and port 8025 for Mailpit Web UI",
         ],
       },
       {
         id: "bootstrap",
         title: "Starting the Infrastructure",
         description:
-          "From the iconfigly-infra directory, initialize all containers in detached mode. The healthcheck gate ensures PostgreSQL is accepting connections before the API boots.",
+          "From iconfigly-infra, boot all containers in detached mode. Healthcheck gates wait for PostgreSQL, OpenBao, and openbao-init before starting the API.",
         codeExample:
           "cd iconfigly-infra\ndocker compose up -d\ndocker compose --profile tools run --rm migrate",
         bulletPoints: [
-          "docker compose up -d starts iconfigly-postgres, iconfigly-api, iconfigly-web, and iconfigly-docs",
-          "The migrate profile executes versioned SQL migrations (000001_initial_schema.up.sql)",
-          "Initial cluster setup wizard becomes available at http://localhost:3000/setup",
-          "API health and readiness probes can be verified at http://localhost:8080/health and /ready",
+          "docker compose up -d starts postgres, openbao, openbao-init, mailpit, api, web, and docs",
+          "openbao-init mounts KV v2 and Database Dynamic Secrets engines automatically",
+          "The migrate profile applies SQL migrations 000001 through 000017",
+          "GET http://localhost:8080/ready verifies both PostgreSQL and OpenBao connectivity",
         ],
       },
     ],
@@ -370,30 +377,30 @@ export const documentationCategories: readonly DocCategory[] = [
     id: "catalog-management",
     title: "2. Service & Infrastructure Catalog",
     summary:
-      "Manage projects, multi-tier environments, microservices, and infrastructure resources with declarative bindings.",
+      "Track projects, environment tiers, microservices, and shared resources with explicit dependency bindings.",
     sections: [
       {
         id: "environment-tiers",
         title: "Environment Tiers & Lifecycle Isolation",
         description:
-          "iconfigly enforces first-class environment tiers (DEV, QA, UAT, PROD) within each Project aggregate. Each environment maintains strict boundaries and independent infrastructure bindings.",
+          "Each project defines isolated environment tiers (DEV, QA, UAT, PROD) with independent resource bindings and approval rules.",
         bulletPoints: [
-          "DEV: Developer sandbox tier with permissive write permissions for squads",
-          "QA: Integration testing tier with automated test bindings and mock endpoints",
-          "UAT: Staging and user-acceptance tier mirroring production configurations",
-          "PROD: Production tier guarded by multi-approver policies and immutable audit logs",
+          "DEV: Sandbox tier with fast write access for engineering teams",
+          "QA: Integration testing tier with isolated test bindings",
+          "UAT: Pre-production staging tier matching production topology",
+          "PROD: Production tier guarded by multi-approver governance and immutable audit logs",
         ],
       },
       {
         id: "resources-and-bindings",
         title: "Infrastructure Resources & Binding Matrix",
         description:
-          "Register shared infrastructure resources (PostgreSQL, Redis, Kafka, S3, External APIs) and bind them to microservices per environment with environment-specific connection handles.",
+          "Register shared infrastructure (PostgreSQL, Redis, Kafka, S3, External APIs) and bind services per environment to power blast-radius impact checks.",
         bulletPoints: [
-          "Resource types: POSTGRES, REDIS, KAFKA, S3, EXTERNAL_API",
-          "Many-to-many service_resource_bindings prevent duplicate infrastructure definitions",
-          "service_dependencies track direct RPC and event consumer relationships between microservices",
-          "Single-Pane Context Aggregator renders the complete dependency topology in a unified graph",
+          "Supported resource types: POSTGRES, REDIS, KAFKA, S3, EXTERNAL_API",
+          "Many-to-many service_resource_bindings avoid duplicate resource records",
+          "service_dependencies map direct RPC and event consumer edges between services",
+          "Recursive CTE queries score downstream impact across up to 5 dependency hops",
         ],
       },
     ],
@@ -402,30 +409,30 @@ export const documentationCategories: readonly DocCategory[] = [
     id: "rbac-governance",
     title: "3. Scoped RBAC & Access Evaluation",
     summary:
-      "Granular hierarchical authorization model enforcing deny-by-default access control across the entire platform.",
+      "Deny-by-default hierarchical authorization with time-boxed temporary access and Break-Glass controls.",
     sections: [
       {
         id: "scope-tree",
         title: "Hierarchical Scope Resolution",
         description:
-          "Permissions are evaluated across an ancestor scope tree: Organization -> Project -> Environment -> Service / Resource. A grant at a parent scope automatically propagates downward unless explicitly overridden.",
+          "Permissions evaluate down the scope tree: Organization -> Project -> Environment -> Service / Resource. Parent grants inherit downward unless overridden.",
         bulletPoints: [
-          "SUPER_ADMIN: Global cluster administrator with bypass authority across all organizations",
-          "ADMIN: Full administrative authority within a specific organization or project scope",
-          "OPERATOR: Deploy and configure permissions across non-production and staging environments",
-          "DEVELOPER: Read and write permissions for assigned services and sandbox environments",
-          "VIEWER: Read-only access to catalog definitions and topological graphs",
+          "SUPER_ADMIN: Global cluster administrator across all organizations",
+          "ORG_ADMIN / ENV_ADMIN: Governance, approval, and post-incident review authority",
+          "SERVICE_LEAD: Operational control and break-glass eligibility for owned services",
+          "DEVELOPER: Read and write permissions for assigned services and lower tiers",
+          "VIEWER: Read-only access to catalog definitions and dependency graphs",
         ],
       },
       {
         id: "who-has-access",
         title: "Reverse-Lookup Access Inspector",
         description:
-          "The Who Has Access inspector computes effective permissions in real time by joining direct user role bindings, team memberships, and ancestor scope inheritance into an unambiguous matrix.",
+          "The Who Has Access inspector joins direct role bindings, team memberships, and ancestor grants into a live effective-permission view.",
         bulletPoints: [
-          "Instantly answers who can read or mutate a specific production database or microservice",
-          "Detects conflicting permission grants and flags unexpected privilege escalation paths",
-          "Supports both permanent role bindings and time-boxed temporary access grants",
+          "Answers who can read or change a specific production database or service",
+          "Flags unexpected privilege paths across teams and inherited scopes",
+          "Tracks both permanent role bindings and expiring temporary access leases",
         ],
       },
     ],
@@ -434,19 +441,19 @@ export const documentationCategories: readonly DocCategory[] = [
     id: "audit-trail",
     title: "4. Cryptographic Immutable Audit Trail",
     summary:
-      "Tamper-evident audit logging engine backed by database triggers and SHA-256 cryptographic hash chains.",
+      "Tamper-evident audit ledger backed by PostgreSQL triggers, metadata redaction, and SHA-256 hash chains.",
     sections: [
       {
         id: "hash-chain",
         title: "Append-Only Hash Chaining Algorithm",
         description:
-          "Every mutation across organizations, users, roles, services, and environments records an immutable audit entry. The current entry's record_hash is computed as the SHA-256 digest of the previous record's hash concatenated with the current event payload.",
+          "Every mutation records an immutable audit row whose record_hash hashes the previous row digest together with the sanitized event payload.",
         codeExample: "record_hash = SHA256(previous_hash || actor_id || action || payload || timestamp)",
         bulletPoints: [
-          "PostgreSQL trigger enforces append-only semantics, rejecting any UPDATE or DELETE operations",
-          "Any out-of-band manipulation of past audit records breaks the cryptographic hash sequence",
-          "The /api/v1/audit/verify endpoint verifies the entire cryptographic chain on demand",
-          "Real-time integrity status indicator in the control plane dashboard confirms ledger validity",
+          "PostgreSQL triggers reject any UPDATE or DELETE on audit_logs",
+          "redact.SanitizeMap scrubs sensitive keys before metadata hits PostgreSQL",
+          "GET /api/v1/audit/verify validates the full hash chain on demand",
+          "Break-Glass sessions link directly to filtered audit-window queries for post-incident review",
         ],
       },
     ],
@@ -455,19 +462,55 @@ export const documentationCategories: readonly DocCategory[] = [
     id: "api-reference",
     title: "5. REST API & Error Contracts",
     summary:
-      "Machine-readable RFC 9457 Problem Details error specification and canonical REST endpoints.",
+      "Machine-readable RFC 9457 Problem Details responses and versioned REST endpoints.",
     sections: [
       {
         id: "problem-details",
         title: "RFC 9457 Structured Error Contract",
         description:
-          "All API errors return application/problem+json with structured, predictable machine-readable error codes rather than generic unstructured messages.",
+          "All API errors return application/problem+json with predictable machine-readable fields and trace IDs.",
         codeExample:
           '{\n  "type": "https://iconfigly.dev/errors/unauthorized",\n  "title": "Unauthorized",\n  "status": 401,\n  "detail": "Invalid or expired session cookie.",\n  "instance": "/api/v1/auth/me",\n  "request_id": "019488d5-1c3a-78f0-b9df-2cf39810a901"\n}',
         bulletPoints: [
-          "Consistent error format across browser UI, CLI, and future language SDKs",
-          "request_id correlation header propagated across all Go middleware and PostgreSQL queries",
-          "Granular field-level validation error maps returned for malformed payloads",
+          "Consistent error schema across web UI, CLI, and language SDKs",
+          "request_id correlation header carried through middleware and SQL logs",
+          "Field-level validation maps returned on malformed request payloads",
+        ],
+      },
+    ],
+  },
+  {
+    id: "openbao-secrets",
+    title: "6. OpenBao Secret Engine, Dynamic Leases & Break-Glass",
+    summary:
+      "Zero-plaintext secret rotation, ephemeral PostgreSQL roles, and audited emergency access powered by OpenBao 2.1.0.",
+    sections: [
+      {
+        id: "openbao-kv-and-leases",
+        title: "KV v2 Rotation & Ephemeral SQL Credentials",
+        description:
+          "iconfigly stores openbao:// URI pointers instead of raw secrets. Applying a SECRET_ROTATION Change Request rotates credentials in OpenBao KV v2, and approved database access grants issue temporary PostgreSQL users via OpenBao Database Dynamic Secrets.",
+        codeExample:
+          "POST /api/v1/projects/{projectID}/secret-refs/{secretRefID}/verify\nPOST /api/v1/projects/{projectID}/access-requests/{reqID}/credentials\nGET  /api/v1/integrations/status",
+        bulletPoints: [
+          "openbao-init configures secret/ (KV v2) and database/ (dynamic SQL roles) automatically",
+          "Dynamic passwords are returned once over HTTPS and never persisted in secret_leases",
+          "ExpiryWorker drops expired or revoked roles in OpenBao and retries REVOCATION_FAILED leases every 30s",
+          "redact.SecretString prevents accidental secret output in fmt, JSON, or slog",
+        ],
+      },
+      {
+        id: "break-glass-governance",
+        title: "Emergency Break-Glass & Post-Incident Review",
+        description:
+          "On-call leads can activate immediate access during production outages for up to 60 minutes with a mandatory incident ticket, instant CRITICAL alerts, and required peer admin review.",
+        codeExample:
+          "POST /api/v1/projects/{projectID}/access-requests/break-glass\nGET  /api/v1/projects/{projectID}/access-requests/{reqID}/audit-window\nPOST /api/v1/projects/{projectID}/access-requests/{reqID}/post-incident-review",
+        bulletPoints: [
+          "Hard cap of 15 to 60 minutes and max 2 activations per user per 24 hours",
+          "Mandatory incident ticket ID (e.g. INC-2026-0842) and minimum 20-character justification",
+          "Immediate CRITICAL alerts sent via In-App inbox, Mailpit SMTP, and HMAC webhooks",
+          "Separation of Duties enforces reviewer != requester on post-incident sign-off",
         ],
       },
     ],

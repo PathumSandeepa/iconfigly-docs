@@ -7,7 +7,6 @@ import {
 } from "@/content/docs";
 import { site } from "@/content/site";
 import { ArrowBadge } from "@/components/brand/arrow-badge";
-import { FloatingStar } from "@/components/brand/animated-elements";
 import { CodeReferencesView } from "@/components/docs/code-references-view";
 import { DocsHero } from "@/components/docs/docs-hero";
 import { OSGuidesTabs } from "@/components/docs/os-guides-tabs";
@@ -17,9 +16,9 @@ import { AppLink } from "@/components/ui/app-link";
 import { ButtonLink } from "@/components/ui/button-link";
 
 export const metadata: Metadata = {
-  title: `Documentation — ${site.name}`,
+  title: `Documentation | ${site.name}`,
   description:
-    "Comprehensive guides, cluster deployment, macOS/Linux/Windows runtimes, test suites, and function-wise API specifications.",
+    "Setup guides for macOS, Linux, and Windows, OpenBao secret engine docs, test commands, and function-level API references.",
 };
 
 export default function DocsPage() {
@@ -35,7 +34,6 @@ export default function DocsPage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-zinc-900">
                   Documentation Index
                 </span>
-                <FloatingStar size="sm" />
               </div>
               <nav className="flex flex-col gap-1.5">
                 <a
@@ -48,13 +46,13 @@ export default function DocsPage() {
                   href="#test-suites"
                   className="text-xs font-semibold text-brand transition-colors hover:underline"
                 >
-                  Test Suites & Quality Assurance
+                  Test Suites &amp; Verification
                 </a>
                 <a
                   href="#code-references"
                   className="text-xs font-semibold text-brand transition-colors hover:underline"
                 >
-                  Function-Wise Engineering Specs
+                  Function-Level Specs
                 </a>
                 <div className="my-1 border-t border-zinc-200" />
                 {documentationCategories.map((cat) => (
@@ -107,7 +105,7 @@ export default function DocsPage() {
                       <p className="text-sm leading-relaxed text-zinc-700">{sec.description}</p>
 
                       {sec.codeExample && (
-                        <div className="mt-2 rounded-xl bg-zinc-900 p-4 text-xs font-mono text-lime">
+                        <div className="mt-2 rounded-xl bg-zinc-900 p-4 font-mono text-xs text-lime">
                           <pre className="overflow-x-auto whitespace-pre-wrap">{sec.codeExample}</pre>
                         </div>
                       )}
@@ -129,21 +127,22 @@ export default function DocsPage() {
             <div className="rounded-2xl border-2 border-brand bg-brand p-8 text-white">
               <h3 className="text-xl font-bold">Looking for Architectural Blueprints?</h3>
               <p className="mt-2 max-w-2xl text-xs leading-relaxed text-white/90">
-                Explore our Domain-Driven Design (DDD) bounded contexts, Architectural Decision Records (ADRs), and internal Go package topologies.
+                Read through the Domain-Driven Design bounded contexts, 30 Architectural Decision Records (ADR-001 to
+                ADR-030), and OpenBao integration boundaries.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <AppLink
                   href="/architecture"
                   className="inline-flex items-center gap-2 rounded-full bg-lime px-4 py-2 text-xs font-bold text-zinc-900 shadow-xs hover:bg-lime/90"
                 >
-                  View Architecture & ADRs
+                  View Architecture &amp; ADRs
                   <ArrowBadge tone="brand" className="size-5" />
                 </AppLink>
                 <AppLink
                   href="/releases"
                   className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20"
                 >
-                  Version 1.0 Release Notes
+                  Release Notes (v1 to v3)
                 </AppLink>
               </div>
             </div>
