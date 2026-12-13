@@ -3,7 +3,6 @@ import { roadmapPhases } from "@/content/roadmap";
 import { site } from "@/content/site";
 import { isInProgressPhase, isLivePhase } from "@/domain/roadmap";
 import { ArrowBadge } from "@/components/brand/arrow-badge";
-import { FloatingStar } from "@/components/brand/animated-elements";
 import { PageLayout } from "@/components/layout/page-layout";
 import { AppLink } from "@/components/ui/app-link";
 import { Badge } from "@/components/ui/badge";
@@ -11,30 +10,28 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: `Roadmap — ${site.name}`,
+  title: `Roadmap | ${site.name}`,
   description:
-    "The 9-phase engineering blueprint transforming iconfigly into a comprehensive, self-hosted Internal Developer Platform.",
+    "The 9-phase engineering roadmap for iconfigly, from Phase 1 Foundation through Phase 3 OpenBao Secrets and upcoming CLI, SDKs, and Kubernetes Operator.",
 };
 
 export default function RoadmapPage() {
   return (
     <PageLayout>
-      <div className="relative border-b border-zinc-200/80 bg-zinc-50/50 py-12 overflow-hidden">
-        <div className="pointer-events-none absolute right-12 top-6 hidden sm:block">
-          <FloatingStar size="lg" delay={0.25} />
-        </div>
+      <div className="relative overflow-hidden border-b border-zinc-200/80 bg-zinc-50/50 py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand">
               <span>Platform Strategy</span>
-              <span>•</span>
+              <span>/</span>
               <span>Phase 1 to Phase 9</span>
             </div>
             <h1 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
               Multi-Phase Engineering Roadmap
             </h1>
             <p className="max-w-3xl text-sm leading-relaxed text-zinc-600 sm:text-base">
-              Explore the architectural evolution of iconfigly across all nine engineering blueprints. Phase 1 is generally available today; Phase 2 change governance is in active development.
+              Phases 1, 2, and 3 are live today with catalog governance, blast-radius safety, OpenBao secret rotation,
+              dynamic SQL leases, and Break-Glass review. Phase 4 Developer CLI and Polyglot SDKs is next.
             </p>
           </div>
         </div>
@@ -51,7 +48,7 @@ export default function RoadmapPage() {
                 <Card
                   key={phase.version}
                   className={cn(
-                    "flex flex-col p-6 shadow-2xs border-zinc-200",
+                    "flex flex-col border-zinc-200 p-6 shadow-2xs",
                     live && "border-2 border-brand bg-brand text-white shadow-xs",
                     inProgress && "border-2 border-brand bg-zinc-50/80 shadow-xs",
                   )}
@@ -83,10 +80,11 @@ export default function RoadmapPage() {
           <section className="rounded-3xl border-2 border-brand bg-brand p-8 text-white md:p-10">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div className="max-w-2xl">
-                <span className="text-xs font-bold uppercase tracking-wider text-lime">Phase 1 GA Ready</span>
-                <h3 className="mt-1 text-2xl font-bold">Deploy Your Local Developer Platform Today</h3>
+                <span className="text-xs font-bold uppercase tracking-wider text-lime">Phases 1 to 3 Live</span>
+                <h3 className="mt-1 text-2xl font-bold">Deploy Your Local Control Plane Today</h3>
                 <p className="mt-2 text-xs leading-relaxed text-white/90">
-                  Ready to test? Clone the repository and execute docker compose up -d to spin up the entire cluster in under 30 seconds.
+                  Clone iconfigly-infra and run docker compose up -d to boot PostgreSQL 18, OpenBao 2.1, Mailpit, Go
+                  API, Web Console, and Docs in under a minute.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
@@ -94,7 +92,7 @@ export default function RoadmapPage() {
                   href="/docs"
                   className="inline-flex items-center gap-2 rounded-full bg-lime px-5 py-2.5 text-xs font-bold text-zinc-900 hover:bg-lime/90"
                 >
-                  Read Docs & Commands
+                  Read Docs &amp; Commands
                   <ArrowBadge tone="brand" className="size-5" />
                 </AppLink>
                 <AppLink

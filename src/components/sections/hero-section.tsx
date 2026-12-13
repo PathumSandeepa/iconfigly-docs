@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowUpRight, Layers, Presentation, Radio } from "lucide-react";
+import { ArrowUpRight, KeyRound, Layers, Presentation } from "lucide-react";
 import { ensureGsapRegistered, gsap, REDUCED_MOTION_QUERY, useGSAP } from "@/lib/gsap";
 import { site } from "@/content/site";
 import { useAppVersion } from "@/components/providers/version-provider";
@@ -10,6 +10,7 @@ import { AppLink } from "@/components/ui/app-link";
 const TECH_LOGOS = [
   { name: "Go 1.27", style: "font-sans italic font-bold tracking-tight" },
   { name: "PostgreSQL 18", style: "font-sans font-extrabold tracking-tight" },
+  { name: "OpenBao 2.1", style: "font-mono font-bold tracking-tight" },
   { name: "Next.js 16", style: "font-mono font-semibold tracking-tight" },
   { name: "Docker Compose", style: "font-serif font-semibold tracking-normal" },
 ] as const;
@@ -67,7 +68,6 @@ export function HeroSection() {
       aria-labelledby="hero-heading"
       className="relative flex min-h-[calc(100vh-4rem)] w-full flex-col justify-between overflow-hidden bg-white px-6 pb-8 pt-6 sm:px-12 sm:pb-10 sm:pt-8 lg:px-20 xl:px-24"
     >
-      {/* Subtle architectural dot-matrix backdrop */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-dot-matrix opacity-45"
@@ -77,27 +77,23 @@ export function HeroSection() {
         }}
       />
 
-      {/* Top Subtle Left/Right Architectural Framing Rail */}
       <div className="relative z-10 flex w-full items-center justify-between text-[11px] font-semibold uppercase tracking-widest text-zinc-400">
         <span className="inline-flex items-center gap-2">
           <span className="size-2 rounded-full bg-signal" />
           Open-Source Developer Control Plane
         </span>
         <span className="hidden items-center gap-2 sm:inline-flex">
-          Self-Hosted · Docker Ready
+          Self-Hosted, Docker Ready
           <span className="size-2 rounded-full bg-mint" />
         </span>
       </div>
 
-      {/* Main Hero Collage Stage — loosened rows with generous breathing room */}
       <div className="relative z-10 my-auto flex w-full flex-col items-center justify-center py-8 md:py-10">
-        {/* Warm orange ambient under-glow */}
         <div
           aria-hidden
           className="pointer-events-none absolute left-1/2 top-1/2 h-96 w-[88%] max-w-6xl -translate-x-1/2 -translate-y-1/2 rounded-full bg-signal/16 blur-3xl"
         />
 
-        {/* Balanced left/right floating accent dots */}
         <span aria-hidden className="pointer-events-none absolute left-4 top-1/3 size-2.5 rounded-full bg-mint sm:left-12" />
         <span aria-hidden className="pointer-events-none absolute bottom-12 left-8 size-4 rounded-full bg-signal sm:left-20" />
         <span aria-hidden className="pointer-events-none absolute left-20 top-12 hidden size-2 rounded-full bg-ink/40 md:block" />
@@ -106,11 +102,10 @@ export function HeroSection() {
         <span aria-hidden className="pointer-events-none absolute bottom-24 right-4 size-2.5 rounded-full bg-mint sm:right-12" />
 
         <h1 id="hero-heading" className="sr-only">
-          iconfigly control plane — Self-Hosted Internal Developer Platform
+          iconfigly control plane, Self-Hosted Internal Developer Platform
         </h1>
 
         <div className="relative flex flex-col items-center gap-3.5 sm:gap-5 md:gap-6">
-          {/* ROW 1: [ iconfigly ] =====orange===== ( vector cube ) ( amber orb ) */}
           <div
             ref={row1Ref}
             className="relative z-20 flex items-center justify-center drop-shadow-[0_20px_34px_rgba(255,72,0,0.18)]"
@@ -122,7 +117,6 @@ export function HeroSection() {
                 </span>
               </div>
 
-              {/* Generous orange connector bridge */}
               <div className="hidden h-16 w-12 bg-signal sm:block sm:h-22 sm:w-20 md:h-26 md:w-28 lg:h-28 lg:w-40" />
 
               <div className="relative flex h-16 items-center gap-2.5 rounded-full bg-gradient-to-r from-white via-[#ffe8c2] to-amber pl-1.5 pr-2.5 sm:h-22 sm:gap-3.5 sm:pr-4 md:h-26 md:pr-5 lg:h-28 lg:pr-6">
@@ -138,7 +132,6 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* ROW 2: ( control (amber orb) )   [ dark speech bubble: iconfigly Core ] */}
           <div
             ref={row2Ref}
             className="relative z-20 flex flex-wrap items-center justify-center gap-4 sm:gap-7 md:gap-9"
@@ -160,13 +153,12 @@ export function HeroSection() {
                 </span>
                 <div className="flex flex-col leading-tight">
                   <span className="text-xs font-bold text-ink sm:text-sm md:text-base">iconfigly Core</span>
-                  <span className="text-[10px] text-zinc-500 sm:text-xs">@control-plane · v{appVersion} GA</span>
+                  <span className="text-[10px] text-zinc-500 sm:text-xs">@control-plane v{appVersion} GA</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* ROW 3: ( (catalog icon) ===orange=== [ plane. ] ) + aligned dashed arrow */}
           <div ref={row3Ref} className="relative z-20 flex items-center justify-center">
             <div className="relative flex items-center rounded-full bg-signal p-1.5 shadow-[0_14px_28px_-10px_rgba(255,72,0,0.38)]">
               <div className="flex h-14 items-center pl-2.5 pr-4 sm:h-18 sm:pl-4 sm:pr-7 md:h-22 md:pr-9">
@@ -184,33 +176,9 @@ export function HeroSection() {
                   className="absolute -right-1.5 top-1/2 size-3.5 -translate-y-1/2 rounded-full bg-gradient-to-br from-[#fde047] to-signal shadow-xs"
                 />
               </div>
-
-              {/* Dashed technical callout curve linking Row 3 right edge cleanly down to Row 4 */}
-              <svg
-                aria-hidden
-                viewBox="0 0 112 118"
-                fill="none"
-                className="pointer-events-none absolute -right-22 top-1/2 hidden h-28 w-28 sm:block md:-right-26 md:h-32 md:w-32"
-              >
-                <path
-                  d="M 4 10 H 56 C 80 10, 92 24, 92 48 V 78 C 92 98, 80 108, 56 108 H 8"
-                  stroke="#71717a"
-                  strokeWidth="1.6"
-                  strokeDasharray="4 4"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M 16 102 L 6 108 L 16 114"
-                  stroke="#52525b"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
             </div>
           </div>
 
-          {/* ROW 4: Bottom 3 spaced circular nodes inside orange pill track */}
           <div ref={row4Ref} className="relative z-10 flex items-center justify-center">
             <div className="flex items-center gap-2 rounded-full bg-signal p-2 shadow-[0_18px_32px_-12px_rgba(255,72,0,0.4)] sm:gap-3 sm:p-2.5">
               <div className="flex size-13 items-center justify-center rounded-full bg-sand sm:size-17 md:size-19">
@@ -223,19 +191,15 @@ export function HeroSection() {
                   <span className="absolute left-2 top-2 size-2.5 rounded-full bg-white" />
                 </span>
               </div>
-              <div className="flex size-13 items-center justify-center rounded-full bg-white sm:size-17 md:size-19">
-                <svg viewBox="0 0 32 32" className="size-7 sm:size-8" fill="none" aria-hidden>
-                  <path d="M22 8C15 10 12 16 22 24" stroke="#141416" strokeWidth="1.8" strokeLinecap="round" />
-                  <path d="M8 16H14" stroke="#71717a" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2 2" />
-                </svg>
+              <div className="flex size-13 items-center justify-center rounded-full bg-white text-ink sm:size-17 md:size-19">
+                <KeyRound aria-hidden className="size-6 sm:size-7" strokeWidth={2} />
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Subtle Tech Wordmark Strip */}
-      <div className="relative z-10 mx-auto my-2 flex w-full max-w-4xl flex-wrap items-center justify-center gap-x-12 gap-y-2 sm:gap-x-16">
+      <div className="relative z-10 mx-auto my-2 flex w-full max-w-4xl flex-wrap items-center justify-center gap-x-10 gap-y-2 sm:gap-x-14">
         {TECH_LOGOS.map((item) => (
           <span key={item.name} className={`text-sm text-zinc-400 sm:text-base ${item.style}`}>
             {item.name}
@@ -243,7 +207,6 @@ export function HeroSection() {
         ))}
       </div>
 
-      {/* Full-Width Bottom Split Bar */}
       <div
         ref={bottomBarRef}
         className="relative z-10 flex w-full flex-col justify-between gap-6 border-t border-zinc-200/80 pt-5 lg:flex-row lg:items-center"
@@ -257,16 +220,15 @@ export function HeroSection() {
           <div className="h-8 w-px bg-zinc-200" aria-hidden />
 
           <div className="flex flex-col">
-            <span className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">22 ADRs</span>
+            <span className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">30 ADRs</span>
             <span className="text-xs font-medium text-zinc-500">Blueprints</span>
           </div>
 
           <AppLink
             href="/releases"
-            className="inline-flex items-center gap-2 rounded-lg bg-live px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-xs transition-transform hover:-translate-y-0.5"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-live px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-xs transition-transform hover:-translate-y-0.5"
           >
-            <span>LIVE</span>
-            <Radio className="size-4 animate-pulse" />
+            <span>v{appVersion} GA</span>
           </AppLink>
         </div>
 

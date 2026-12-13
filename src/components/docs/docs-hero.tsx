@@ -3,9 +3,7 @@
 import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { Sparkles, BookOpen, Terminal, Shield } from "lucide-react";
-import { FloatingStar, FloatingSparkles } from "@/components/brand/animated-elements";
-import { AsteriskDecoration } from "@/components/brand/decorations";
+import { BookOpen, Shield, Terminal } from "lucide-react";
 import { useAppVersion } from "@/components/providers/version-provider";
 
 export function DocsHero() {
@@ -44,40 +42,31 @@ export function DocsHero() {
       ref={containerRef}
       className="relative overflow-hidden border-b border-zinc-200/80 bg-linear-to-b from-zinc-50 via-white to-zinc-50/50 py-16"
     >
-      <div className="pointer-events-none absolute -top-6 right-8 hidden lg:block">
-        <AsteriskDecoration className="size-24 text-lime/40" delay={0.2} />
-      </div>
-      <div className="pointer-events-none absolute bottom-4 left-6 hidden md:block">
-        <FloatingStar size="lg" delay={0.4} />
-      </div>
-      <div className="pointer-events-none absolute top-12 right-1/4 hidden lg:block">
-        <FloatingSparkles delay={0.6} />
-      </div>
-
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start gap-4">
           <div
             ref={badgeRef}
             className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/5 px-3.5 py-1 text-xs font-semibold text-brand"
           >
-            <Sparkles className="size-3.5 fill-brand text-brand" />
-            <span>Platform Documentation & Engineering Manual</span>
-            <span className="text-zinc-300">•</span>
-            <span className="text-zinc-600 font-mono">v{appVersion} Stable</span>
+            <BookOpen className="size-3.5 text-brand" />
+            <span>Platform Documentation &amp; Engineering Manual</span>
+            <span className="text-zinc-300">/</span>
+            <span className="font-mono text-zinc-600">v{appVersion} Stable</span>
           </div>
 
           <h1
             ref={titleRef}
             className="text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-5xl"
           >
-            Engineering Guides, Multi-OS Runtimes & API Specs
+            Engineering Guides, OS Runtimes &amp; API Specs
           </h1>
 
           <p
             ref={descRef}
             className="max-w-3xl text-sm leading-relaxed text-zinc-600 sm:text-base"
           >
-            Comprehensive developer manual covering Dockerized orchestration on macOS, Linux, and Windows, exhaustive test suite runners, cryptographic audit chains, and Go 1.27 / Next.js 16 internal function specifications.
+            Developer manual covering Docker Compose setup on macOS, Linux, and Windows, OpenBao secret rotation and
+            dynamic SQL leases, test runners, SHA-256 audit chains, and Go 1.27 / Next.js 16 function specs.
           </p>
 
           <div
@@ -90,11 +79,11 @@ export function DocsHero() {
             </div>
             <div className="flex items-center gap-2">
               <Terminal className="size-4 text-brand" />
-              <span>Full Cross-Platform Matrix</span>
+              <span>macOS, Linux &amp; Windows</span>
             </div>
             <div className="flex items-center gap-2">
               <Shield className="size-4 text-brand" />
-              <span>Argon2id + SHA-256 Ledger</span>
+              <span>OpenBao 2.1, Argon2id &amp; SHA-256 Ledger</span>
             </div>
           </div>
         </div>

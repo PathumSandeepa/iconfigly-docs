@@ -6,9 +6,9 @@ const appVersion = (env?.NEXT_PUBLIC_APP_VERSION ?? "1.0.0").replace(/^v/, "");
 
 export const site: SiteProfile = {
   name: "iconfigly",
-  title: "iconfigly — Open-Source Developer Control Plane",
+  title: "iconfigly | Open-Source Developer Control Plane",
   description:
-    "Self-hosted Internal Developer Platform built in Go and Next.js. Catalog microservices and shared infrastructure across environments, enforce scoped RBAC with ancestor inheritance, and verify changes with cryptographic audit chains.",
+    "Self-hosted internal developer platform built in Go and Next.js. Map microservices and shared resources across environments, manage OpenBao secret rotations and dynamic SQL leases, enforce scoped RBAC with break-glass review, and verify mutations with a SHA-256 audit ledger.",
   version: appVersion,
   author: {
     name: "Pathum Sandeepa",

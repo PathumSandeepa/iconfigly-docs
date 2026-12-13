@@ -27,7 +27,7 @@ export function CodeReferencesView({ specs }: CodeReferencesViewProps) {
           Function-Wise Codebase Reference
         </h3>
         <p className="text-xs leading-relaxed text-zinc-600">
-          In-depth technical breakdown of core handler functions, domain services, cryptographic operations, and Next.js BFF proxy routing.
+          Technical breakdown of core HTTP handlers, OpenBao adapters, secret redaction helpers, and Next.js proxy routing.
         </p>
       </div>
 
@@ -65,7 +65,7 @@ export function CodeReferencesView({ specs }: CodeReferencesViewProps) {
                 <span className="font-mono text-xs font-semibold text-zinc-500">
                   {spec.packageOrModule}
                 </span>
-                <span className="text-zinc-300">•</span>
+                <span className="text-zinc-300">/</span>
                 <span className="font-mono text-sm font-bold text-zinc-900">
                   {spec.symbol}
                 </span>

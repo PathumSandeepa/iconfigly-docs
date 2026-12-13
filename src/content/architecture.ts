@@ -11,37 +11,37 @@ export const dddLayers: readonly DddLayerSpec[] = [
   {
     step: "01",
     name: "Transport Layer",
-    files: "handler.go · dto.go",
+    files: "handler.go, dto.go",
     rule: "Depends on Application",
     summary:
-      "Decodes net/http requests, enforces body limits, delegates to use-case services, and maps domain errors to RFC 9457 Problem Details.",
+      "Decodes net/http requests, enforces body limits, calls use-case services, and maps domain errors to RFC 9457 Problem Details.",
     tone: "signal",
   },
   {
     step: "02",
     name: "Application Layer",
     files: "service.go",
-    rule: "Orchestrates Tx & RBAC",
+    rule: "Runs Tx & RBAC",
     summary:
-      "Runs hierarchical authz.Can checks, opens atomic TxManager.WithTx transactions, invokes domain methods, and records audit + outbox events.",
+      "Runs hierarchical authz.Can checks, opens atomic TxManager.WithTx transactions, executes domain methods, and records audit and outbox events.",
     tone: "amber",
   },
   {
     step: "03",
     name: "Domain Layer",
-    files: "domain.go · value_objects.go · repository.go",
+    files: "domain.go, value_objects.go, repository.go",
     rule: "Zero external imports",
     summary:
-      "Pure Go entities, self-validating immutable Value Objects (Slug, RoleName, AccessMode), state invariants, and repository interfaces.",
+      "Pure Go entities, self-validating Value Objects (Slug, RoleName, AccessMode, SecretString), invariants, and repository interfaces.",
     tone: "ink",
   },
   {
     step: "04",
     name: "Infrastructure Layer",
-    files: "postgres_repo.go",
-    rule: "Implements Domain Interface",
+    files: "postgres_repo.go, openbao.go",
+    rule: "Implements Domain Ports",
     summary:
-      "Executes explicit SQL with pgxpool, native PostgreSQL 18 uuidv7() keys, recursive CTE graph traversals, and trigger-enforced ledger writes.",
+      "Runs explicit SQL via pgxpool with native PostgreSQL 18 uuidv7() keys, recursive CTE queries, trigger-locked audit writes, and OpenBao HTTP adapters.",
     tone: "mint",
   },
 ];
@@ -51,82 +51,86 @@ export const requestLifecycleSteps: readonly LifecycleStep[] = [
     step: "01",
     actor: "Next.js Web Proxy",
     action: "Same-Origin Forward (/api/v1/[...path])",
-    detail: "Browser talks strictly to :3000; Next.js forwards cookies and CSRF headers internally over Docker DNS to api:8080.",
+    detail:
+      "The browser talks only to port 3000. Next.js forwards session cookies and CSRF headers over the internal Docker network to api:8080.",
   },
   {
     step: "02",
     actor: "Go ServeMux & Middleware",
-    action: "Request ID · Auth · Context Deadline",
-    detail: "Assigns trace request_id, validates HttpOnly session or SHA-256 PAT token, and binds context.Context timeout.",
+    action: "Request ID, Auth & Context Deadline",
+    detail:
+      "Assigns a trace request_id, validates HttpOnly sessions or SHA-256 PAT tokens, and binds context.Context deadlines.",
   },
   {
     step: "03",
     actor: "authz.Can Evaluator",
     action: "Hierarchical Scope Tree Check",
-    detail: "Traverses Org → Project → Environment → Resource inheritance and rejects unauthorized actors with 403 Problem Details.",
+    detail:
+      "Checks Org to Project to Environment to Resource inheritance and blocks unauthorized callers with 403 Problem Details.",
   },
   {
     step: "04",
-    actor: "TxManager.WithTx",
-    action: "Atomic Mutation + Audit + Outbox",
-    detail: "Commits domain state change, chained SHA-256 audit_logs row, and outbox_events row in a single ACID PostgreSQL transaction.",
+    actor: "TxManager & OpenBao",
+    action: "Atomic Commit, Secret Op & Audit",
+    detail:
+      "Commits state mutations, SHA-256 audit_logs entries, outbox_events, and OpenBao lease or rotation calls with redacted metadata.",
   },
 ];
 
 export const securityControls: readonly SecurityControlSpec[] = [
   {
-    title: "Argon2id + Revocable Sessions",
-    mechanism: "HttpOnly · SameSite=Lax · CSRF",
+    title: "Argon2id & Revocable Sessions",
+    mechanism: "HttpOnly / SameSite=Lax / CSRF",
     summary:
-      "Passwords hash with Argon2id; browser sessions store only SHA-256 token digests in PostgreSQL for instant revocation.",
+      "Passwords hash with Argon2id. Browser sessions store only SHA-256 token digests in PostgreSQL for immediate revocation.",
     tone: "signal",
   },
   {
-    title: "Scoped Personal Access Tokens",
-    mechanism: "icfg_pat_ · Constant-Time Verify",
+    title: "OpenBao Dynamic SQL Leases",
+    mechanism: "KV v2 / Ephemeral DB Roles",
     summary:
-      "Machine and CLI credentials support prefix lookup, scoped permissions, expiration dates, and independent revocation.",
+      "Temporary database access issues short-lived PostgreSQL roles on demand via OpenBao and drops them automatically on expiry or early revoke.",
     tone: "amber",
   },
   {
-    title: "AES-256-GCM Envelope Encryption",
-    mechanism: "12-Byte Nonce · Master Key",
+    title: "Zero-Leakage Redaction & Break-Glass",
+    mechanism: "redact.SecretString / <= 60m Cap",
     summary:
-      "Webhook signing secrets and sensitive integration payloads are encrypted at rest with authenticated AES-256-GCM.",
+      "SecretString masks values in fmt, JSON, and slog output. Emergency break-glass grants require an incident ticket, fire CRITICAL alerts, and queue admin review.",
     tone: "ink",
   },
   {
     title: "SHA-256 Hash-Chained Ledger",
-    mechanism: "BEFORE UPDATE/DELETE Trigger",
+    mechanism: "BEFORE UPDATE / DELETE Trigger",
     summary:
-      "Database triggers block mutation or deletion of audit rows while every row hashes the prior record's digest.",
+      "Database triggers block mutation or deletion of audit rows while every row hashes the previous record digest.",
     tone: "mint",
   },
 ];
 
 export const verificationGates: readonly VerificationGateSpec[] = [
   {
-    label: "Go Unit & Domain Suites",
+    label: "Go Unit, Redaction & OpenBao Suites",
     command: "go test -v ./...",
-    scope: "Table-driven domain invariants, Value Objects, RBAC rules & mocked repos",
+    scope: "Domain invariants, RBAC rules, SecretString redaction, and OpenBao httptest contracts",
     tone: "signal",
   },
   {
     label: "Concurrency & Race Safety",
     command: "go test -race ./...",
-    scope: "Worker goroutines, pgxpool concurrency & idempotent request paths",
+    scope: "OutboxWorker, ExpiryWorker lease revocation retries, and pgxpool concurrency",
     tone: "amber",
   },
   {
-    label: "PostgreSQL 18 Integration",
+    label: "PostgreSQL 18 & OpenBao Integration",
     command: "docker compose --profile tools run --rm migrate",
-    scope: "Transactional fixtures with native uuidv7(), recursive CTEs & audit triggers",
+    scope: "Migrations 000001 to 000017, live OpenBao dynamic role creation, and trigger checks",
     tone: "ink",
   },
   {
     label: "Playwright E2E Browser Specs",
     command: "npx playwright test",
-    scope: "Full Next.js proxy → Go API → PostgreSQL flows across catalog, RBAC & audit",
+    scope: "Phase 1 to Phase 3 UI flows covering catalog, diffs, OpenBao leases, and break-glass",
     tone: "mint",
   },
 ];
@@ -134,20 +138,20 @@ export const verificationGates: readonly VerificationGateSpec[] = [
 export const boundedContexts: readonly BoundedContextInfo[] = [
   {
     name: "Identity & Auth Context",
-    pkg: "internal/auth · internal/user",
+    pkg: "internal/auth, internal/user",
     category: "Core",
     phase: "Phase 1",
     summary:
-      "Manages user principals, Argon2id password verification, revocable PostgreSQL sessions, and constant-time Personal Access Tokens.",
+      "Manages user accounts, Argon2id password verification, revocable PostgreSQL sessions, and constant-time Personal Access Tokens.",
     keyArtifacts: ["SessionStore", "TokenGenerator", "AuthMiddleware", "Argon2Hasher"],
   },
   {
     name: "Organization & Team Context",
-    pkg: "internal/organization · internal/team",
+    pkg: "internal/organization, internal/team",
     category: "Core",
     phase: "Phase 1",
     summary:
-      "Owns the root tenant aggregate, first-run bootstrap wizard state, engineering team structures, and LEAD / MEMBER rosters.",
+      "Owns the root tenant aggregate, first-run cluster setup wizard, engineering team structures, and LEAD / MEMBER rosters.",
     keyArtifacts: ["OrgAggregate", "TeamMembership", "BootstrapGuard", "SlugVO"],
   },
   {
@@ -156,17 +160,17 @@ export const boundedContexts: readonly BoundedContextInfo[] = [
     category: "Catalog",
     phase: "Phase 1",
     summary:
-      "Maintains projects, DEV/QA/UAT/PROD tiers, microservices, cloud resources (Postgres, Redis, Kafka, S3, APIs), and many-to-many bindings.",
+      "Tracks projects, DEV/QA/UAT/PROD tiers, microservices, cloud resources (Postgres, Redis, Kafka, S3, APIs), and many-to-many bindings.",
     keyArtifacts: ["ServiceCatalog", "ResourceRegistry", "BindingMatrix", "DependencyGraph"],
   },
   {
-    name: "Scoped RBAC Context",
+    name: "Scoped RBAC & Break-Glass",
     pkg: "internal/access",
     category: "Governance",
-    phase: "Phase 1",
+    phase: "Phase 3",
     summary:
-      "Enforces hierarchical authorization with ancestor inheritance, time-boxed leases, and the reverse-lookup Who Has Access inspector.",
-    keyArtifacts: ["PermissionEvaluator", "RoleBindingRepo", "ScopeTree", "AccessRequest"],
+      "Evaluates hierarchical permissions, time-boxed leases, dynamic DB credential issuance, emergency break-glass grants, and post-incident reviews.",
+    keyArtifacts: ["PermissionEvaluator", "AccessRequest", "BreakGlassGuard", "PostIncidentReview"],
   },
   {
     name: "Immutable Audit Context",
@@ -174,35 +178,35 @@ export const boundedContexts: readonly BoundedContextInfo[] = [
     category: "Governance",
     phase: "Phase 1",
     summary:
-      "Records all mutations into an append-only, trigger-protected PostgreSQL table with cryptographic SHA-256 hash chaining and live verification.",
-    keyArtifacts: ["AuditRecorder", "HashChainValidator", "TamperDetector", "EventQuery"],
+      "Records mutations into an append-only, trigger-protected PostgreSQL table with SHA-256 hash chaining, sanitized metadata, and chain verification.",
+    keyArtifacts: ["AuditRecorder", "HashChainValidator", "TamperDetector", "AuditWindowQuery"],
   },
   {
-    name: "Versioned Config & Secrets",
-    pkg: "internal/{configitem,secretref,secretprovider}",
+    name: "Versioned Config & Blast Radius",
+    pkg: "internal/{configitem,impact,change,approval}",
     category: "Change Safety",
     phase: "Phase 2",
     summary:
-      "Separates immutable versioned key-value configs from openbao:// secret pointers behind a hexagonal SecretProvider port/adapter.",
-    keyArtifacts: ["ConfigVersion", "DiffEngine", "SecretRef", "SecretProviderPort"],
+      "Runs forward-only config versions and diffs, recursive CTE blast-radius scoring (LOW to CRITICAL), Separation of Duties, and governed rollbacks.",
+    keyArtifacts: ["ConfigVersion", "ImpactCTE", "ChangeStateMachine", "ApprovalGuard"],
   },
   {
-    name: "Blast-Radius & Change Approvals",
-    pkg: "internal/{impact,change,approval}",
-    category: "Change Safety",
-    phase: "Phase 2",
+    name: "OpenBao Engine & Dynamic Leases",
+    pkg: "internal/{secretref,secretprovider}",
+    category: "Secrets Engine",
+    phase: "Phase 3",
     summary:
-      "Computes recursive CTE blast-radius scores (LOW–CRITICAL), enforces Separation of Duties, and drives governed change state machines.",
-    keyArtifacts: ["ImpactCTE", "RiskScorer", "ChangeStateMachine", "ApprovalGuard"],
+      "Routes openbao:// URIs through ProviderRegistry to OpenBaoProvider for live KV v2 verification, 32-byte secret rotation, and dynamic SQL leases.",
+    keyArtifacts: ["OpenBaoProvider", "ProviderRegistry", "SecretRef", "SecretLease"],
   },
   {
-    name: "Outbox & Shared Kernel",
-    pkg: "internal/{notification,worker,shared,server}",
+    name: "Outbox, Workers & Redaction",
+    pkg: "internal/{notification,worker,shared/redact,server}",
     category: "Shared",
-    phase: "Phase 1",
+    phase: "Phase 3",
     summary:
-      "Houses RFC 9457 Problem Details, TxManager, AES-256-GCM envelope crypto, and FOR UPDATE SKIP LOCKED outbox workers.",
-    keyArtifacts: ["ProblemWriter", "TxManager", "OutboxWorker", "EnvelopeCrypto"],
+      "Provides RFC 9457 errors, TxManager, AES-256-GCM encryption, redact.SecretString guardrails, OutboxWorker, and retry-safe ExpiryWorker.",
+    keyArtifacts: ["SecretString", "SanitizeMap", "OutboxWorker", "ExpiryWorker"],
   },
 ];
 
@@ -214,8 +218,8 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     area: "Backend Architecture",
     decision: "DDD Modular Monolith in Go 1.27.2",
     rationale:
-      "A single deployable binary with strict internal domain boundaries in internal/ eliminates distributed transaction failures and network latency while preserving clean module isolation.",
-    alternative: "Microservices (rejected: unwarranted operational complexity for a core control plane).",
+      "A single binary with strict package boundaries under internal/ avoids distributed transaction overhead while keeping modules isolated.",
+    alternative: "Microservices (rejected due to extra operational overhead for a core control plane).",
   },
   {
     id: "ADR-002",
@@ -224,28 +228,28 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     area: "HTTP Transport",
     decision: "Go Standard Library net/http ServeMux",
     rationale:
-      "Go 1.22+ ServeMux natively supports method-matching and wildcard path parameters without external dependencies or heavy reflection wrappers.",
-    alternative: "Gin / Fiber (rejected: incompatible custom context types and reflection overhead).",
+      "Go ServeMux supports method matching and path wildcards natively without third-party routing wrappers or reflection.",
+    alternative: "Gin / Fiber (rejected due to custom context types and reflection overhead).",
   },
   {
     id: "ADR-003",
     phase: "Phase 1",
     category: "core",
     area: "Data Engine & Identifiers",
-    decision: "PostgreSQL 18 + Native uuidv7()",
+    decision: "PostgreSQL 18 with Native uuidv7()",
     rationale:
-      "ACID transactional safety combined with native time-ordered UUIDv7 primary keys prevents B-tree index fragmentation on high-write tables.",
-    alternative: "Random UUIDv4 (rejected: causes frequent B-tree page splits on high insert volumes).",
+      "ACID transactions paired with time-ordered UUIDv7 primary keys avoid B-tree index fragmentation on write-heavy tables.",
+    alternative: "Random UUIDv4 (rejected because random keys split B-tree pages under high insert load).",
   },
   {
     id: "ADR-004",
     phase: "Phase 1",
     category: "core",
     area: "Data Access Layer",
-    decision: "pgx/v5 Connection Pool + Repository Interfaces",
+    decision: "pgx/v5 Connection Pool & Repository Interfaces",
     rationale:
-      "pgxpool delivers maximal performance and explicit SQL query plan control, hidden behind DDD repository interfaces for clean test mocking.",
-    alternative: "GORM (rejected: reflection-heavy queries hide SQL execution plans and leak persistence structs).",
+      "pgxpool gives explicit SQL control and fast pooling behind domain repository interfaces that are easy to test.",
+    alternative: "GORM (rejected because reflection-based queries obscure SQL plans and leak storage models).",
   },
   {
     id: "ADR-005",
@@ -254,8 +258,8 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     area: "Schema Migrations",
     decision: "golang-migrate via Docker Compose Tools Profile",
     rationale:
-      "Deterministic version-controlled .up.sql and .down.sql files executed in an isolated container maintain safe database state transitions.",
-    alternative: "ORM auto-migrate (rejected: cannot reliably manage custom triggers and partial indexes).",
+      "Versioned .up.sql and .down.sql scripts executed in a dedicated container keep schema changes deterministic and repeatable.",
+    alternative: "ORM auto-migrate (rejected because it cannot safely manage triggers and partial indexes).",
   },
   {
     id: "ADR-006",
@@ -264,18 +268,18 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     area: "Dependency Graph Model",
     decision: "Many-to-Many service_resource_bindings per Environment",
     rationale:
-      "Models shared enterprise infrastructure where multiple microservices bind to the same database or Kafka cluster per environment tier.",
-    alternative: "Nesting resources inside services (rejected: prevents representing shared infrastructure or multi-service blast radius).",
+      "Models real shared infrastructure where multiple services bind to the same database or broker per environment tier.",
+    alternative: "Nesting resources inside services (rejected because it blocks shared resource blast-radius queries).",
   },
   {
     id: "ADR-007",
     phase: "Phase 1",
     category: "security",
     area: "Browser Authentication",
-    decision: "Argon2id + Revocable Server-Side Sessions",
+    decision: "Argon2id & Revocable Server-Side Sessions",
     rationale:
-      "HttpOnly, SameSite=Lax cookies backed by SHA-256 hashed sessions in PostgreSQL allow instantaneous revocation on policy changes or credential resets.",
-    alternative: "Stateless JWTs in localStorage (rejected: vulnerable to XSS exfiltration and unrevocable).",
+      "HttpOnly, SameSite=Lax cookies backed by SHA-256 hashed PostgreSQL sessions allow instant revocation on role or password changes.",
+    alternative: "Stateless JWTs in localStorage (rejected because XSS can steal them and revocation is delayed).",
   },
   {
     id: "ADR-008",
@@ -284,8 +288,8 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     area: "Machine & CLI Auth",
     decision: "Scoped Personal Access Tokens (icfg_pat_)",
     rationale:
-      "Provides bearer authentication for automation scripts, CI pipelines, and SDKs, stored strictly as SHA-256 hashes with prefix lookup.",
-    alternative: "HTTP Basic Auth with user passwords (rejected: exposes raw user credentials and cannot be scoped independently).",
+      "Supports bearer auth for scripts, CI pipelines, and SDKs, stored as SHA-256 hashes with prefix lookup.",
+    alternative: "HTTP Basic Auth with user passwords (rejected because credentials cannot be scoped or revoked individually).",
   },
   {
     id: "ADR-009",
@@ -294,18 +298,18 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     area: "Authorization Model",
     decision: "Hierarchical Scoped RBAC (authz.Can)",
     rationale:
-      "Evaluates permissions across an ancestor scope tree: Organization → Project → Environment → Service/Resource, supporting time-bound leases and role inheritance.",
-    alternative: "Flat organization roles (rejected: cannot represent environment-specific developer restrictions).",
+      "Evaluates grants along Organization -> Project -> Environment -> Service/Resource with time-bound leases and ancestor inheritance.",
+    alternative: "Flat organization roles (rejected because teams need per-environment access boundaries).",
   },
   {
     id: "ADR-010",
     phase: "Phase 1",
     category: "security",
     area: "Audit Trail Integrity",
-    decision: "Append-Only PostgreSQL Trigger + SHA-256 Hash Chain",
+    decision: "Append-Only PostgreSQL Trigger & SHA-256 Hash Chain",
     rationale:
-      "Database-level triggers block UPDATE and DELETE mutations, while each audit event hashes the previous record hash alongside its own payload to form a tamper-evident chain.",
-    alternative: "Standard mutable log table (rejected: vulnerable to silent tampering by compromised accounts).",
+      "Triggers reject UPDATE and DELETE mutations while each audit entry hashes the prior digest alongside its own payload.",
+    alternative: "Mutable log table (rejected because compromised credentials could rewrite history silently).",
   },
   {
     id: "ADR-011",
@@ -314,8 +318,8 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     area: "Frontend Networking",
     decision: "Next.js Server-Side Same-Origin Proxy (/api/v1/[...path])",
     rationale:
-      "The browser communicates solely with the Next.js origin, which forwards requests over the internal Docker network to the Go API, eliminating cross-origin cookie issues.",
-    alternative: "Direct browser-to-API calls (rejected: exposes internal hostnames and requires complex CORS setup).",
+      "The browser talks only to Next.js, which forwards calls over the private Docker network to the Go API without CORS issues.",
+    alternative: "Direct browser-to-API requests (rejected because it exposes internal hostnames and complicates cookies).",
   },
   {
     id: "ADR-012",
@@ -324,18 +328,18 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     area: "Error Contract",
     decision: "RFC 9457 Problem Details (application/problem+json)",
     rationale:
-      "Machine-readable structured error objects containing type, title, status, detail, instance, and request_id provide unambiguous error contracts across all clients.",
-    alternative: "Ad-hoc JSON strings (rejected: inconsistent client error parsing across web and SDKs).",
+      "Structured errors with type, title, status, detail, instance, and request_id give every client a consistent error schema.",
+    alternative: "Ad-hoc JSON strings (rejected because clients parse inconsistent error shapes).",
   },
   {
     id: "ADR-013",
     phase: "Phase 2",
     category: "change-safety",
     area: "Config vs. Secrets",
-    decision: "Distinct config_items vs. secret_refs URI Pointers",
+    decision: "Separate config_items & secret_refs URI Pointers",
     rationale:
-      "Non-secret settings benefit from instant inline diffing in PostgreSQL, while sensitive credentials stay out of PostgreSQL via openbao:// URI pointers.",
-    alternative: "Encrypted secrets inside config_versions (rejected: risks accidental plaintext exposure in diffs or logs).",
+      "Non-secret settings support instant SQL diffs while sensitive credentials stay outside PostgreSQL behind openbao:// URIs.",
+    alternative: "Encrypted secrets inside config_versions (rejected due to risk of plaintext exposure in diffs or logs).",
   },
   {
     id: "ADR-014",
@@ -344,8 +348,8 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     area: "Secret Engine Decoupling",
     decision: "Hexagonal SecretProvider Port & Adapter",
     rationale:
-      "Decouples business logic from vendor APIs behind a Go port interface, allowing deterministic unit testing before attaching OpenBao in Phase 3.",
-    alternative: "Hardcoded Vault HTTP calls inside change.Service (rejected: tightly couples core logic to external containers).",
+      "Isolates business logic from secret-manager HTTP calls behind a Go port interface so unit tests run fast and OpenBao plugs in cleanly.",
+    alternative: "Hardcoded Vault HTTP calls inside change.Service (rejected because it couples core logic to external containers).",
   },
   {
     id: "ADR-015",
@@ -354,28 +358,28 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     area: "Rollback Semantics",
     decision: "Forward-Only Immutable Version Append",
     rationale:
-      "Rolling back v15 → v14 creates v16 with v14's payload, preserving a 100% immutable historical ledger linked to the rollback Change Request.",
-    alternative: "Deleting versions or mutating pointers backward (rejected: destroys audit history and breaks monotonic tracking).",
+      "Rolling back v15 to v14 appends v16 with v14 values, preserving a monotonic ledger linked to the rollback Change Request.",
+    alternative: "Deleting versions or moving pointers backward (rejected because it destroys audit history).",
   },
   {
     id: "ADR-016",
     phase: "Phase 2",
     category: "change-safety",
     area: "Impact Graph Traversal",
-    decision: "PostgreSQL WITH RECURSIVE CTE (Depth ≤ 5)",
+    decision: "PostgreSQL WITH RECURSIVE CTE (Depth <= 5)",
     rationale:
-      "Computes direct bindings and transitive service callers in a single sub-5ms query while preventing infinite cycles via a visited UUID array.",
-    alternative: "Loading edges into Go memory via N+1 queries (rejected: high latency on deep dependency graphs).",
+      "Computes direct bindings and transitive callers in one sub-5ms database query with a visited UUID array to stop cycles.",
+    alternative: "Loading graph edges in Go via N+1 queries (rejected due to latency on deeper graphs).",
   },
   {
     id: "ADR-017",
     phase: "Phase 2",
     category: "security",
     area: "Separation of Duties",
-    decision: "Domain Invariant Prohibiting Self-Approval",
+    decision: "Domain Invariant Blocking Self-Approval",
     rationale:
-      "Enforced in both Domain and Application layers (approver_user_id != requested_by) so governed environments always require peer review.",
-    alternative: "Allowing ORG_ADMIN self-approval (rejected: defeats compliance and change-safety peer review).",
+      "Enforced in Domain and Application layers (approver_user_id != requested_by) so governed environments always require peer review.",
+    alternative: "Allowing ORG_ADMIN self-approval (rejected because it bypasses peer review controls).",
   },
   {
     id: "ADR-018",
@@ -384,8 +388,8 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     area: "Idempotent Mutations",
     decision: "Idempotency-Key Header on Change Requests",
     rationale:
-      "Network retries or duplicate submissions return the existing ChangeRequest if the key matches, preventing duplicate alerts and approvals.",
-    alternative: "Unchecked POST creation (rejected: produces duplicate pending requests on flaky connections).",
+      "Network retries return the existing ChangeRequest when the key matches, preventing duplicate pending changes and alerts.",
+    alternative: "Unchecked POST creation (rejected because retries create duplicate approval requests).",
   },
   {
     id: "ADR-019",
@@ -394,18 +398,18 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     area: "Async Event Delivery",
     decision: "PostgreSQL Transactional Outbox (SKIP LOCKED)",
     rationale:
-      "Commits domain mutations, audit rows, and outbox_events in one transaction for at-least-once delivery with zero external Redis or Kafka broker.",
-    alternative: "Synchronous SMTP/webhook calls inside HTTP handlers (rejected: slows responses and drops events on timeouts).",
+      "Writes domain changes, audit rows, and outbox_events in one transaction for reliable delivery without Redis or Kafka.",
+    alternative: "Synchronous SMTP or webhook calls in HTTP handlers (rejected because slow endpoints block or drop events).",
   },
   {
     id: "ADR-020",
     phase: "Phase 2",
     category: "change-safety",
     area: "Worker Deployment",
-    decision: "Unified internal/worker (In-Process or Standalone)",
+    decision: "Unified internal/worker (Embedded or Standalone)",
     rationale:
-      "Runs inside cmd/server during local development for zero overhead, while cmd/worker scales out cleanly as dedicated worker replicas in production.",
-    alternative: "Mandatory separate worker container on Day 1 (rejected: doubles local compile and container memory usage).",
+      "Runs embedded in cmd/server for lightweight local dev while cmd/worker scales out as dedicated worker replicas in production.",
+    alternative: "Mandatory separate worker container locally (rejected because it doubles local container memory usage).",
   },
   {
     id: "ADR-021",
@@ -414,8 +418,8 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     area: "Webhook Secret Storage",
     decision: "AES-256-GCM Envelope Encryption at Rest",
     rationale:
-      "Encrypts webhook HMAC signing secrets with random 12-byte nonces and ICONFIGLY_MASTER_KEY so workers can sign payloads without plaintext DB storage.",
-    alternative: "Plaintext webhook_secret column (rejected: exposes downstream endpoints to forgery if DB is leaked).",
+      "Encrypts webhook signing keys with random 12-byte nonces and ICONFIGLY_MASTER_KEY so workers sign payloads without storing plaintext secrets.",
+    alternative: "Plaintext webhook_secret column (rejected because DB leaks would allow forged webhooks).",
   },
   {
     id: "ADR-022",
@@ -424,7 +428,87 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     area: "Local Email Testing",
     decision: "Mailpit SMTP & Web Catcher in Docker Compose",
     rationale:
-      "Provides zero-cost local SMTP testing (:1025) and a web inbox UI (:8025) to verify HTML/text change notifications with zero external credentials.",
-    alternative: "External cloud SMTP providers (rejected: requires paid API keys and risks leaking test emails externally).",
+      "Provides zero-cost local SMTP capture (port 1025) and a web inbox (port 8025) to test notifications without external credentials.",
+    alternative: "External cloud SMTP providers (rejected because they require API keys and risk sending test mail externally).",
+  },
+  {
+    id: "ADR-023",
+    phase: "Phase 3",
+    category: "secrets-engine",
+    area: "External Secret Engine",
+    decision: "OpenBao 2.1.0 with Vault HTTP API v1 Compatibility",
+    rationale:
+      "OpenBao is MPL-2.0 open source and supports /v1/secret/data/* (KV v2) and /v1/database/creds/* (Database Dynamic Secrets) out of the box.",
+    alternative: "Building a custom vault inside PostgreSQL (rejected because control-plane DB backups must never contain raw infrastructure passwords).",
+  },
+  {
+    id: "ADR-024",
+    phase: "Phase 3",
+    category: "secrets-engine",
+    area: "Zero-Touch Secret Bootstrap",
+    decision: "One-Shot openbao-init Container in Docker Compose",
+    rationale:
+      "Mounts KV v2 and Database engines, links PostgreSQL, creates read-only and read-write SQL role templates, and seeds initial secrets on startup.",
+    alternative: "Manual bao CLI setup after every restart (rejected because it breaks single-command local onboarding).",
+  },
+  {
+    id: "ADR-025",
+    phase: "Phase 3",
+    category: "secrets-engine",
+    area: "OpenBao HTTP Client",
+    decision: "Zero-Dependency Go net/http Client (openbao.go)",
+    rationale:
+      "OpenBao uses clean JSON over HTTP with X-Vault-Token. Using net/http with strict context timeouts keeps go.mod small and predictable.",
+    alternative: "Importing hashicorp/vault/api SDK (rejected because it adds 80+ transitive dependencies for 5 REST endpoints).",
+  },
+  {
+    id: "ADR-026",
+    phase: "Phase 3",
+    category: "secrets-engine",
+    area: "Provider Routing Strategy",
+    decision: "ProviderRegistry Composite Adapter (OPENBAO + MOCK)",
+    rationale:
+      "Routes calls by secret_refs.provider_type so unit tests keep running in memory with MockProvider while live flows hit OpenBaoProvider.",
+    alternative: "Replacing MockProvider everywhere (rejected because every fast unit test would need a live OpenBao container).",
+  },
+  {
+    id: "ADR-027",
+    phase: "Phase 3",
+    category: "secrets-engine",
+    area: "Dynamic Credential Delivery",
+    decision: "On-Demand Ephemeral Fetch (POST /access-requests/{id}/credentials)",
+    rationale:
+      "Requesters pull temporary OpenBao SQL credentials directly when their lease is ACTIVE. PostgreSQL stores only openbao_lease_id and ephemeral_username, never the password.",
+    alternative: "Persisting generated passwords in secret_leases (rejected because active temporary passwords would sit inside PostgreSQL rows).",
+  },
+  {
+    id: "ADR-028",
+    phase: "Phase 3",
+    category: "secrets-engine",
+    area: "Lease Revocation Reliability",
+    decision: "Two-Phase Revocation State (REVOCATION_FAILED Retry Queue)",
+    rationale:
+      "If OpenBao is momentarily unreachable on expiry, ExpiryWorker deletes the RBAC role_binding right away and retries RevokeLease every 30s until OpenBao drops the SQL role.",
+    alternative: "Fire-and-forget lease revocation (rejected because transient network glitches could leave orphaned SQL users active until hard TTL).",
+  },
+  {
+    id: "ADR-029",
+    phase: "Phase 3",
+    category: "security",
+    area: "Emergency Break-Glass",
+    decision: "Bounded Break-Glass (<= 60m) with Incident Ticket & Post-Incident Review",
+    rationale:
+      "Grants immediate, 60-minute max access during production outages with a mandatory incident ticket, fires CRITICAL alerts, and requires peer admin review of all session audit logs.",
+    alternative: "Shared static root password for on-call staff (rejected because it is untraceable and hard to rotate mid-incident).",
+  },
+  {
+    id: "ADR-030",
+    phase: "Phase 3",
+    category: "security",
+    area: "Secret Leakage Prevention",
+    decision: "redact.SecretString Type & Recursive Metadata Sanitizer",
+    rationale:
+      "SecretString overrides String(), GoString(), MarshalJSON(), and LogValue() to print [REDACTED], exposing raw strings only via .Expose() at the final HTTP response serializer.",
+    alternative: "Passing raw Go strings across service layers (rejected due to high risk of accidental secret logging or audit leakage).",
   },
 ];

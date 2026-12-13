@@ -27,7 +27,15 @@ export interface CodeReferenceSpec {
   readonly layer: "API Backend (Go 1.27)" | "Web Frontend (Next.js 16)";
   readonly packageOrModule: string;
   readonly symbol: string;
-  readonly kind: "Handler" | "Service" | "Repository" | "Middleware" | "Route Handler" | "Component";
+  readonly kind:
+    | "Handler"
+    | "Service"
+    | "Repository"
+    | "Middleware"
+    | "Route Handler"
+    | "Component"
+    | "Adapter"
+    | "Value Object";
   readonly signature: string;
   readonly description: string;
   readonly details: readonly string[];

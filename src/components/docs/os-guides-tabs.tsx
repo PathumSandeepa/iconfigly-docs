@@ -25,7 +25,7 @@ export function OSGuidesTabs({ guides }: OSGuidesTabsProps) {
           Environment Guides: macOS, Linux & Windows
         </h3>
         <p className="text-xs leading-relaxed text-zinc-600">
-          Select your local host operating system to view tailored Docker Compose startup commands, filesystem mount notes, and test suites.
+          Select your host OS for Docker Compose startup commands, OpenBao readiness checks, and test runners.
         </p>
       </div>
 
@@ -61,7 +61,7 @@ export function OSGuidesTabs({ guides }: OSGuidesTabsProps) {
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-zinc-50 p-3.5 border border-zinc-200/70">
           <div className="flex items-center gap-2">
-            <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="size-2 rounded-full bg-emerald-500" />
             <span className="text-xs font-semibold text-zinc-800">
               Active Environment: {currentGuide.name}
             </span>

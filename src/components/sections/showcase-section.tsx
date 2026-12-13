@@ -23,25 +23,25 @@ const STAGES: readonly WorkbenchStage[] = [
   {
     id: "catalog",
     step: "01",
-    title: "Service Catalog & Graph",
+    title: "Service Catalog & OpenBao Refs",
     eyebrow: "Topology",
     summary:
-      "Register microservices, PostgreSQL, Redis, Kafka, and external APIs across DEV, QA, UAT, and PROD with explicit dependency edges.",
+      "Register microservices, PostgreSQL, Redis, Kafka, and OpenBao secret pointers across DEV, QA, UAT, and PROD with explicit dependency edges.",
     href: "/docs#catalog-management",
     badgeClass: "bg-signal text-white",
-    panelTitle: "payments-api · Dependency Topology",
-    panelTag: "4 Environments · 3 Shared Resources",
+    panelTitle: "payments-api / Dependency Topology",
+    panelTag: "4 Environments, OpenBao Connected",
   },
   {
     id: "rbac",
     step: "02",
-    title: "Scoped RBAC & Inheritance",
+    title: "Scoped RBAC & Ephemeral Leases",
     eyebrow: "Governance",
     summary:
-      "Evaluate permissions hierarchically across Org → Project → Environment → Resource with ancestor inheritance and instant inspection.",
+      "Evaluate permissions across Org -> Project -> Environment -> Resource, issue temporary OpenBao SQL roles, and enforce Break-Glass review.",
     href: "/docs#rbac-governance",
     badgeClass: "bg-amber text-ink",
-    panelTitle: "authz.Can · Effective Permission Matrix",
+    panelTitle: "authz.Can / Effective Permission Matrix",
     panelTag: "Hierarchical Scope Evaluation",
   },
   {
@@ -50,11 +50,11 @@ const STAGES: readonly WorkbenchStage[] = [
     title: "Tamper-Evident Audit Ledger",
     eyebrow: "Verification",
     summary:
-      "Every mutation appends to a trigger-protected PostgreSQL ledger where each row hashes the previous SHA-256 digest.",
+      "Every rotation, dynamic lease, and Break-Glass action appends to a trigger-protected PostgreSQL ledger with redacted metadata and SHA-256 chaining.",
     href: "/docs#audit-trail",
     badgeClass: "bg-mint text-white",
-    panelTitle: "audit_logs · Cryptographic Hash Chain",
-    panelTag: "BEFORE UPDATE/DELETE Trigger Locked",
+    panelTitle: "audit_logs / Cryptographic Hash Chain",
+    panelTag: "BEFORE UPDATE / DELETE Locked",
   },
 ] as const;
 
@@ -68,26 +68,25 @@ export function ShowcaseSection() {
       className="relative w-full border-y border-zinc-200/80 bg-white py-16 md:py-24"
     >
       <div className="mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-14">
-        {/* Top Full-Width Header */}
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-signal/25 bg-signal/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-signal">
               Control Plane Workbench
             </span>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl lg:text-5xl">
-              Every service, scope, and audit proof in one connected plane.
+              Every service, lease, and audit proof in one control plane.
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-6 border-t border-zinc-200/80 pt-4 lg:border-t-0 lg:pt-0">
             <div>
               <span className="block text-2xl font-extrabold text-signal">4 Tiers</span>
-              <span className="text-xs text-zinc-500">DEV · QA · UAT · PROD</span>
+              <span className="text-xs text-zinc-500">DEV, QA, UAT, PROD</span>
             </div>
             <div className="h-8 w-px bg-zinc-200" aria-hidden />
             <div>
-              <span className="block text-2xl font-extrabold text-ink">3 Scopes</span>
-              <span className="text-xs text-zinc-500">Org → Project → Env</span>
+              <span className="block text-2xl font-extrabold text-ink">OpenBao</span>
+              <span className="text-xs text-zinc-500">KV v2 &amp; SQL Leases</span>
             </div>
             <div className="h-8 w-px bg-zinc-200" aria-hidden />
             <div>
@@ -97,9 +96,7 @@ export function ShowcaseSection() {
           </div>
         </div>
 
-        {/* Interactive Split Workbench: Left Stage Selector | Right Live Console Preview */}
         <div className="mt-12 grid gap-8 lg:grid-cols-12 lg:items-stretch">
-          {/* Left Interactive Selector List */}
           <div className="flex flex-col gap-4 lg:col-span-5" role="tablist" aria-label="Control plane layers">
             {STAGES.map((stage) => {
               const isActive = stage.id === activeId;
@@ -124,10 +121,10 @@ export function ShowcaseSection() {
                         stage.badgeClass,
                       )}
                     >
-                      {stage.step} · {stage.eyebrow}
+                      {stage.step} / {stage.eyebrow}
                     </span>
                     <span className="text-xs font-semibold text-zinc-400 group-hover:text-signal">
-                      {isActive ? "Active View" : "Inspect →"}
+                      {isActive ? "Active View" : "Inspect"}
                     </span>
                   </div>
                   <h3 className="text-lg font-bold tracking-tight text-ink">{stage.title}</h3>
@@ -137,7 +134,6 @@ export function ShowcaseSection() {
             })}
           </div>
 
-          {/* Right Live Obsidian Workbench Preview */}
           <div className="flex flex-col justify-between rounded-[2rem] border border-zinc-800 bg-ink bg-dot-matrix-dark p-6 text-white shadow-lg sm:p-8 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5">
               <div className="flex items-center gap-3">
@@ -155,7 +151,6 @@ export function ShowcaseSection() {
               </span>
             </div>
 
-            {/* Dynamic Stage Visual Content */}
             <div className="my-6 flex-1">
               {activeId === "catalog" && (
                 <div className="flex flex-col gap-4">
@@ -177,9 +172,9 @@ export function ShowcaseSection() {
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     {[
-                      { name: "payments-api", kind: "Go 1.27 Service", tier: "PROD · Healthy" },
-                      { name: "postgres-core", kind: "PostgreSQL 18", tier: "Read/Write Binding" },
-                      { name: "redis-session", kind: "Cache Cluster", tier: "TTL 24h Session" },
+                      { name: "payments-api", kind: "Go 1.27 Service", tier: "PROD Healthy" },
+                      { name: "payments-db", kind: "PostgreSQL 18", tier: "Dynamic SQL Lease" },
+                      { name: "openbao-kv", kind: "OpenBao 2.1", tier: "KV v2 Rotated" },
                       { name: "checkout-events", kind: "Kafka Topic", tier: "Outbox Consumer" },
                     ].map((node) => (
                       <div
@@ -210,10 +205,10 @@ export function ShowcaseSection() {
                   <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 font-mono text-xs text-zinc-300">
                     <Lock className="size-4 text-amber" />
                     <span>Scope Inheritance:</span>
-                    <span className="text-white font-bold">Org</span>
-                    <span className="text-zinc-500">→</span>
-                    <span className="text-white font-bold">Project (Checkout)</span>
-                    <span className="text-zinc-500">→</span>
+                    <span className="font-bold text-white">Org</span>
+                    <span className="text-zinc-500">-&gt;</span>
+                    <span className="font-bold text-white">Project (Checkout)</span>
+                    <span className="text-zinc-500">-&gt;</span>
                     <span className="rounded bg-signal px-2 py-0.5 font-bold text-white">PROD</span>
                   </div>
 
@@ -226,8 +221,8 @@ export function ShowcaseSection() {
                     </div>
                     {[
                       { team: "Platform", levels: ["Write", "Write", "Write"] },
-                      { team: "Payments", levels: ["Write", "Read", "None"] },
-                      { team: "Security", levels: ["Read", "Read", "Read"] },
+                      { team: "Payments", levels: ["Write", "Read", "Lease"] },
+                      { team: "Security", levels: ["Read", "Read", "Review"] },
                     ].map((row) => (
                       <div
                         key={row.team}
@@ -239,7 +234,7 @@ export function ShowcaseSection() {
                             <span
                               className={cn(
                                 "size-2 rounded-full",
-                                lvl === "Write" ? "bg-mint" : lvl === "Read" ? "bg-amber" : "bg-zinc-600",
+                                lvl === "Write" ? "bg-mint" : lvl === "Read" || lvl === "Review" ? "bg-amber" : "bg-signal",
                               )}
                             />
                             <span className="font-mono text-zinc-200">{lvl}</span>
@@ -254,9 +249,9 @@ export function ShowcaseSection() {
               {activeId === "audit" && (
                 <div className="flex flex-col gap-3">
                   {[
-                    { seq: "#0418", action: "secret_ref.rotated · payments-db", actor: "pathum@iconfigly.dev", hash: "8f3c91a4…d20e" },
-                    { seq: "#0417", action: "role_binding.granted · PROD Read", actor: "sec-lead@iconfigly.dev", hash: "4d21e80b…91f7" },
-                    { seq: "#0416", action: "service.bound · payments-api -> redis", actor: "ci-runner@iconfigly.dev", hash: "e91ab702…c03a" },
+                    { seq: "#0418", action: "secret_ref.rotated (payments-db v2)", actor: "pathum@iconfigly.dev", hash: "8f3c91a4...d20e" },
+                    { seq: "#0417", action: "access.dynamic_lease_issued (60m)", actor: "dev@iconfigly.dev", hash: "4d21e80b...91f7" },
+                    { seq: "#0416", action: "access.break_glass_reviewed (INC-0911)", actor: "sec-lead@iconfigly.dev", hash: "e91ab702...c03a" },
                   ].map((entry) => (
                     <div
                       key={entry.seq}
@@ -276,7 +271,7 @@ export function ShowcaseSection() {
                   ))}
                   <div className="mt-1 flex items-center justify-center gap-2 rounded-xl border border-mint/30 bg-mint/10 py-2.5 text-xs font-bold text-mint">
                     <CheckCircle2 className="size-4" />
-                    <span>Full Cryptographic Hash Chain Verified · 0 Tampered Rows</span>
+                    <span>Hash Chain Verified, 0 Tampered Rows</span>
                   </div>
                 </div>
               )}
@@ -285,7 +280,7 @@ export function ShowcaseSection() {
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
               <div className="flex items-center gap-2 text-xs text-zinc-400">
                 <ShieldCheck className="size-4 text-mint" />
-                <span>Backed by PostgreSQL 18 native uuidv7() + RFC 9457 error contracts</span>
+                <span>PostgreSQL 18 uuidv7(), OpenBao 2.1, and RFC 9457 error contracts</span>
               </div>
               <AppLink
                 href={activeStage.href}

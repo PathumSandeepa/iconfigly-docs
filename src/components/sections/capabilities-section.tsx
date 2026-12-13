@@ -21,7 +21,6 @@ export function CapabilitiesSection() {
       className="relative w-full scroll-mt-24 bg-white py-16 md:py-24"
     >
       <div className="mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-14">
-        {/* Section Heading */}
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <span className="text-xs font-bold uppercase tracking-wider text-signal">
@@ -32,25 +31,24 @@ export function CapabilitiesSection() {
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-zinc-600 md:text-right">
-            The foundational primitives every platform team needs: single-pane topology, scoped RBAC, and tamper-evident audit trails.
+            Single-pane service topology, scoped RBAC with dynamic OpenBao leases, and tamper-evident audit trails.
           </p>
         </div>
 
-        {/* Asymmetric Full-Width Bento Showcase (completely redesigned!) */}
         <div className="mt-10 grid gap-6 lg:grid-cols-12">
-          {/* Bento Card 1 (7 Cols): Service Catalog & Environment Bindings */}
           <div className="flex flex-col justify-between gap-6 rounded-[2rem] border border-zinc-200/90 bg-canvas p-7 shadow-2xs md:p-9 lg:col-span-7">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-signal px-3 py-1 text-[11px] font-bold text-white">
                   <Layers className="size-3.5" />
-                  01 · Service Catalog
+                  01 / Service Catalog
                 </span>
                 <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-ink">
                   Single-Pane Service &amp; Resource Topology
                 </h3>
                 <p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-600">
-                  Register microservices and shared infrastructure resources across DEV, QA, UAT, and PROD—then map every many-to-many binding in one place.
+                  Register microservices and shared infrastructure across DEV, QA, UAT, and PROD, then map every
+                  many-to-many binding and secret pointer in one place.
                 </p>
               </div>
               <AppLink
@@ -93,19 +91,19 @@ export function CapabilitiesSection() {
             </div>
           </div>
 
-          {/* Bento Card 2 (5 Cols): Signal Orange Scoped Access Matrix */}
           <div className="flex flex-col justify-between gap-6 rounded-[2rem] bg-signal p-7 text-white shadow-md md:p-9 lg:col-span-5">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold text-white">
                   <Lock className="size-3.5" />
-                  02 · Scoped RBAC
+                  02 / Scoped RBAC &amp; Leases
                 </span>
                 <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-white">
-                  Granular Access &amp; Inheritance
+                  Granular Access &amp; Ephemeral DB Roles
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-white/90">
-                  Grant roles at Org, Project, or Environment scope and audit effective access in real time.
+                  Grant roles at Org, Project, or Environment scope, issue temporary OpenBao SQL credentials, and audit
+                  effective access in real time.
                 </p>
               </div>
               <AppLink
@@ -150,18 +148,18 @@ export function CapabilitiesSection() {
             </div>
           </div>
 
-          {/* Bento Card 3 (12 Cols Full-Width Split): Immutable Audit & Blast-Radius Safety */}
           <div className="grid gap-6 rounded-[2rem] border border-zinc-200/90 bg-sand/60 p-7 shadow-2xs md:p-9 lg:col-span-12 lg:grid-cols-12 lg:items-center">
             <div className="flex flex-col items-start gap-3 lg:col-span-5">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-mint/30 bg-white px-3 py-1 text-[11px] font-bold text-mint-hover">
                 <ShieldCheck className="size-3.5 text-mint" />
-                03 · Immutable Audit &amp; Blast Radius
+                03 / Audit, Rotation &amp; Blast Radius
               </span>
               <h3 className="text-2xl font-extrabold tracking-tight text-ink">
                 Every Mutation Verified &amp; Impact-Scored
               </h3>
               <p className="text-sm leading-relaxed text-zinc-600">
-                Before any configuration or secret pointer rolls out, recursive CTEs calculate downstream blast radius—and every executed change seals into the SHA-256 audit ledger.
+                Before any config change or OpenBao secret rotation rolls out, recursive CTEs score downstream blast
+                radius, and every applied change seals into the SHA-256 audit ledger.
               </p>
               <AppLink
                 href="/docs#audit-trail"
@@ -187,7 +185,7 @@ export function CapabilitiesSection() {
                   </div>
                   <div className="text-sm font-bold text-ink">{entry.action}</div>
                   <div className="rounded-lg bg-canvas px-2.5 py-1.5 font-mono text-[11px] text-zinc-600">
-                    sha256: {entry.hash}…
+                    sha256: {entry.hash}...
                   </div>
                 </div>
               ))}

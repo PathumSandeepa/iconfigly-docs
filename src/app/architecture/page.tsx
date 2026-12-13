@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Layers, Lock, Radio, ShieldCheck, Terminal } from "lucide-react";
+import { ArrowUpRight, Layers, Lock, ShieldCheck, Terminal } from "lucide-react";
 import {
   architectureDecisions,
   boundedContexts,
@@ -16,9 +16,9 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: `Architecture & ADRs — ${site.name}`,
+  title: `Architecture & ADRs | ${site.name}`,
   description:
-    "Domain-Driven Design (DDD) 4-layer anatomy, 8 bounded contexts, request lifecycle, security model, and 22 Architectural Decision Records (ADR-001 to ADR-022).",
+    "Domain-Driven Design (DDD) 4-layer anatomy, 8 bounded contexts, request lifecycle, OpenBao secret engine architecture, and 30 Architectural Decision Records (ADR-001 to ADR-030).",
 };
 
 const QUICK_LINKS = [
@@ -26,15 +26,15 @@ const QUICK_LINKS = [
   { href: "#request-flow", label: "Request Flow" },
   { href: "#bounded-contexts", label: "Bounded Contexts" },
   { href: "#security-model", label: "Security Model" },
-  { href: "#adrs", label: "22 ADRs" },
+  { href: "#adrs", label: "30 ADRs" },
   { href: "#verification", label: "Test Gates" },
 ] as const;
 
 const ARCH_PILLARS = [
   { label: "Go 1.27.2 Modular Monolith", dotClass: "bg-signal" },
-  { label: "PostgreSQL 18 + Native uuidv7()", dotClass: "bg-amber" },
+  { label: "PostgreSQL 18 + OpenBao 2.1", dotClass: "bg-amber" },
   { label: "8 DDD Bounded Contexts", dotClass: "bg-ink" },
-  { label: "22 Documented ADRs", dotClass: "bg-mint" },
+  { label: "30 Documented ADRs", dotClass: "bg-mint" },
 ] as const;
 
 const layerToneClasses = {
@@ -65,6 +65,7 @@ const contextBadgeVariant = {
   Catalog: "amber",
   Governance: "ink",
   "Change Safety": "mint",
+  "Secrets Engine": "brand",
   Shared: "outline",
 } as const;
 
@@ -86,7 +87,6 @@ export default function ArchitecturePage() {
   return (
     <PageLayout>
       <div className="flex w-full flex-col">
-        {/* Band 1: Swiss Modular Architecture Hero */}
         <section className="relative w-full overflow-hidden bg-white px-6 py-16 sm:px-10 md:py-24 lg:px-16">
           <div
             aria-hidden
@@ -102,7 +102,7 @@ export default function ArchitecturePage() {
               <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200/90 bg-white px-4 py-1.5 text-xs font-medium text-zinc-600 shadow-2xs">
                 <span className="size-2 rounded-full bg-mint" />
                 <span className="font-bold text-ink">Engineering Blueprint</span>
-                <span className="text-zinc-300">•</span>
+                <span className="text-zinc-300">/</span>
                 <span>Clean Architecture &amp; DDD</span>
               </div>
 
@@ -116,12 +116,12 @@ export default function ArchitecturePage() {
               </div>
 
               <p className="text-sm leading-relaxed text-zinc-600 sm:text-base">
-                A complete technical guide to how iconfigly is engineered from first principles: a 4-layer Domain-Driven
-                modular monolith in Go 1.27.2, zero external routing wrappers, PostgreSQL 18 with native time-ordered
-                UUIDv7 keys, transactional outbox delivery, and an append-only SHA-256 audit ledger.
+                Technical reference for how iconfigly is built across Phases 1 to 3: a 4-layer Domain-Driven modular
+                monolith in Go 1.27.2, standard net/http routing, PostgreSQL 18 with UUIDv7 primary keys, OpenBao
+                secret rotation and dynamic SQL leases, transactional outbox delivery, and an append-only SHA-256 audit
+                ledger.
               </p>
 
-              {/* Quick Section Jump Pills */}
               <nav aria-label="Architecture sections" className="flex flex-wrap items-center gap-2">
                 {QUICK_LINKS.map((link) => (
                   <a
@@ -144,7 +144,6 @@ export default function ArchitecturePage() {
               </div>
             </div>
 
-            {/* Right-hand visual pill stack balancing the hero */}
             <div className="hidden shrink-0 flex-col items-end gap-3 lg:flex" aria-hidden>
               <div className="flex items-center gap-2 rounded-full bg-signal p-1.5 pr-5 text-white shadow-md">
                 <span className="flex size-10 items-center justify-center rounded-full bg-white text-xs font-extrabold text-ink">
@@ -156,7 +155,7 @@ export default function ArchitecturePage() {
                 <span className="flex size-10 items-center justify-center rounded-full bg-amber text-xs font-extrabold text-ink">
                   02
                 </span>
-                <span className="text-sm font-bold">PostgreSQL 18 uuidv7()</span>
+                <span className="text-sm font-bold">OpenBao 2.1 + PostgreSQL 18</span>
               </div>
               <div className="flex items-center gap-2 rounded-full border border-zinc-200 bg-sand p-1.5 pr-5 text-ink shadow-xs">
                 <span className="flex size-10 items-center justify-center rounded-full bg-mint text-xs font-extrabold text-white">
@@ -168,7 +167,6 @@ export default function ArchitecturePage() {
           </div>
         </section>
 
-        {/* Band 2: 4-Layer DDD Anatomy & Request Lifecycle */}
         <section
           id="ddd-layers"
           className="w-full scroll-mt-20 border-y border-zinc-200/80 bg-canvas py-16 md:py-24"
@@ -183,7 +181,12 @@ export default function ArchitecturePage() {
                   4-Layer DDD Anatomy Inside Every Module
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-600 sm:text-base">
-                  Every domain directory under <code className="rounded bg-zinc-200/70 px-1.5 py-0.5 font-mono text-xs text-ink">internal/&lt;module&gt;/</code> enforces Clean Architecture. Transport and SQL depend inward on pure Domain interfaces—never the reverse.
+                  Every domain directory under{" "}
+                  <code className="rounded bg-zinc-200/70 px-1.5 py-0.5 font-mono text-xs text-ink">
+                    internal/&lt;module&gt;/
+                  </code>{" "}
+                  follows Clean Architecture. Transport, SQL, and OpenBao adapters depend inward on pure domain
+                  interfaces, never the reverse.
                 </p>
               </div>
 
@@ -220,7 +223,6 @@ export default function ArchitecturePage() {
               </div>
             </div>
 
-            {/* End-to-End Request Lifecycle */}
             <div
               id="request-flow"
               className="scroll-mt-24 rounded-[2rem] border border-zinc-200/90 bg-white bg-dot-matrix p-6 shadow-xs md:p-10"
@@ -235,7 +237,7 @@ export default function ArchitecturePage() {
                   </h3>
                 </div>
                 <span className="font-mono text-xs font-medium text-zinc-500">
-                  Same-Origin Proxy · Zero CORS · Context Cancellation
+                  Same-Origin Proxy / Zero CORS / Context Cancellation
                 </span>
               </div>
 
@@ -258,7 +260,7 @@ export default function ArchitecturePage() {
                         aria-hidden
                         className="mt-auto hidden pt-2 text-[11px] font-semibold text-zinc-400 lg:block"
                       >
-                        Next →
+                        Next -&gt;
                       </span>
                     )}
                   </div>
@@ -268,7 +270,6 @@ export default function ArchitecturePage() {
           </div>
         </section>
 
-        {/* Band 3: Bounded Contexts & Security Model */}
         <section id="bounded-contexts" className="w-full scroll-mt-20 bg-white py-16 md:py-24">
           <div className="mx-auto flex w-full max-w-[96rem] flex-col gap-16 px-6 sm:px-10 lg:px-16">
             <div>
@@ -281,7 +282,10 @@ export default function ArchitecturePage() {
                     Bounded Contexts &amp; Internal Package Boundaries
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-zinc-600 sm:text-base">
-                    Strict package isolation enforced by Go&apos;s <code className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-ink">internal/</code> compiler boundary across both Phase 1 Foundation and Phase 2 Change-Safety modules.
+                    Package isolation enforced by Go&apos;s{" "}
+                    <code className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-ink">internal/</code>{" "}
+                    compiler boundary across Phase 1 Foundation, Phase 2 Change-Safety, and Phase 3 OpenBao Secrets
+                    modules.
                   </p>
                 </div>
                 <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-canvas px-4 py-2 text-xs font-bold text-ink">
@@ -322,7 +326,6 @@ export default function ArchitecturePage() {
               </div>
             </div>
 
-            {/* Security & Cryptographic Guarantees */}
             <div id="security-model" className="scroll-mt-24">
               <div className="max-w-2xl">
                 <span className="text-xs font-bold uppercase tracking-wider text-mint-hover">
@@ -332,7 +335,8 @@ export default function ArchitecturePage() {
                   Security &amp; Cryptographic Architecture
                 </h2>
                 <p className="mt-1.5 text-sm text-zinc-600">
-                  Defense-in-depth across browser sessions, machine PATs, encrypted webhook secrets, and immutable database ledgers.
+                  Defense in depth across browser sessions, ephemeral OpenBao SQL leases, redacted secret strings,
+                  break-glass review, and append-only audit ledgers.
                 </p>
               </div>
 
@@ -366,7 +370,6 @@ export default function ArchitecturePage() {
           </div>
         </section>
 
-        {/* Band 4: Complete Filterable ADRs (ADR-001 to ADR-022) */}
         <section
           id="adrs"
           className="w-full scroll-mt-20 border-y border-zinc-200/80 bg-canvas py-16 md:py-24"
@@ -377,10 +380,11 @@ export default function ArchitecturePage() {
                 Architecture Decision Records
               </span>
               <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-                Every Technical Choice &amp; Tradeoff (ADR-001 – ADR-022)
+                Technical Choices &amp; Tradeoffs (ADR-001 to ADR-030)
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-zinc-600 sm:text-base">
-                Filter by domain or search across all Phase 1 and Phase 2 engineering decisions, including the exact alternatives evaluated and why they were rejected.
+                Filter by domain or search across all Phase 1, Phase 2, and Phase 3 engineering decisions, including
+                the alternatives evaluated and why they were rejected.
               </p>
             </div>
 
@@ -388,7 +392,6 @@ export default function ArchitecturePage() {
           </div>
         </section>
 
-        {/* Band 5: Full-Bleed Obsidian Ink Verification & Quality Gates */}
         <section
           id="verification"
           className="relative w-full scroll-mt-20 overflow-hidden bg-ink bg-dot-matrix-dark py-20 text-white md:py-24"
@@ -405,9 +408,8 @@ export default function ArchitecturePage() {
           <div className="relative z-10 mx-auto flex w-full max-w-[96rem] flex-col gap-10 px-6 sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:px-16">
             <div className="max-w-xl">
               <div className="flex items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-live px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">
-                  LIVE
-                  <Radio className="size-3 animate-pulse" />
+                <span className="inline-flex items-center rounded-md bg-live px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                  VERIFIED
                 </span>
                 <span className="font-mono text-xs font-bold uppercase tracking-wider text-amber">
                   Verification &amp; Testing
@@ -415,11 +417,11 @@ export default function ArchitecturePage() {
               </div>
 
               <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                100% Automated Multi-Layer Quality Gates
+                Automated Multi-Layer Quality Gates
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-zinc-300 sm:text-base">
-                Every bounded context includes table-driven Go unit tests, race-detector sweeps, transactional
-                PostgreSQL 18 integration tests with native UUIDv7 fixtures, and Playwright end-to-end specs.
+                Every bounded context includes table-driven Go unit tests, race-detector sweeps, OpenBao and
+                PostgreSQL 18 container integration tests, and Playwright end-to-end specs.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3.5">

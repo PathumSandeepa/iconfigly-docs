@@ -1,142 +1,240 @@
 import type { ReleaseVersion } from "@/domain/release";
 
-export const v1ReleaseNotes: ReleaseVersion = {
-  version: "1.0.0",
-  title: "Foundation, Microservice Catalog, Scoped RBAC & Immutable Audit",
+export const v3ReleaseNotes: ReleaseVersion = {
+  version: "3.0.0",
+  title:
+    "OpenBao Secret Engine, Dynamic Database Leases, Emergency Break-Glass & Zero-Leakage Guardrails",
   label: "General Availability",
   status: "shipped",
-  releaseDate: "November 2026",
+  releaseDate: "December 2026",
   summary:
-    "The initial production release of iconfigly establishes the foundational developer control plane. It delivers a self-hosted, modular monolith API in Go, an enterprise Next.js console, multi-tier environment topology, granular hierarchical access control, and a tamper-evident audit ledger.",
+    "Phase 3 connects iconfigly to OpenBao for real secret verification, cryptographic KV v2 rotation, and short-lived PostgreSQL credential leases that revoke automatically. On-call engineers can also trigger time-capped Break-Glass emergency access with CRITICAL alerts and mandatory post-incident audit sign-off, backed by Go type-level secret redaction.",
   metrics: [
-    { value: "10 / 10", label: "Sub-Phases Verified" },
-    { value: "20 Packages", label: "Go Modular Monolith" },
-    { value: "15 Tables", label: "PostgreSQL 18 UUIDv7" },
-    { value: "100%", label: "Integration & E2E Pass" },
+    { value: "10 / 10", label: "Sub-Phases Verified (3.0 to 3.9)" },
+    { value: "8 New ADRs", label: "ADR-023 to ADR-030" },
+    { value: "Migrations 16-17", label: "secret_leases & Break-Glass" },
+    { value: "7 Endpoints", label: "Live OpenBao & Review API" },
   ],
   highlights: [
-    "Zero-Cloud-Cost Local Stack: PostgreSQL 18, Go 1.27.2 API, and Next.js 16.4.5 in Docker Compose",
-    "Go Standard Library net/http Router: High-throughput routing with sub-millisecond response latency",
-    "PostgreSQL 18 Native uuidv7(): Time-ordered primary keys eliminating B-tree index page splits",
-    "Multi-Tier Topology: DEV, QA, UAT, and PROD environments with service-to-resource binding matrices",
-    "Granular Scoped RBAC: Hierarchical evaluation engine with ancestor inheritance and reverse-lookup inspection",
-    "Cryptographic Audit Ledger: Trigger-enforced append-only PostgreSQL table with SHA-256 hash chains",
-    "Same-Origin BFF Gateway: Next.js route proxy eliminating cross-origin cookie complexity",
+    "Containerized OpenBao 2.1.0 & Auto-Bootstrap: One-shot openbao-init enables KV v2 and Database Dynamic Secrets engines on docker compose up -d (ADR-023, ADR-024)",
+    "Zero-Dependency OpenBao Client & ProviderRegistry: Standard net/http adapter routing OPENBAO URIs to OpenBaoProvider and MOCK URIs to MockProvider (ADR-025, ADR-026)",
+    "Live Secret Verification & 32-Byte Rotation: Verify secret_refs against OpenBao and rotate KV v2 credentials atomically when a SECRET_ROTATION Change Request applies",
+    "Ephemeral PostgreSQL Credential Leases: Approved DB access requests issue on-demand v-token SQL users with live TTL countdowns and zero password storage in PostgreSQL (ADR-027)",
+    "Retry-Safe Automated Revocation: ExpiryWorker drops RBAC bindings immediately and retries OpenBao /v1/sys/leases/revoke on REVOCATION_FAILED rows every 30s (ADR-028)",
+    "Emergency Break-Glass & Post-Incident Review: Hard 60-minute cap, mandatory incident ticket, CRITICAL notifications, and peer admin review of session audit logs (ADR-029)",
+    "Type-Level Secret Redaction: redact.SecretString and recursive SanitizeMap guarantee raw passwords never appear in fmt, JSON, slog, or audit_logs (ADR-030)",
   ],
   subPhases: [
     {
-      id: "sub-1.0",
-      code: "Sub-Phase 1.0",
-      title: "Containerized Infrastructure & Environment Bootstrap",
+      id: "sub-3.0",
+      code: "Sub-Phase 3.0",
+      title: "Containerized OpenBao Infrastructure & Automated Bootstrap",
       scope: "iconfigly-infra",
       deliverable:
-        "Docker Compose orchestration with healthcheck-gated PostgreSQL 18, Go 1.27.2 API server, Next.js web console, golang-migrate runner, and persistent volume topology.",
+        "Adds openbao/openbao:2.1.0 (port 8200) and openbao-init bootstrapper to compose.yaml, mounting KV v2 (secret/) and Database Dynamic Secrets (database/) with read-only and read-write PostgreSQL role templates.",
     },
     {
-      id: "sub-1.1",
-      code: "Sub-Phase 1.1",
-      title: "Core Go API Engine & Clean Architecture Bootstrap",
-      scope: "iconfigly-api",
-      deliverable:
-        "Go Modular Monolith skeleton adhering to Clean Architecture with strict package boundaries in internal/, implicit interface contracts, and standard library net/http routing.",
-    },
-    {
-      id: "sub-1.2",
-      code: "Sub-Phase 1.2",
-      title: "Shared Kernel, Middleware & RFC 9457 Problem Details",
-      scope: "iconfigly-api/internal/shared",
-      deliverable:
-        "Standardized RFC 7807 / 9457 error serialization, contextual deadline propagation, structured logger, and atomic transaction manager abstraction.",
-    },
-    {
-      id: "sub-1.3",
-      code: "Sub-Phase 1.3",
-      title: "Relational Data Model & PostgreSQL Migrations",
+      id: "sub-3.1",
+      code: "Sub-Phase 3.1",
+      title: "Relational Data Model & Migrations (000016 to 000017)",
       scope: "iconfigly-api/migrations",
       deliverable:
-        "Fifteen relational tables with UUIDv7 primary keys, check constraints, foreign keys with cascade policies, and pgxpool thread-safe connection pooling.",
+        "Creates the secret_leases lifecycle table (never storing passwords), expands secret_refs with engine_type and dynamic_role_name, and adds Break-Glass and post-incident review columns to access_requests.",
     },
     {
-      id: "sub-1.4",
-      code: "Sub-Phase 1.4",
-      title: "Organization & Identity Bounded Contexts",
-      scope: "iconfigly-api/internal/{organization,user,auth}",
+      id: "sub-3.2",
+      code: "Sub-Phase 3.2",
+      title: "Zero-Leakage Secret Guardrails & Log Redaction",
+      scope: "iconfigly-api/internal/shared/redact",
       deliverable:
-        "Multi-tenant tenant isolation, Argon2id password hashing, revocable server-side PostgreSQL sessions with sliding expiration, HttpOnly cookies, and prefix-indexed PATs.",
+        "Implements redact.SecretString overriding String, GoString, MarshalJSON, and LogValue to return [REDACTED], plus recursive SanitizeMap applied inside audit.Service.Record.",
     },
     {
-      id: "sub-1.5",
-      code: "Sub-Phase 1.5",
-      title: "Team Bounded Context & Member Rosters",
-      scope: "iconfigly-api/internal/team",
+      id: "sub-3.3",
+      code: "Sub-Phase 3.3",
+      title: "OpenBao Hexagonal Adapter & Multi-Provider Registry",
+      scope: "iconfigly-api/internal/secretprovider",
       deliverable:
-        "Collaborative team aggregates, member rosters with LEAD and MEMBER roles, and team-level permission inheritance.",
+        "Builds OpenBaoProvider on standard net/http with strict timeouts, KV v2 read/rotate, dynamic DB lease issue/revoke, health Ping, and ProviderRegistry routing OPENBAO and MOCK adapters.",
     },
     {
-      id: "sub-1.6",
-      code: "Sub-Phase 1.6",
-      title: "Service & Infrastructure Resource Catalog",
-      scope: "iconfigly-api/internal/{project,environment,service,resource,binding}",
+      id: "sub-3.4",
+      code: "Sub-Phase 3.4",
+      title: "Live Secret Verification & Cryptographic Rotation",
+      scope: "iconfigly-api/internal/{secretref,change}",
       deliverable:
-        "Cross-environment catalog supporting DEV, QA, UAT, PROD lifecycle tiers, cloud infrastructure resources (Postgres, Redis, Kafka, S3, APIs), and many-to-many binding matrices.",
+        "Adds POST /secret-refs/{id}/verify connectivity checks, version-pinned secret resolution, and atomic OpenBao KV v2 rotation updating secret_refs.version_hint and resources.version.",
     },
     {
-      id: "sub-1.7",
-      code: "Sub-Phase 1.7",
-      title: "Scoped Hierarchical RBAC & Who-Has-Access Engine",
-      scope: "iconfigly-api/internal/access",
+      id: "sub-3.5",
+      code: "Sub-Phase 3.5",
+      title: "Dynamic Database Credential Leases & Automated Revocation",
+      scope: "iconfigly-api/internal/{access,worker}",
       deliverable:
-        "Hierarchical authorization engine evaluating Org -> Project -> Environment -> Resource scope trees with ancestor inheritance and reverse-lookup permission inspection.",
+        "Issues on-demand ephemeral PostgreSQL users tied to ACTIVE access requests, persists secret_leases tracking, drops roles immediately on expiry or revoke, and retries REVOCATION_FAILED leases.",
     },
     {
-      id: "sub-1.8",
-      code: "Sub-Phase 1.8",
-      title: "Cryptographically Chained Immutable Audit Trail",
-      scope: "iconfigly-api/internal/audit",
+      id: "sub-3.6",
+      code: "Sub-Phase 3.6",
+      title: "Emergency Break-Glass Workflow & Post-Incident Governance",
+      scope: "iconfigly-api/internal/{access,notification}",
       deliverable:
-        "Append-only PostgreSQL triggers blocking UPDATE and DELETE mutations, SHA-256 hash chains linking each event to its predecessor, and verification endpoints.",
+        "Enforces 15 to 60 minute Break-Glass caps, incident ticket validation, per-user rate limits, immediate CRITICAL outbox alerts, session audit-window queries, and Separation-of-Duties review sign-off.",
     },
     {
-      id: "sub-1.9",
-      code: "Sub-Phase 1.9",
-      title: "Next.js 16 Developer Control Plane Console",
-      scope: "iconfigly-web",
+      id: "sub-3.7",
+      code: "Sub-Phase 3.7",
+      title: "Server Wiring, Deep Readiness Probe & OpenAPI Spec",
+      scope: "iconfigly-api/cmd/{server,worker} & internal/{health,server}",
       deliverable:
-        "Production dashboard with App Router, Turbopack, Tailwind CSS v4, Lucide React, Shadcn UI primitives, responsive navigation, and same-origin BFF proxying.",
+        "Wires OpenBaoProvider and ProviderRegistry into API and worker entrypoints, expands GET /ready to probe PostgreSQL and OpenBao concurrently within 2s, and adds GET /api/v1/integrations/status.",
     },
     {
-      id: "sub-1.10",
-      code: "Sub-Phase 1.10",
-      title: "Comprehensive Test Suites & CI Verification",
-      scope: "All Repositories",
+      id: "sub-3.8",
+      code: "Sub-Phase 3.8",
+      title: "Phase 3 Web Console UI & Integrations Dashboard",
+      scope: "iconfigly-web/src",
       deliverable:
-        "Complete automated test coverage: Go unit tests, PostgreSQL integration tests, Playwright end-to-end user workflows, and GitHub Actions CI pipelines.",
+        "Adds Verify in OpenBao actions, EphemeralCredentialModal with copy-once credentials and psql snippets, BreakGlassModal, PostIncidentReviewDrawer, and /settings/integrations live monitor.",
+    },
+    {
+      id: "sub-3.9",
+      code: "Sub-Phase 3.9",
+      title: "Container Integration & Playwright E2E Verification",
+      scope: "All Active Repositories",
+      deliverable:
+        "Verifies SecretString redaction, OpenBao contract tests, live PostgreSQL dynamic role creation and drop via ExpiryWorker, and Playwright phase3-openbao-leases.spec.ts end-to-end flows.",
+    },
+  ],
+  adrs: [
+    {
+      id: "ADR-023",
+      area: "External Secret Engine",
+      decision: "OpenBao 2.1.0 with Vault HTTP API v1 Compatibility",
+      rationale:
+        "MPL-2.0 open-source secret manager supporting KV v2 and Database Dynamic Secrets so raw passwords stay out of PostgreSQL.",
+    },
+    {
+      id: "ADR-024",
+      area: "Zero-Touch Bootstrap",
+      decision: "One-Shot openbao-init Container in Docker Compose",
+      rationale:
+        "Automatically mounts secret/ and database/ engines, creates dynamic SQL roles, and seeds dev secrets on startup.",
+    },
+    {
+      id: "ADR-025",
+      area: "OpenBao Client",
+      decision: "Zero-Dependency Go net/http Adapter (openbao.go)",
+      rationale:
+        "Uses standard net/http with strict context timeouts instead of pulling 80+ transitive dependencies from the legacy Vault SDK.",
+    },
+    {
+      id: "ADR-026",
+      area: "Provider Routing",
+      decision: "ProviderRegistry Composite Adapter (OPENBAO + MOCK)",
+      rationale:
+        "Routes requests by provider_type so fast unit tests run on MockProvider while live environments execute against OpenBao.",
+    },
+    {
+      id: "ADR-027",
+      area: "Dynamic Credentials",
+      decision: "On-Demand Ephemeral Fetch (POST /access-requests/{id}/credentials)",
+      rationale:
+        "Returns temporary OpenBao SQL passwords directly to the requester without storing passwords in PostgreSQL tables.",
+    },
+    {
+      id: "ADR-028",
+      area: "Revocation Reliability",
+      decision: "Two-Phase Revocation State with REVOCATION_FAILED Retry Queue",
+      rationale:
+        "Deletes platform RBAC bindings immediately at expiry and retries OpenBao lease revocation every 30s until the SQL role is dropped.",
+    },
+    {
+      id: "ADR-029",
+      area: "Emergency Break-Glass",
+      decision: "Bounded Break-Glass (<= 60m) + Incident Ticket + Post-Incident Review",
+      rationale:
+        "Unblocks 3 AM outage recovery with immediate time-boxed access, CRITICAL alerts, and mandatory peer admin sign-off on session audit logs.",
+    },
+    {
+      id: "ADR-030",
+      area: "Zero-Leakage Guardrails",
+      decision: "redact.SecretString Value Type & Recursive SanitizeMap",
+      rationale:
+        "Forces fmt, JSON, and slog formatting to output [REDACTED], permitting raw string exposure only via .Expose() at the final response serializer.",
+    },
+  ],
+  repositories: [
+    {
+      repo: "iconfigly-infra",
+      status: "Active",
+      role: "Adds openbao (port 8200), openbao-init bootstrapper, OpenBao env config, and central cross-repo release sync.",
+    },
+    {
+      repo: "iconfigly-api",
+      status: "Active",
+      role: "Adds migrations 000016 to 000017, internal/shared/redact, OpenBaoProvider, ProviderRegistry, dynamic leases, and Break-Glass governance.",
+    },
+    {
+      repo: "iconfigly-web",
+      status: "Active",
+      role: "Adds EphemeralCredentialModal, BreakGlassModal, PostIncidentReviewDrawer, Verify in OpenBao, and /settings/integrations.",
+    },
+    {
+      repo: "iconfigly-docs",
+      status: "Active",
+      role: "Documents Phase 3 architecture, ADR-023 to ADR-030, release notes, and dynamic GA tag syncing.",
+    },
+  ],
+  endpointGroups: [
+    {
+      group: "OpenBao Secret Verification & Leases",
+      basePath: "/api/v1/projects/{projectID}",
+      endpoints: [
+        "POST /secret-refs/{secretRefID}/verify",
+        "GET /secret-leases",
+      ],
+    },
+    {
+      group: "Ephemeral Credentials & Break-Glass",
+      basePath: "/api/v1/projects/{projectID}/access-requests",
+      endpoints: [
+        "POST /access-requests/{reqID}/credentials",
+        "POST /access-requests/break-glass",
+        "GET /access-requests/{reqID}/audit-window",
+        "POST /access-requests/{reqID}/post-incident-review",
+      ],
+    },
+    {
+      group: "Control Plane Integrations",
+      basePath: "/api/v1/integrations",
+      endpoints: ["GET /api/v1/integrations/status"],
     },
   ],
 };
 
-export const v2DevelopmentMilestone: ReleaseVersion = {
+export const v2ReleaseNotes: ReleaseVersion = {
   version: "2.0.0",
   title:
     "Change-Safety Core, Blast-Radius Impact Analysis, Approvals, Temporary Access & Transactional Outbox",
-  label: "In Active Development",
-  status: "in_progress",
-  releaseDate: "Target: Q1 2027",
+  label: "Shipped",
+  status: "shipped",
+  releaseDate: "November 2026",
   summary:
-    "Phase 2 transforms iconfigly from a static catalog and RBAC foundation into an active Change-Safety and Access Governance Control Plane. Engineering teams can manage immutable versioned configurations with key-level diffs and forward-only 1-click rollbacks, register external secret pointers (secret_refs), compute exact Blast-Radius Impact across direct and transitive microservice dependencies, enforce multi-approver Separation of Duties, grant time-boxed temporary access leases, and deliver reliable notifications via an atomic PostgreSQL Transactional Outbox.",
+    "Phase 2 added active change-safety and access governance on top of the Phase 1 catalog. Teams manage immutable versioned configurations with key-level diffs and forward-only rollbacks, register external secret pointers (secret_refs), compute exact Blast-Radius Impact across direct and transitive dependencies, enforce multi-approver Separation of Duties, grant expiring access leases, and deliver notifications through an atomic PostgreSQL Transactional Outbox.",
   metrics: [
-    { value: "11 Sub-Phases", label: "Sub-Phase 2.0 – 2.10 Blueprint" },
-    { value: "+8 Go Packages", label: "6 Contexts + SecretProvider + Worker" },
-    { value: "+9 Tables", label: "Migrations 000010 – 000015" },
-    { value: "24 Endpoints", label: "10 New ADRs (ADR-013 – ADR-022)" },
+    { value: "11 / 11", label: "Sub-Phases Verified (2.0 to 2.10)" },
+    { value: "+8 Go Packages", label: "6 Contexts, SecretProvider & Worker" },
+    { value: "+9 Tables", label: "Migrations 000010 to 000015" },
+    { value: "24 Endpoints", label: "10 New ADRs (ADR-013 to ADR-022)" },
   ],
   highlights: [
-    "Versioned Configuration Core & Diffs: Immutable config_items and config_versions with sensitive-key guardrails, UAT vs PROD comparison matrix, and forward-only 1-click rollbacks (ADR-015)",
-    "Secret References & Hexagonal Provider: openbao:// URI pointers (secret_refs) via SecretProvider port and deterministic MockProvider adapter—zero raw secrets in PostgreSQL (ADR-013, ADR-014)",
-    "Blast-Radius Impact Analysis: PostgreSQL WITH RECURSIVE CTE (depth <= 5, cycle prevention) traversing service_resource_bindings and service_dependencies with LOW to CRITICAL risk scoring (ADR-016)",
-    "Multi-Approver Change Governance: Deterministic 9-state ChangeRequest machine with Idempotency-Key deduplication, CRITICAL-risk quorum elevation, and Separation of Duties (approver != requester, ADR-017)",
-    "Time-Boxed Temporary Access Leases: Self-service access_requests (15m–24h) backed by role_bindings.expires_at for microsecond-accurate authorization cutoff and automated ExpiryWorker cleanup",
-    "Transactional Outbox & Multi-Channel Delivery: Atomic outbox_events worker (FOR UPDATE SKIP LOCKED) dispatching In-App inbox alerts, Mailpit SMTP emails, and AES-256-GCM encrypted HMAC-SHA256 webhooks",
+    "Versioned Configuration Core & Diffs: Immutable config_items and config_versions with sensitive-key guardrails, UAT vs PROD comparison matrix, and forward-only rollbacks (ADR-015)",
+    "Secret References & Hexagonal Provider: openbao:// URI pointers via SecretProvider port and deterministic MockProvider adapter with zero raw secrets in PostgreSQL (ADR-013, ADR-014)",
+    "Blast-Radius Impact Analysis: PostgreSQL WITH RECURSIVE CTE (depth <= 5, cycle guard) traversing service_resource_bindings and service_dependencies with LOW to CRITICAL risk scoring (ADR-016)",
+    "Multi-Approver Change Governance: Deterministic 9-state ChangeRequest machine with Idempotency-Key deduplication, CRITICAL-risk quorum elevation, and Separation of Duties (ADR-017)",
+    "Time-Boxed Temporary Access Leases: Self-service access_requests (15m to 24h) backed by role_bindings.expires_at for accurate authorization cutoff and automated ExpiryWorker cleanup",
+    "Transactional Outbox & Multi-Channel Delivery: Atomic outbox_events worker (FOR UPDATE SKIP LOCKED) sending In-App alerts, Mailpit SMTP emails, and AES-256-GCM encrypted HMAC-SHA256 webhooks",
   ],
   subPhases: [
     {
@@ -145,15 +243,15 @@ export const v2DevelopmentMilestone: ReleaseVersion = {
       title: "Infrastructure Additions (Mailpit) & Shared Kernel Envelope Encryption",
       scope: "iconfigly-infra & internal/shared",
       deliverable:
-        "Adds axllent/mailpit:v1.22 (Web UI :8025, SMTP :1025) to Docker Compose, SMTP & worker config defaults, AES-256-GCM EnvelopeCipher (internal/shared/crypto/envelope.go) for webhook secrets, and Idempotency-Key validation.",
+        "Adds axllent/mailpit:v1.22 (Web UI :8025, SMTP :1025) to Docker Compose, SMTP and worker config defaults, AES-256-GCM EnvelopeCipher for webhook secrets, and Idempotency-Key validation.",
     },
     {
       id: "sub-2.1",
       code: "Sub-Phase 2.1",
-      title: "Relational Data Model & Database Migrations (000010–000015)",
+      title: "Relational Data Model & Database Migrations (000010 to 000015)",
       scope: "iconfigly-api/migrations",
       deliverable:
-        "Adds 9 PostgreSQL 18 tables across 6 migration pairs: config_items, config_versions, secret_refs, change_requests, approvals, access_requests, notification_rules, notifications, and outbox_events with partial polling indexes.",
+        "Adds 9 PostgreSQL 18 tables across 6 migration pairs: config_items, config_versions, secret_refs, change_requests, approvals, access_requests, notification_rules, notifications, and outbox_events.",
     },
     {
       id: "sub-2.2",
@@ -161,7 +259,7 @@ export const v2DevelopmentMilestone: ReleaseVersion = {
       title: "Versioned Configuration Bounded Context",
       scope: "iconfigly-api/internal/configitem",
       deliverable:
-        "Immutable append-only config_versions ledger, sensitive key-name rejection (redirecting passwords/tokens to SecretRef), typed value validation (STRING, NUMBER, BOOLEAN, JSON), snapshot/environment diffing, and forward-only rollbacks.",
+        "Immutable append-only config_versions ledger, sensitive key-name rejection redirecting passwords and tokens to SecretRef, typed value validation, environment diffing, and forward-only rollbacks.",
     },
     {
       id: "sub-2.3",
@@ -169,7 +267,7 @@ export const v2DevelopmentMilestone: ReleaseVersion = {
       title: "Secret References & Hexagonal Provider Port/Adapter",
       scope: "iconfigly-api/internal/{secretref,secretprovider}",
       deliverable:
-        "Defines the SecretProvider port interface (ValidateRef, ResolveSecret, RotateSecret, IssueDynamicLease, RevokeLease) with thread-safe MockProvider, openbao:// URI validation, and RBAC-audited secretref.resolve workflows.",
+        "Defines the SecretProvider port interface (ValidateRef, ResolveSecret, RotateSecret, IssueDynamicLease, RevokeLease) with thread-safe MockProvider and RBAC-audited secret resolution.",
     },
     {
       id: "sub-2.4",
@@ -177,7 +275,7 @@ export const v2DevelopmentMilestone: ReleaseVersion = {
       title: "Blast-Radius Impact Analysis Bounded Context",
       scope: "iconfigly-api/internal/impact",
       deliverable:
-        "Single round-trip PostgreSQL WITH RECURSIVE CTE traversal (max depth 5 with visited UUID[] cycle prevention) over direct bindings and upstream service callers, team aggregation, and deterministic RiskScore calculation.",
+        "Single round-trip PostgreSQL WITH RECURSIVE CTE traversal (max depth 5 with visited UUID[] cycle guard) over direct bindings and upstream callers, team aggregation, and deterministic RiskScore calculation.",
     },
     {
       id: "sub-2.5",
@@ -185,7 +283,7 @@ export const v2DevelopmentMilestone: ReleaseVersion = {
       title: "Change Request & Multi-Approver Governance",
       scope: "iconfigly-api/internal/{change,approval}",
       deliverable:
-        "Nine-state ChangeRequest state machine (DRAFT -> PENDING_APPROVAL -> APPROVED -> APPLYING -> APPLIED -> ROLLED_BACK) with live impact snapshots, Idempotency-Key support, no self-approval invariant, and CRITICAL-risk quorum elevation.",
+        "Nine-state ChangeRequest state machine with live impact snapshots, Idempotency-Key support, no self-approval invariant, and CRITICAL-risk quorum elevation.",
     },
     {
       id: "sub-2.6",
@@ -193,7 +291,7 @@ export const v2DevelopmentMilestone: ReleaseVersion = {
       title: "Time-Boxed Temporary Access Bounded Context",
       scope: "iconfigly-api/internal/access",
       deliverable:
-        "Time-boxed access_requests (15–1440 min) creating expiring role_bindings rows with zero-lag SQL expiration, Separation-of-Duties approval review, immediate admin revocation, and Phase 2 RBAC permission verbs.",
+        "Time-boxed access_requests (15 to 1440 min) creating expiring role_bindings rows with zero-lag SQL expiration, Separation-of-Duties approval review, immediate admin revocation, and Phase 2 RBAC verbs.",
     },
     {
       id: "sub-2.7",
@@ -201,15 +299,15 @@ export const v2DevelopmentMilestone: ReleaseVersion = {
       title: "Transactional Outbox, Background Workers & Notification Engine",
       scope: "iconfigly-api/internal/{notification,worker}",
       deliverable:
-        "Atomic outbox_events claimed via FOR UPDATE SKIP LOCKED with 5s × 2^attempts exponential backoff, automatic blast-radius team + custom rule routing, In-App inbox, Mailpit SMTP emails, HMAC-SHA256 webhooks, and ExpiryWorker.",
+        "Atomic outbox_events claimed via FOR UPDATE SKIP LOCKED with 5s * 2^attempts exponential backoff, blast-radius team and custom rule routing, In-App inbox, Mailpit SMTP emails, HMAC webhooks, and ExpiryWorker.",
     },
     {
       id: "sub-2.8",
       code: "Sub-Phase 2.8",
-      title: "Server Wiring & Dual-Mode Worker Orchestration",
+      title: "Server Wiring & Dual-Mode Worker Setup",
       scope: "iconfigly-api/cmd/{server,worker} & internal/server",
       deliverable:
-        "Runs OutboxWorker and ExpiryWorker as embedded goroutines in cmd/server (ICONFIGLY_RUN_EMBEDDED_WORKER=true) for lightweight local dev alongside a standalone cmd/worker entrypoint for scaled deployments.",
+        "Runs OutboxWorker and ExpiryWorker as embedded goroutines in cmd/server for lightweight local dev alongside a standalone cmd/worker entrypoint for scaled deployments.",
     },
     {
       id: "sub-2.9",
@@ -217,15 +315,15 @@ export const v2DevelopmentMilestone: ReleaseVersion = {
       title: "Next.js Web Dashboard Architecture & Phase 2 Console UI",
       scope: "iconfigly-web/src",
       deliverable:
-        "Delivers Config Manager & Side-by-Side Diff/Environment Comparator, Interactive Change Request Wizard with live BlastRadiusImpactCard, Approval Quorum Timeline, Temp Access Lease Countdown UI, and Notification Center + Rules.",
+        "Adds Config Manager and Side-by-Side Diff Comparator, Change Request Wizard with live BlastRadiusImpactCard, Approval Quorum Timeline, Temp Access Lease Countdown UI, and Notification Center.",
     },
     {
       id: "sub-2.10",
       code: "Sub-Phase 2.10",
-      title: "Phase 2 REST API Catalog & Comprehensive Verification Suite",
+      title: "Phase 2 REST API Catalog & Verification Suite",
       scope: "All Active Repositories",
       deliverable:
-        "Exposes 24 new REST endpoints in openapi.yaml and verifies AES-256-GCM crypto, config diffs, recursive CTE impact scoring, state transitions, concurrent PostgreSQL workers, and Playwright E2E flows with Mailpit.",
+        "Exposes 24 new REST endpoints in openapi.yaml and verifies AES-256-GCM crypto, config diffs, recursive CTE impact scoring, state transitions, concurrent workers, and Playwright E2E flows with Mailpit.",
     },
   ],
   adrs: [
@@ -234,21 +332,21 @@ export const v2DevelopmentMilestone: ReleaseVersion = {
       area: "Config vs. Secret Separation",
       decision: "Distinct config_items (Versioned Values) vs. secret_refs (URI Pointers)",
       rationale:
-        "Non-secret settings benefit from inline PostgreSQL diffing, while storing only openbao:// URI pointers eliminates database secret-leak blast radius.",
+        "Non-secret settings benefit from inline PostgreSQL diffing, while storing only openbao:// URI pointers keeps raw secrets out of the database.",
     },
     {
       id: "ADR-014",
       area: "Secret Engine Decoupling",
       decision: "Hexagonal Port & Adapter (SecretProvider Interface + MockProvider)",
       rationale:
-        "Decouples Change Request and rotation workflows from vendor HTTP calls so Phase 2 tests deterministically before OpenBao arrives in Phase 3.",
+        "Decouples Change Request and rotation workflows from vendor HTTP calls so unit tests stay deterministic alongside OpenBao.",
     },
     {
       id: "ADR-015",
       area: "Immutable Rollback Semantics",
       decision: "Forward-Only Version Append (Rollback v15 -> v14 creates v16)",
       rationale:
-        "Preserves a 100% immutable ledger and monotonic version history linked to the rollback Change Request and audit trail.",
+        "Preserves an immutable ledger and monotonic version history linked to the rollback Change Request and audit trail.",
     },
     {
       id: "ADR-016",
@@ -262,7 +360,7 @@ export const v2DevelopmentMilestone: ReleaseVersion = {
       area: "Separation of Duties",
       decision: "Domain Invariant Prohibiting Self-Approval (approver_user_id != requested_by)",
       rationale:
-        "Enforced in both Domain and Application layers (HTTP 403) so peer review cannot be bypassed even by super admins in multi-user orgs.",
+        "Enforced in Domain and Application layers (HTTP 403) so peer review cannot be bypassed in multi-user organizations.",
     },
     {
       id: "ADR-018",
@@ -276,21 +374,21 @@ export const v2DevelopmentMilestone: ReleaseVersion = {
       area: "Asynchronous Event Delivery",
       decision: "PostgreSQL Transactional Outbox (outbox_events + FOR UPDATE SKIP LOCKED)",
       rationale:
-        "Commits domain mutations, audit_logs, and outbox_events in one TxManager.WithTx transaction for at-least-once delivery without Redis or Kafka.",
+        "Commits domain mutations, audit_logs, and outbox_events in one TxManager.WithTx transaction for reliable delivery without Redis or Kafka.",
     },
     {
       id: "ADR-020",
       area: "Worker Deployment Model",
       decision: "Unified Worker Engine Runnable In-Process or Standalone",
       rationale:
-        "Runs embedded in cmd/server during local development to conserve memory while offering cmd/worker for dedicated production worker replicas.",
+        "Runs embedded in cmd/server during local development to save memory while offering cmd/worker for dedicated production worker replicas.",
     },
     {
       id: "ADR-021",
       area: "Stored Credential Protection",
       decision: "AES-256-GCM Envelope Encryption (EnvelopeCipher)",
       rationale:
-        "Encrypts webhook signing secrets at rest with random 12-byte nonces and ICONFIGLY_MASTER_KEY so workers can compute HMAC-SHA256 signatures safely.",
+        "Encrypts webhook signing secrets at rest with random 12-byte nonces and ICONFIGLY_MASTER_KEY so workers compute HMAC-SHA256 signatures safely.",
     },
     {
       id: "ADR-022",
@@ -304,12 +402,12 @@ export const v2DevelopmentMilestone: ReleaseVersion = {
     {
       repo: "iconfigly-infra",
       status: "Active",
-      role: "Adds local Mailpit SMTP & web catcher container (ports 8025 / 1025) and injects worker & SMTP environment variables.",
+      role: "Adds local Mailpit SMTP catcher (ports 8025 / 1025) and injects worker and SMTP environment variables.",
     },
     {
       repo: "iconfigly-api",
       status: "Active",
-      role: "Adds migrations 000010–000015, 6 bounded contexts, SecretProvider port/adapter, worker engine, and cmd/worker entrypoint.",
+      role: "Adds migrations 000010 to 000015, 6 bounded contexts, SecretProvider port/adapter, worker engine, and cmd/worker entrypoint.",
     },
     {
       repo: "iconfigly-web",
@@ -319,7 +417,7 @@ export const v2DevelopmentMilestone: ReleaseVersion = {
     {
       repo: "iconfigly-docs",
       status: "Active",
-      role: "Maintains the Phase 2 Engineering Blueprint, ADR specifications, and updated platform release documentation.",
+      role: "Maintains the Phase 2 Engineering Blueprint, ADR specifications, and updated platform documentation.",
     },
   ],
   endpointGroups: [
@@ -376,6 +474,123 @@ export const v2DevelopmentMilestone: ReleaseVersion = {
         "PATCH /api/v1/notifications/{notificationID}/read",
         "POST /api/v1/notifications/read-all",
       ],
+    },
+  ],
+};
+
+export const v2DevelopmentMilestone = v2ReleaseNotes;
+
+export const v1ReleaseNotes: ReleaseVersion = {
+  version: "1.0.0",
+  title: "Foundation, Microservice Catalog, Scoped RBAC & Immutable Audit",
+  label: "Shipped",
+  status: "shipped",
+  releaseDate: "November 2026",
+  summary:
+    "The initial release of iconfigly established the core developer control plane: a self-hosted Go modular monolith API, a Next.js console, multi-tier environment topology, hierarchical access control, and a tamper-evident audit ledger.",
+  metrics: [
+    { value: "10 / 10", label: "Sub-Phases Verified" },
+    { value: "20 Packages", label: "Go Modular Monolith" },
+    { value: "15 Tables", label: "PostgreSQL 18 UUIDv7" },
+    { value: "100%", label: "Integration & E2E Pass" },
+  ],
+  highlights: [
+    "Zero-Cloud-Cost Local Stack: PostgreSQL 18, Go 1.27.2 API, and Next.js 16.4.5 in Docker Compose",
+    "Go Standard Library net/http Router: High-throughput routing with sub-millisecond response latency",
+    "PostgreSQL 18 Native uuidv7(): Time-ordered primary keys avoiding B-tree index page splits",
+    "Multi-Tier Topology: DEV, QA, UAT, and PROD environments with service-to-resource binding matrices",
+    "Granular Scoped RBAC: Hierarchical evaluation engine with ancestor inheritance and reverse-lookup inspection",
+    "Cryptographic Audit Ledger: Trigger-enforced append-only PostgreSQL table with SHA-256 hash chains",
+    "Same-Origin BFF Gateway: Next.js route proxy removing cross-origin cookie complexity",
+  ],
+  subPhases: [
+    {
+      id: "sub-1.0",
+      code: "Sub-Phase 1.0",
+      title: "Containerized Infrastructure & Environment Bootstrap",
+      scope: "iconfigly-infra",
+      deliverable:
+        "Docker Compose setup with healthcheck-gated PostgreSQL 18, Go 1.27.2 API server, Next.js web console, golang-migrate runner, and persistent volume topology.",
+    },
+    {
+      id: "sub-1.1",
+      code: "Sub-Phase 1.1",
+      title: "Core Go API Engine & Clean Architecture Bootstrap",
+      scope: "iconfigly-api",
+      deliverable:
+        "Go Modular Monolith layout following Clean Architecture with strict package boundaries in internal/, interface contracts, and standard library net/http routing.",
+    },
+    {
+      id: "sub-1.2",
+      code: "Sub-Phase 1.2",
+      title: "Shared Kernel, Middleware & RFC 9457 Problem Details",
+      scope: "iconfigly-api/internal/shared",
+      deliverable:
+        "Standardized RFC 7807 / 9457 error serialization, contextual deadline propagation, structured logger, and atomic transaction manager abstraction.",
+    },
+    {
+      id: "sub-1.3",
+      code: "Sub-Phase 1.3",
+      title: "Relational Data Model & PostgreSQL Migrations",
+      scope: "iconfigly-api/migrations",
+      deliverable:
+        "Fifteen relational tables with UUIDv7 primary keys, check constraints, foreign keys with cascade policies, and pgxpool thread-safe connection pooling.",
+    },
+    {
+      id: "sub-1.4",
+      code: "Sub-Phase 1.4",
+      title: "Organization & Identity Bounded Contexts",
+      scope: "iconfigly-api/internal/{organization,user,auth}",
+      deliverable:
+        "Multi-tenant isolation, Argon2id password hashing, revocable server-side PostgreSQL sessions with sliding expiration, HttpOnly cookies, and prefix-indexed PATs.",
+    },
+    {
+      id: "sub-1.5",
+      code: "Sub-Phase 1.5",
+      title: "Team Bounded Context & Member Rosters",
+      scope: "iconfigly-api/internal/team",
+      deliverable:
+        "Collaborative team aggregates, member rosters with LEAD and MEMBER roles, and team-level permission inheritance.",
+    },
+    {
+      id: "sub-1.6",
+      code: "Sub-Phase 1.6",
+      title: "Service & Infrastructure Resource Catalog",
+      scope: "iconfigly-api/internal/{project,environment,service,resource,binding}",
+      deliverable:
+        "Cross-environment catalog supporting DEV, QA, UAT, PROD tiers, cloud infrastructure resources (Postgres, Redis, Kafka, S3, APIs), and many-to-many binding matrices.",
+    },
+    {
+      id: "sub-1.7",
+      code: "Sub-Phase 1.7",
+      title: "Scoped Hierarchical RBAC & Who-Has-Access Engine",
+      scope: "iconfigly-api/internal/access",
+      deliverable:
+        "Hierarchical authorization engine evaluating Org -> Project -> Environment -> Resource scope trees with ancestor inheritance and reverse-lookup permission inspection.",
+    },
+    {
+      id: "sub-1.8",
+      code: "Sub-Phase 1.8",
+      title: "Cryptographically Chained Immutable Audit Trail",
+      scope: "iconfigly-api/internal/audit",
+      deliverable:
+        "Append-only PostgreSQL triggers blocking UPDATE and DELETE mutations, SHA-256 hash chains linking each event to its predecessor, and verification endpoints.",
+    },
+    {
+      id: "sub-1.9",
+      code: "Sub-Phase 1.9",
+      title: "Next.js 16 Developer Control Plane Console",
+      scope: "iconfigly-web",
+      deliverable:
+        "Console dashboard with App Router, Turbopack, Tailwind CSS v4, Lucide React, Shadcn UI primitives, responsive navigation, and same-origin BFF proxying.",
+    },
+    {
+      id: "sub-1.10",
+      code: "Sub-Phase 1.10",
+      title: "Test Suites & CI Verification",
+      scope: "All Repositories",
+      deliverable:
+        "Automated test coverage across Go unit tests, PostgreSQL integration tests, Playwright end-to-end user workflows, and GitHub Actions CI pipelines.",
     },
   ],
 };

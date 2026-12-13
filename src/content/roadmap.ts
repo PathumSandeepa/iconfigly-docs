@@ -5,63 +5,63 @@ export const roadmapPhases: readonly RoadmapPhase[] = [
     version: "v1",
     title: "Foundation Core",
     summary:
-      "Production-ready modular monolith, multi-environment service & resource catalog, scoped RBAC engine, and SHA-256 hash-chained immutable audit log.",
+      "Go modular monolith, multi-environment service and resource catalog, scoped RBAC engine, and SHA-256 hash-chained audit ledger.",
     status: "live",
   },
   {
     version: "v2",
     title: "Change Safety & Impact",
     summary:
-      "Automated graph-based blast-radius impact analysis, versioned configuration items, multi-approver governance, temporary access leases, and transactional outbox.",
-    status: "in_progress",
+      "Graph-based blast-radius impact analysis, versioned key-value configs, multi-approver governance, temporary access leases, and transactional outbox notifications.",
+    status: "live",
   },
   {
     version: "v3",
     title: "Secrets Engine & Dynamic Leases",
     summary:
-      "OpenBao / HashiCorp Vault integration, zero-leakage credential leases, break-glass elevation guardrails, and cryptographic secret rotation.",
-    status: "planned",
+      "OpenBao KV v2 secret rotation, ephemeral PostgreSQL credential leases with automatic revocation, emergency break-glass access with post-incident review, and type-level log redaction.",
+    status: "live",
   },
   {
     version: "v4",
     title: "Developer CLI & Polyglot SDKs",
     summary:
-      "High-performance Go CLI (iconfigly-cli), TypeScript, Go, and Java client SDKs, runtime bundle delivery, rollout tracking, and drift detection.",
-    status: "planned",
+      "Go CLI (iconfigly-cli), TypeScript, Go, and Java client SDKs, runtime bundle delivery, rollout tracking, and drift detection.",
+    status: "in_progress",
   },
   {
     version: "v5",
     title: "Kubernetes Operator & Helm",
     summary:
-      "Cloud-native Kubernetes deployment via Helm and kind, cluster workload state inspector, and the declarative iconfigly-operator controller.",
+      "Kubernetes deployment via Helm and kind, cluster workload state inspector, and the iconfigly-operator controller.",
     status: "planned",
   },
   {
     version: "v6",
     title: "Enterprise Identity & GitOps",
     summary:
-      "SAML / OIDC SSO, GitHub repository and CI/CD synchronization, Argo CD GitOps correlation, and Slack / Teams ChatOps notifications.",
+      "SAML and OIDC SSO, GitHub repository and CI/CD sync, Argo CD GitOps correlation, and Slack / Teams notifications.",
     status: "planned",
   },
   {
     version: "v7",
     title: "Production Observability & Hardening",
     summary:
-      "Native Prometheus metrics, OpenTelemetry distributed tracing, Grafana operational dashboards, disaster recovery runbooks, and k6 load tests.",
+      "Prometheus metrics, OpenTelemetry distributed tracing, Grafana operational dashboards, disaster recovery runbooks, and k6 load tests.",
     status: "planned",
   },
   {
     version: "v8",
     title: "Open-Source Launch & Packaging",
     summary:
-      "Multi-arch container distribution via GHCR, GoReleaser artifacts, OCI Helm registries, 60-second interactive demo sandbox, and supply-chain SLSA security.",
+      "Multi-arch GHCR container distribution, GoReleaser artifacts, OCI Helm registries, interactive demo sandbox, and SLSA supply-chain signing.",
     status: "planned",
   },
   {
     version: "v9",
-    title: "Declarative Policy & Incident Lock-Down",
+    title: "Policy Engine & Incident Lock-Down",
     summary:
-      "Policy-as-code governance engine, scheduled change-freeze windows, one-click incident lock-down mode, and guardrailed troubleshooting assistants.",
+      "Policy-as-code governance rules, scheduled change-freeze windows, one-click incident lock-down mode, and guided troubleshooting.",
     status: "planned",
   },
 ];
