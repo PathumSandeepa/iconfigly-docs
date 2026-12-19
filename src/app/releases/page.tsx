@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { v1ReleaseNotes, v2ReleaseNotes, v3ReleaseNotes } from "@/content/release-notes";
+import { v1ReleaseNotes, v2ReleaseNotes, v3ReleaseNotes, v4ReleaseNotes } from "@/content/release-notes";
 import { site } from "@/content/site";
 import type { ReleaseVersion } from "@/domain/release";
 import { ArrowBadge } from "@/components/brand/arrow-badge";
@@ -172,31 +172,30 @@ export default function ReleasesPage() {
 
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-16">
-          {/* Phase 3 (v3.0.0) */}
           <section className="flex flex-col gap-8">
             <div className="rounded-3xl border-2 border-brand bg-brand p-8 text-white shadow-xs md:p-10">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="inline-flex size-2.5 rounded-full bg-lime" />
                   <Badge variant="lime" className="font-mono text-xs font-bold">
-                    v{v3ReleaseNotes.version}
+                    v{v4ReleaseNotes.version}
                   </Badge>
-                  <span className="text-sm font-semibold text-lime">{v3ReleaseNotes.label}</span>
+                  <span className="text-sm font-semibold text-lime">{v4ReleaseNotes.label}</span>
                 </div>
-                <span className="text-xs font-medium text-white/75">Released: {v3ReleaseNotes.releaseDate}</span>
+                <span className="text-xs font-medium text-white/75">Released: {v4ReleaseNotes.releaseDate}</span>
               </div>
 
               <h2 className="mt-4 text-2xl font-bold tracking-tight text-white md:text-3xl">
-                {v3ReleaseNotes.title}
+                {v4ReleaseNotes.title}
               </h2>
               <p className="mt-2 max-w-4xl text-sm leading-relaxed text-white/90">
-                {v3ReleaseNotes.summary}
+                {v4ReleaseNotes.summary}
               </p>
 
               <div className="mt-8">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-lime">Key Phase 3 Capabilities</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-lime">Key Phase 4 Capabilities</h3>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {v3ReleaseNotes.highlights.map((highlight) => (
+                  {v4ReleaseNotes.highlights.map((highlight) => (
                     <div
                       key={highlight}
                       className="flex items-start gap-2.5 rounded-2xl bg-white/10 p-4 text-xs text-white backdrop-blur-xs"
@@ -207,6 +206,36 @@ export default function ReleasesPage() {
                   ))}
                 </div>
               </div>
+            </div>
+
+            <ReleaseDetailsBlock
+              release={v4ReleaseNotes}
+              deliverablesHeading="Phase 4 Sub-Phase Deliverables (4.0 to 4.9)"
+              adrsHeading="Phase 4 Architectural Decision Records (ADR-031 to ADR-039)"
+              adrsSublabel="Phase 4 Engineering Blueprint"
+              reposHeading="Active Repositories in Phase 4"
+              endpointsHeading="Phase 4 REST API Surface (5 Endpoints)"
+            />
+          </section>
+
+          <section className="flex flex-col gap-8">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-4">
+              <div className="flex items-center gap-3">
+                <Badge variant="brand" className="font-mono text-sm font-bold">
+                  v{v3ReleaseNotes.version}
+                </Badge>
+                <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
+                  {v3ReleaseNotes.label}
+                </span>
+              </div>
+              <span className="text-xs text-zinc-500">Released: {v3ReleaseNotes.releaseDate}</span>
+            </div>
+
+            <div>
+              <h2 className="text-3xl font-bold tracking-tight text-zinc-900">
+                {v3ReleaseNotes.title}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-600">{v3ReleaseNotes.summary}</p>
             </div>
 
             <ReleaseDetailsBlock

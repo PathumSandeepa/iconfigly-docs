@@ -26,8 +26,8 @@ export const roadmapPhases: readonly RoadmapPhase[] = [
     version: "v4",
     title: "Developer CLI & Polyglot SDKs",
     summary:
-      "Go CLI (iconfigly-cli), TypeScript, Go, and Java client SDKs, runtime bundle delivery, rollout tracking, and drift detection.",
-    status: "in_progress",
+      "Go CLI (iconfigly-cli), Node.js/TypeScript (iconfigly-sdk-js), Go (iconfigly-sdk-go), and Java 21 / Spring Boot 3.4 (iconfigly-sdk-ja) SDKs with ETag bundle caching, live rollout convergence, and drift detection.",
+    status: "live",
   },
   {
     version: "v5",

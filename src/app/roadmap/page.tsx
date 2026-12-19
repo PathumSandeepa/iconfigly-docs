@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: `Roadmap | ${site.name}`,
   description:
-    "The 9-phase engineering roadmap for iconfigly, from Phase 1 Foundation through Phase 3 OpenBao Secrets and upcoming CLI, SDKs, and Kubernetes Operator.",
+    "The 9-phase engineering roadmap for iconfigly, from Phase 1 Foundation through Phase 4 Developer CLI and Polyglot SDKs and upcoming Kubernetes Operator.",
 };
 
 export default function RoadmapPage() {
@@ -30,8 +30,9 @@ export default function RoadmapPage() {
               Multi-Phase Engineering Roadmap
             </h1>
             <p className="max-w-3xl text-sm leading-relaxed text-zinc-600 sm:text-base">
-              Phases 1, 2, and 3 are live today with catalog governance, blast-radius safety, OpenBao secret rotation,
-              dynamic SQL leases, and Break-Glass review. Phase 4 Developer CLI and Polyglot SDKs is next.
+              Phases 1 to 4 are live today with catalog governance, blast-radius safety, OpenBao secret rotation,
+              dynamic SQL leases, Break-Glass review, iconfigly-cli, and Node.js, Go, and Java 21 SDKs. Phase 5
+              Kubernetes Operator &amp; Helm is next.
             </p>
           </div>
         </div>
@@ -80,7 +81,7 @@ export default function RoadmapPage() {
           <section className="rounded-3xl border-2 border-brand bg-brand p-8 text-white md:p-10">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div className="max-w-2xl">
-                <span className="text-xs font-bold uppercase tracking-wider text-lime">Phases 1 to 3 Live</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-lime">Phases 1 to 4 Live</span>
                 <h3 className="mt-1 text-2xl font-bold">Deploy Your Local Control Plane Today</h3>
                 <p className="mt-2 text-xs leading-relaxed text-white/90">
                   Clone iconfigly-infra and run docker compose up -d to boot PostgreSQL 18, OpenBao 2.1, Mailpit, Go

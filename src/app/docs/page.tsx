@@ -127,8 +127,8 @@ export default function DocsPage() {
             <div className="rounded-2xl border-2 border-brand bg-brand p-8 text-white">
               <h3 className="text-xl font-bold">Looking for Architectural Blueprints?</h3>
               <p className="mt-2 max-w-2xl text-xs leading-relaxed text-white/90">
-                Read through the Domain-Driven Design bounded contexts, 30 Architectural Decision Records (ADR-001 to
-                ADR-030), and OpenBao integration boundaries.
+                Read through the Domain-Driven Design bounded contexts, 39 Architectural Decision Records (ADR-001 to
+                ADR-039), OpenBao boundaries, and Phase 4 CLI/SDK contracts.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <AppLink
@@ -142,7 +142,7 @@ export default function DocsPage() {
                   href="/releases"
                   className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20"
                 >
-                  Release Notes (v1 to v3)
+                  Release Notes (v1 to v4)
                 </AppLink>
               </div>
             </div>

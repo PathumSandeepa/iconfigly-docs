@@ -68,7 +68,7 @@ export function ArchitectureSection() {
       <div className="mt-4">
         <h3 className="text-xl font-bold tracking-tight text-ink">Key Architectural Decisions (ADRs)</h3>
         <p className="mt-1 text-sm text-ink/70">
-          Core technical decisions documented across Phases 1, 2, and 3 (ADR-001 to ADR-030).
+          Core technical decisions documented across Phases 1 to 4 (ADR-001 to ADR-039).
         </p>
         <StaggeredContainer
           selector="[data-adr-card]"

@@ -1,5 +1,10 @@
-export type AdrPhase = "Phase 1" | "Phase 2" | "Phase 3";
-export type AdrCategory = "core" | "security" | "change-safety" | "secrets-engine";
+export type AdrPhase = "Phase 1" | "Phase 2" | "Phase 3" | "Phase 4";
+export type AdrCategory =
+  | "core"
+  | "security"
+  | "change-safety"
+  | "secrets-engine"
+  | "runtime-sdks";
 
 export interface ArchitectureDecision {
   readonly id: string;
@@ -20,6 +25,7 @@ export interface BoundedContextInfo {
     | "Governance"
     | "Change Safety"
     | "Secrets Engine"
+    | "Runtime & Fleet"
     | "Shared";
   readonly phase: AdrPhase;
   readonly summary: string;

@@ -22,7 +22,7 @@ cd iconfigly-infra
 # 2. Boot the containerized stack (Postgres, OpenBao, Mailpit, API, Web, Docs)
 docker compose up -d
 
-# 3. Apply PostgreSQL versioned database migrations (000001 to 000017)
+# 3. Apply PostgreSQL versioned database migrations (000001 to 000019)
 docker compose --profile tools run --rm migrate
 
 # 4. Verify container health and OpenBao readiness
@@ -44,8 +44,12 @@ docker exec -it iconfigly-api go test -race ./...
 # Run Web lint check
 docker exec -it iconfigly-web npm run lint
 
-# Run Playwright End-to-End browser suites (Phases 1 to 3)
+# Run Playwright End-to-End browser suites (Phases 1 to 4)
 docker exec -it iconfigly-web npx playwright test
+
+# Run containerized CLI and Polyglot SDK suites (Go, JS, Java 21)
+docker compose --profile tools run --rm cli-dev
+docker compose --profile tools run --rm sdk-test
 
 # Verify Docs site typecheck and production build
 docker exec -it iconfigly-docs npm run typecheck
@@ -72,7 +76,7 @@ cd iconfigly-infra
 # 2. Launch container stack (including OpenBao and openbao-init)
 docker compose up -d
 
-# 3. Run schema migrations (000001 to 000017)
+# 3. Run schema migrations (000001 to 000019)
 docker compose --profile tools run --rm migrate
 
 # 4. Confirm container health status
@@ -120,7 +124,7 @@ cd iconfigly-infra
 # Start all containers in detached mode
 docker compose up -d
 
-# Run database migrations (000001 to 000017)
+# Run database migrations (000001 to 000019)
 docker compose --profile tools run --rm migrate
 
 # Check container status
@@ -185,17 +189,33 @@ export const testSuiteCommands: readonly TestSuiteCommand[] = [
     expectation: "Full Phase 3 E2E browser flow passes against live OpenBao, Mailpit, and PostgreSQL containers.",
   },
   {
+    name: "Playwright Phase 4 Runtime, Fleet & Rollout Suite",
+    target: "web",
+    command: "docker exec -it iconfigly-web npx playwright test e2e/phase4-rollout-and-drift.spec.ts",
+    purpose:
+      "Verifies runtime bundle 304 ETag caching, Fleet & Drift instance tables, SDK quick-start drawer tabs, and 0/3 -> 2/3 -> 3/3 live rollout convergence.",
+    expectation: "Phase 4 Playwright E2E spec passes against live API, PostgreSQL, and OpenBao containers.",
+  },
+  {
+    name: "CLI & Polyglot SDK Suites (Docker Tools Profile)",
+    target: "infra",
+    command: "docker compose --profile tools run --rm cli-dev && docker compose --profile tools run --rm sdk-test",
+    purpose:
+      "Executes Go 1.27.2 CLI tests, Node.js 26 SDK build and node:test suites, Go SDK -race tests, and Java 21 / Maven mvn -B verify without local toolchains.",
+    expectation: "All four companion runtime repositories compile cleanly and pass 100% of unit and contract suites.",
+  },
+  {
     name: "Playwright Full E2E Regression Suite",
     target: "web",
     command: "docker exec -it iconfigly-web npx playwright test",
     purpose:
-      "Launches headless Chromium to verify Phase 1 catalog and RBAC, Phase 2 change requests and diffs, and Phase 3 OpenBao leases end to end.",
-    expectation: "All Phase 1, Phase 2, and Phase 3 Playwright specs pass with zero failures.",
+      "Launches headless Chromium to verify Phase 1 catalog and RBAC, Phase 2 change requests, Phase 3 OpenBao leases, and Phase 4 fleet rollouts end to end.",
+    expectation: "All Phase 1 through Phase 4 Playwright specs pass with zero failures.",
   },
   {
     name: "Frontend Lint & TypeScript Check",
     target: "web",
-    command: "docker exec -it iconfigly-web npm run lint && docker exec -it iconfigly-web npx tsc --noEmit",
+    command: "docker exec -it iconfigly-web npm run lint && docker exec -it iconfigly-web npm run typecheck",
     purpose:
       "Validates ESLint rules and TypeScript types across App Router pages, features, and domain contracts.",
     expectation: "Exits with code 0, zero errors, zero warnings.",
@@ -205,8 +225,8 @@ export const testSuiteCommands: readonly TestSuiteCommand[] = [
     target: "infra",
     command: "docker compose --profile tools run --rm migrate version",
     purpose:
-      "Checks the active PostgreSQL schema migration version against migration files 000001 to 000017.",
-    expectation: "Outputs active migration version 17 (000017_add_break_glass_and_incident_reviews).",
+      "Checks the active PostgreSQL schema migration version against migration files 000001 to 000019.",
+    expectation: "Outputs active migration version 19 (000019_create_service_rollouts).",
   },
 ];
 
@@ -333,6 +353,50 @@ export const codeReferenceSpecs: readonly CodeReferenceSpec[] = [
       "Displays live remaining time until ExpiryWorker drops the PostgreSQL role.",
     ],
   },
+  {
+    layer: "API Backend (Go 1.27)",
+    packageOrModule: "internal/runtime",
+    symbol: "AssembleBundle",
+    kind: "Service",
+    signature:
+      "func (s *Service) AssembleBundle(ctx context.Context, actor access.Actor, query BundleQuery) (*RuntimeBundle, bool, error)",
+    description:
+      "Assembles active service configs, resource metadata, and resolved secrets into a unified RuntimeBundle with deterministic SHA-256 ETag caching.",
+    details: [
+      "Evaluates config.read and (when resolve_secrets=true) secretref.resolve via Hierarchical Authorizer.",
+      "Computes VersionVector ETag first and short-circuits HTTP 304 Not Modified before calling OpenBao.",
+      "Normalizes resource metadata into <RESOURCE_SLUG_UPPER_SNAKE>_<METADATA_KEY> inside redact.SecretString maps.",
+    ],
+  },
+  {
+    layer: "API Backend (Go 1.27)",
+    packageOrModule: "internal/telemetry",
+    symbol: "RecordHeartbeat",
+    kind: "Service",
+    signature:
+      "func (s *Service) RecordHeartbeat(ctx context.Context, actor access.Actor, cmd HeartbeatCmd) (*HeartbeatResponse, error)",
+    description:
+      "Ingests CLI and SDK heartbeats, compares active version vectors against latest catalog state, and updates live service_rollouts convergence.",
+    details: [
+      "Deduplicates instances using composite key (environment_id, service_id, instance_id).",
+      "Detects multi-dimensional drift across SERVICE_CONFIG, RESOURCE_METADATA, and SECRET_REF.",
+      "Transitions service_rollouts from IN_PROGRESS to COMPLETED automatically when 100% of active pods reach IN_SYNC.",
+    ],
+  },
+  {
+    layer: "Java 21 & Spring Boot 3.4 Starter",
+    packageOrModule: "dev.iconfigly.spring",
+    symbol: "IconfiglyPropertySource",
+    kind: "PropertySource",
+    signature: "public Object getProperty(String name)",
+    description:
+      "Injects live RuntimeBundle keys into Spring Boot Environment before beans initialize so @Value and @ConfigurationProperties resolve transparently.",
+    details: [
+      "Registered via IconfiglyEnvironmentPostProcessor and AutoConfiguration.imports for Spring Boot 3.4.",
+      "Checks exact bundle.flatEnv() key match before normalizing dot/kebab-case names to UPPER_SNAKE_CASE.",
+      "Auto-deregisters the SDK instance on ContextClosedEvent or JVM shutdown.",
+    ],
+  },
 ];
 
 export const documentationCategories: readonly DocCategory[] = [
@@ -367,7 +431,7 @@ export const documentationCategories: readonly DocCategory[] = [
         bulletPoints: [
           "docker compose up -d starts postgres, openbao, openbao-init, mailpit, api, web, and docs",
           "openbao-init mounts KV v2 and Database Dynamic Secrets engines automatically",
-          "The migrate profile applies SQL migrations 000001 through 000017",
+          "The migrate profile applies SQL migrations 000001 through 000019",
           "GET http://localhost:8080/ready verifies both PostgreSQL and OpenBao connectivity",
         ],
       },
@@ -511,6 +575,41 @@ export const documentationCategories: readonly DocCategory[] = [
           "Mandatory incident ticket ID (e.g. INC-2026-0842) and minimum 20-character justification",
           "Immediate CRITICAL alerts sent via In-App inbox, Mailpit SMTP, and HMAC webhooks",
           "Separation of Duties enforces reviewer != requester on post-incident sign-off",
+        ],
+      },
+    ],
+  },
+  {
+    id: "cli-sdks-fleet",
+    title: "7. Developer CLI, Polyglot SDKs & Live Fleet Drift",
+    summary:
+      "Consume runtime bundles with 304 ETag caching, inject OpenBao secrets in memory with iconfigly-cli, and monitor rollout convergence across JS, Go, and Java SDKs.",
+    sections: [
+      {
+        id: "cli-zero-disk-run",
+        title: "Developer CLI (iconfigly-cli)",
+        description:
+          "Authenticate once with a Personal Access Token (stored with 0600 permissions) and execute services with in-memory secret injection that never writes .env files to disk.",
+        codeExample:
+          "iconfigly login --url http://localhost:8080 --token $ICONFIGLY_TOKEN\niconfigly service context payment-service --project core-banking --env uat\niconfigly run --project core-banking --service payment-service --env uat -- npm start",
+        bulletPoints: [
+          "iconfigly run merges configs, resource metadata, and resolved secrets directly into child cmd.Env",
+          "Forwards SIGINT/SIGTERM to child processes and reports CLI heartbeats with graceful deregistration",
+          "Supports config pull, config diff across environments, and access request/credentials inspection",
+        ],
+      },
+      {
+        id: "polyglot-sdks-fleet",
+        title: "Polyglot Runtime SDKs & Fleet Drift Telemetry",
+        description:
+          "Official zero-overhead SDKs for Node.js/TypeScript (iconfigly-sdk-js), Go 1.27 (iconfigly-sdk-go), and Java 21 / Spring Boot 3.4 (iconfigly-sdk-ja) cache bundles by ETag, apply ±15% jittered heartbeats, and drive real-time RolloutProgressBar views.",
+        codeExample:
+          "GET  /api/v1/runtime/bundle?project=...&service=...&env=uat&resolve_secrets=true\nPOST /api/v1/telemetry/heartbeat\nGET  /api/v1/projects/{projectID}/services/{serviceSlug}/fleet?env=uat\nGET  /api/v1/projects/{projectID}/change-requests/{changeID}/rollouts",
+        bulletPoints: [
+          "Node.js SDK (@iconfigly/sdk): native fetch, private #bundle state, EventEmitter reload events",
+          "Go SDK (iconfigly-sdk-go): atomic.Pointer[RuntimeBundle] swaps and OnUpdate callbacks",
+          "Java 21 & Spring Boot 3.4 Starter (iconfigly-sdk-ja): IconfiglyPropertySource normalizing db.pool.max -> DB_POOL_MAX",
+          "DriftWorker marks 90s-silent instances STALE and alerts stalled rollouts after 10 minutes",
         ],
       },
     ],

@@ -11,11 +11,11 @@ import { ShowcaseSection } from "@/components/sections/showcase-section";
 import { AppLink } from "@/components/ui/app-link";
 import { Badge } from "@/components/ui/badge";
 
-const V3_SCOPE_PILLS = [
-  { label: "OpenBao KV v2 Rotation", dotClass: "bg-signal" },
-  { label: "Ephemeral SQL Leases", dotClass: "bg-amber" },
-  { label: "Break-Glass Governance", dotClass: "bg-mint" },
-  { label: "Zero-Leakage Redaction", dotClass: "bg-ice" },
+const V4_SCOPE_PILLS = [
+  { label: "Developer CLI (iconfigly-cli)", dotClass: "bg-signal" },
+  { label: "JS, Go & Java 21 SDKs", dotClass: "bg-amber" },
+  { label: "Runtime Bundle & 304 ETag", dotClass: "bg-mint" },
+  { label: "Live Fleet Rollouts & Drift", dotClass: "bg-ice" },
 ] as const;
 
 export default function HomePage() {
@@ -49,7 +49,7 @@ export default function HomePage() {
                   href="/architecture"
                   className="inline-flex shrink-0 items-center gap-2 rounded-full bg-ink px-6 py-3 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-signal"
                 >
-                  Explore 30 ADRs
+                  Explore 39 ADRs
                   <ArrowUpRight className="size-4" />
                 </AppLink>
               </div>
@@ -127,16 +127,16 @@ export default function HomePage() {
                     SHIPPED
                   </span>
                   <span className="font-mono text-xs font-bold uppercase tracking-wider text-amber">
-                    Phase 3 General Availability
+                    Phase 4 General Availability
                   </span>
                 </div>
                 <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                  v3.0 OpenBao Secret Engine, Dynamic Leases &amp; Break-Glass
+                  v4.0 Developer CLI, Polyglot SDKs &amp; Live Fleet Drift
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-zinc-300 sm:text-base">
-                  Phases 1, 2, and 3 are live. Rotate real KV v2 secrets in OpenBao, issue short-lived PostgreSQL
-                  credentials on demand, govern emergency break-glass sessions with post-incident review, and verify
-                  every action in the SHA-256 audit ledger.
+                  Phases 1 to 4 are live. Inject OpenBao secrets into child process memory with iconfigly-cli, embed
+                  Node.js, Go, or Java 21 / Spring Boot SDKs with SHA-256 ETag caching, and watch real-time rollout
+                  convergence across your fleet.
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center gap-3.5">
@@ -157,7 +157,7 @@ export default function HomePage() {
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2 lg:w-[28rem]">
-                {V3_SCOPE_PILLS.map((item) => (
+                {V4_SCOPE_PILLS.map((item) => (
                   <div
                     key={item.label}
                     className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3.5 text-sm font-medium text-white backdrop-blur-xs"

@@ -1,5 +1,215 @@
 import type { ReleaseVersion } from "@/domain/release";
 
+export const v4ReleaseNotes: ReleaseVersion = {
+  version: "4.0.0",
+  title:
+    "Developer CLI, Polyglot SDKs (Node.js, Go, Java), Runtime Bundle ETag & Fleet Drift Detection",
+  label: "General Availability",
+  status: "shipped",
+  releaseDate: "December 2026",
+  summary:
+    "Phase 4 delivers live configuration and secret consumption across terminals and running microservices. Teams use iconfigly-cli for zero-disk process injection (iconfigly run) alongside zero-dependency Node.js, Go, and Java 21 / Spring Boot 3.4 SDKs with SHA-256 ETag caching (304 Not Modified), jittered instance heartbeats, live Rollout Progress Bars, and stale-instance drift alerts.",
+  metrics: [
+    { value: "10 / 10", label: "Sub-Phases Verified (4.0 to 4.9)" },
+    { value: "9 New ADRs", label: "ADR-031 to ADR-039" },
+    { value: "Migrations 18-19", label: "instance_heartbeats & service_rollouts" },
+    { value: "8 Active Repos", label: "CLI + JS, Go & Java SDKs" },
+  ],
+  highlights: [
+    "Unified Runtime Bundle & ETag Caching: Single GET /api/v1/runtime/bundle endpoint assembles config_items, resource metadata, and OpenBao secrets with 304 Not Modified short-circuits before calling OpenBao (ADR-031)",
+    "Zero-Disk CLI Process Injection: iconfigly-cli injects resolved runtime variables directly into child process memory via os/exec without writing .env files to disk (ADR-032, ADR-036)",
+    "Polyglot SDK Coverage: Idiomatic runtime SDKs for Node.js/TypeScript (@iconfigly/sdk), Go (iconfigly-sdk-go), and Java 21 + Spring Boot 3.4 Starter (iconfigly-sdk-ja) (ADR-037, ADR-038)",
+    "Thundering-Herd Jitter & Graceful Deregistration: Every CLI/SDK instance spreads polls and heartbeats with ±15% uniform jitter and deregisters cleanly on SIGTERM/SIGINT (ADR-033, ADR-035)",
+    "Multi-Dimensional Drift Detection & Live Rollouts: Tracks SERVICE_CONFIG, RESOURCE_METADATA, and SECRET_REF version vectors per instance and renders live 0/3 -> 3/3 fleet convergence in iconfigly-web (ADR-034)",
+    "Background DriftWorker Sweeper: Marks silent instances STALE after 90s, flags stalled rollouts after 10m with Transactional Outbox alerts, and prunes old heartbeats after 7 days",
+    "Containerized Polyglot CI/CD: Docker Compose tools profile (cli-dev, sdk-test) validates Go 1.27.2, Node.js 26, and Java 21 / Maven 3 without local host toolchains (ADR-039)",
+  ],
+  subPhases: [
+    {
+      id: "sub-4.0",
+      code: "Sub-Phase 4.0",
+      title: "Migrations 000018 to 000019 & Containerized Polyglot Toolchains",
+      scope: "iconfigly-api & iconfigly-infra",
+      deliverable:
+        "Adds instance_heartbeats and service_rollouts PostgreSQL tables plus cli-dev and sdk-test services under Docker Compose tools profile.",
+    },
+    {
+      id: "sub-4.1",
+      code: "Sub-Phase 4.1",
+      title: "Unified Runtime Bundle Assembler & Conditional ETag Caching",
+      scope: "iconfigly-api/internal/runtime",
+      deliverable:
+        "Computes deterministic SHA-256 VersionVector ETags, short-circuits 304 Not Modified before OpenBao lookups, normalizes flat_env keys, and enforces secretref.resolve RBAC.",
+    },
+    {
+      id: "sub-4.2",
+      code: "Sub-Phase 4.2",
+      title: "Telemetry, Rollout Progress & Drift Detection Context",
+      scope: "iconfigly-api/internal/{telemetry,change}",
+      deliverable:
+        "Ingests heartbeats and deregistrations, initializes service_rollouts on Change Request apply, evaluates multi-dimensional drift, and exposes fleet & rollout endpoints.",
+    },
+    {
+      id: "sub-4.3",
+      code: "Sub-Phase 4.3",
+      title: "Background Drift & Stale-Instance Sweeper Worker",
+      scope: "iconfigly-api/internal/{worker,config}",
+      deliverable:
+        "Runs DriftWorker every 30s to mark 90s-silent instances STALE, emit WARNING/CRITICAL outbox alerts on 10m-stalled rollouts, and prune 7-day-old stale records.",
+    },
+    {
+      id: "sub-4.4",
+      code: "Sub-Phase 4.4",
+      title: "Cross-Platform Developer CLI (iconfigly-cli)",
+      scope: "iconfigly-cli",
+      deliverable:
+        "Implements Go 1.27.2 Cobra CLI with 0600 credential storage, service context, config pull/diff, access credentials, and supervised zero-disk iconfigly run execution.",
+    },
+    {
+      id: "sub-4.5",
+      code: "Sub-Phase 4.5",
+      title: "Zero-Dependency Node.js & TypeScript SDK (@iconfigly/sdk)",
+      scope: "iconfigly-sdk-js",
+      deliverable:
+        "Builds dual ESM/CJS TypeScript client using native fetch and EventEmitter with private #bundle storage, ETag polling, ±15% jittered heartbeats, and SIGTERM cleanup.",
+    },
+    {
+      id: "sub-4.6",
+      code: "Sub-Phase 4.6",
+      title: "Idiomatic Go SDK (iconfigly-sdk-go)",
+      scope: "iconfigly-sdk-go",
+      deliverable:
+        "Delivers zero-dependency Go SDK using atomic.Pointer[RuntimeBundle] swaps, context cancellation, race-tested OnUpdate callbacks, and graceful deregistration.",
+    },
+    {
+      id: "sub-4.7",
+      code: "Sub-Phase 4.7",
+      title: "Java 21 LTS & Spring Boot 3.4 Starter SDK (iconfigly-sdk-ja)",
+      scope: "iconfigly-sdk-ja",
+      deliverable:
+        "Ships two-module Maven build (iconfigly-client + iconfigly-spring-boot-starter) with EnvironmentPostProcessor, @Value key normalization, and JVM shutdown hooks.",
+    },
+    {
+      id: "sub-4.8",
+      code: "Sub-Phase 4.8",
+      title: "Next.js Web Dashboard Live Fleet & Rollout UI",
+      scope: "iconfigly-web",
+      deliverable:
+        "Adds TanStack Query 5s auto-refresh hooks, RolloutProgressBar with drifted instance inspection, FleetInstanceTable, SdkQuickStartDrawer, and Dashboard Fleet Health card.",
+    },
+    {
+      id: "sub-4.9",
+      code: "Sub-Phase 4.9",
+      title: "End-to-End Fleet, CLI, SDK & Release Propagation Verification",
+      scope: "All 8 Repositories",
+      deliverable:
+        "Verifies phase4-rollout-and-drift Playwright E2E, live CLI zero-disk OpenBao injection, JS/Go/Java SDK 304 caching, and central v4.0.0 cross-repo release propagation.",
+    },
+  ],
+  adrs: [
+    {
+      id: "ADR-031",
+      area: "Runtime Bundle Protocol",
+      decision: "Single Atomic GET /api/v1/runtime/bundle with SHA-256 ETag",
+      rationale:
+        "Delivers configs, bound resource metadata, and resolved secrets atomically while 304 Not Modified skips OpenBao calls during unchanged polls.",
+    },
+    {
+      id: "ADR-032",
+      area: "CLI Secret Injection",
+      decision: "In-Memory Child Process Env Injection via os/exec",
+      rationale:
+        "Prevents secret leakage onto developer disks or git trees by never writing temporary .env files.",
+    },
+    {
+      id: "ADR-034",
+      area: "Drift Detection",
+      decision: "Multi-Dimensional Version Vector Evaluation",
+      rationale:
+        "Compares active ConfigVersion, ResourceVersions, and SecretVersions simultaneously so database credential rotations also trigger reload signals.",
+    },
+    {
+      id: "ADR-035",
+      area: "Thundering Herd Prevention",
+      decision: "Uniform ±15% Jitter on Poll & Heartbeat Loops",
+      rationale:
+        "Randomizes interval sleeps across restarted service fleets to prevent synchronized API request spikes.",
+    },
+    {
+      id: "ADR-038",
+      area: "Java & Spring Integration",
+      decision: "Java 21 HttpClient Core + Spring Boot 3.4 EnvironmentPostProcessor",
+      rationale:
+        "Injects iConfigly runtime configs before bean initialization with automatic dot/kebab-case normalization to UPPER_SNAKE_CASE.",
+    },
+  ],
+  repositories: [
+    {
+      repo: "iconfigly-infra",
+      status: "Active",
+      role: "Adds cli-dev and sdk-test services under Compose tools profile and orchestrates v4.0.0 platform releases.",
+    },
+    {
+      repo: "iconfigly-api",
+      status: "Active",
+      role: "Adds migrations 000018 to 000019, internal/runtime, internal/telemetry, and background DriftWorker.",
+    },
+    {
+      repo: "iconfigly-web",
+      status: "Active",
+      role: "Adds RolloutProgressBar, FleetInstanceTable, SdkQuickStartDrawer, and phase4-rollout-and-drift Playwright specs.",
+    },
+    {
+      repo: "iconfigly-docs",
+      status: "Active",
+      role: "Publishes Phase 4 CLI/SDK guides, ADR-031 to ADR-039, v4.0.0 changelog, and SemVer tag sync.",
+    },
+    {
+      repo: "iconfigly-cli",
+      status: "Active",
+      role: "Activated (v1.0.0): Cross-platform Go CLI providing login, service context, config pull/diff, access grants, and zero-disk iconfigly run.",
+    },
+    {
+      repo: "iconfigly-sdk-js",
+      status: "Active",
+      role: "Activated (v1.0.0): Zero-dependency TypeScript / Node.js SDK (@iconfigly/sdk) with native fetch, ETag caching, and heartbeats.",
+    },
+    {
+      repo: "iconfigly-sdk-go",
+      status: "Active",
+      role: "Activated (v1.0.0): Idiomatic Go 1.27 SDK using atomic.Pointer snapshots and graceful deregistration.",
+    },
+    {
+      repo: "iconfigly-sdk-ja",
+      status: "Active",
+      role: "Activated (v1.0.0): Java 21 LTS HttpClient core and Spring Boot 3.4 Starter with EnvironmentPostProcessor integration.",
+    },
+  ],
+  endpointGroups: [
+    {
+      group: "Runtime Bundle Delivery",
+      basePath: "/api/v1/runtime",
+      endpoints: ["GET /api/v1/runtime/bundle"],
+    },
+    {
+      group: "Instance Telemetry Ingestion",
+      basePath: "/api/v1/telemetry",
+      endpoints: [
+        "POST /api/v1/telemetry/heartbeat",
+        "POST /api/v1/telemetry/deregister",
+      ],
+    },
+    {
+      group: "Fleet & Rollout Inspection",
+      basePath: "/api/v1/projects/{projectID}",
+      endpoints: [
+        "GET /services/{serviceSlug}/fleet",
+        "GET /change-requests/{changeID}/rollouts",
+      ],
+    },
+  ],
+};
+
 export const v3ReleaseNotes: ReleaseVersion = {
   version: "3.0.0",
   title:
