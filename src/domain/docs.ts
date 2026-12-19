@@ -24,7 +24,10 @@ export interface OSPlatformGuide {
 }
 
 export interface CodeReferenceSpec {
-  readonly layer: "API Backend (Go 1.27)" | "Web Frontend (Next.js 16)";
+  readonly layer:
+    | "API Backend (Go 1.27)"
+    | "Web Frontend (Next.js 16)"
+    | "Java 21 & Spring Boot 3.4 Starter";
   readonly packageOrModule: string;
   readonly symbol: string;
   readonly kind:
@@ -35,7 +38,8 @@ export interface CodeReferenceSpec {
     | "Route Handler"
     | "Component"
     | "Adapter"
-    | "Value Object";
+    | "Value Object"
+    | "PropertySource";
   readonly signature: string;
   readonly description: string;
   readonly details: readonly string[];

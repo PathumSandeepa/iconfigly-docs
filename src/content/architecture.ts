@@ -124,13 +124,13 @@ export const verificationGates: readonly VerificationGateSpec[] = [
   {
     label: "PostgreSQL 18 & OpenBao Integration",
     command: "docker compose --profile tools run --rm migrate",
-    scope: "Migrations 000001 to 000017, live OpenBao dynamic role creation, and trigger checks",
+    scope: "Migrations 000001 to 000019, live OpenBao dynamic role creation, and trigger checks",
     tone: "ink",
   },
   {
-    label: "Playwright E2E Browser Specs",
-    command: "npx playwright test",
-    scope: "Phase 1 to Phase 3 UI flows covering catalog, diffs, OpenBao leases, and break-glass",
+    label: "Playwright E2E & Polyglot SDK Suites",
+    command: "npx playwright test && docker compose --profile tools run --rm sdk-test",
+    scope: "Phases 1 to 4 UI rollout specs plus CLI, Node.js, Go, and Java 21 contract suites",
     tone: "mint",
   },
 ];
@@ -198,6 +198,24 @@ export const boundedContexts: readonly BoundedContextInfo[] = [
     summary:
       "Routes openbao:// URIs through ProviderRegistry to OpenBaoProvider for live KV v2 verification, 32-byte secret rotation, and dynamic SQL leases.",
     keyArtifacts: ["OpenBaoProvider", "ProviderRegistry", "SecretRef", "SecretLease"],
+  },
+  {
+    name: "Runtime Bundle & ETag Cache",
+    pkg: "internal/runtime",
+    category: "Runtime & Fleet",
+    phase: "Phase 4",
+    summary:
+      "Assembles atomic configs, bound resource metadata, and OpenBao secrets into canonical UPPER_SNAKE_CASE bundles with SHA-256 If-None-Match short-circuits.",
+    keyArtifacts: ["RuntimeBundle", "VersionVector", "ComputeETag", "AssembleBundle"],
+  },
+  {
+    name: "Telemetry, Rollouts & Drift",
+    pkg: "internal/telemetry, internal/worker",
+    category: "Runtime & Fleet",
+    phase: "Phase 4",
+    summary:
+      "Ingests CLI/SDK heartbeats and graceful deregistrations, tracks Change Request convergence in service_rollouts, and sweeps 90s-stale instances.",
+    keyArtifacts: ["InstanceHeartbeat", "ServiceRollout", "EvaluateDrift", "DriftWorker"],
   },
   {
     name: "Outbox, Workers & Redaction",
@@ -510,5 +528,95 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     rationale:
       "SecretString overrides String(), GoString(), MarshalJSON(), and LogValue() to print [REDACTED], exposing raw strings only via .Expose() at the final HTTP response serializer.",
     alternative: "Passing raw Go strings across service layers (rejected due to high risk of accidental secret logging or audit leakage).",
+  },
+  {
+    id: "ADR-031",
+    phase: "Phase 4",
+    category: "runtime-sdks",
+    area: "Runtime Config Delivery",
+    decision: "Atomic GET /api/v1/runtime/bundle + HTTP ETag (304 Not Modified)",
+    rationale:
+      "Assembles configs, resource metadata, and secrets once with a deterministic SHA-256 ETag so unchanged polls short-circuit before calling OpenBao.",
+    alternative: "Requiring SDKs to issue 15 separate API calls on every poll (rejected due to version skew and OpenBao load spikes).",
+  },
+  {
+    id: "ADR-032",
+    phase: "Phase 4",
+    category: "security",
+    area: "CLI Secret Injection",
+    decision: "In-Memory Child Process Env Injection (iconfigly run)",
+    rationale:
+      "Merges resolved secrets into os/exec cmd.Env in memory, forwards SIGINT/SIGTERM, and writes zero .env files onto developer disks.",
+    alternative: "Writing temporary .env files on disk before execution (rejected because SIGKILL leaves plaintext secrets in the workspace).",
+  },
+  {
+    id: "ADR-033",
+    phase: "Phase 4",
+    category: "runtime-sdks",
+    area: "Instance Identity",
+    decision: "Composite Key (environment_id, service_id, instance_id) + Deregister Hook",
+    rationale:
+      "Prevents NAT IP collisions and marks shutting-down pods DEREGISTERED immediately so clean deployments never trigger false drift alerts.",
+    alternative: "Tracking fleet instances by remote IP address (rejected because local containers and pods behind NAT share IPs).",
+  },
+  {
+    id: "ADR-034",
+    phase: "Phase 4",
+    category: "runtime-sdks",
+    area: "Drift Evaluation",
+    decision: "Multi-Dimensional VersionVector Comparison",
+    rationale:
+      "Evaluates ConfigVersion, ResourceVersions, and SecretVersions simultaneously so database credential rotations also trigger reload_required.",
+    alternative: "Comparing only a single config version integer (rejected because resource and OpenBao rotations would be missed).",
+  },
+  {
+    id: "ADR-035",
+    phase: "Phase 4",
+    category: "runtime-sdks",
+    area: "Thundering Herd Control",
+    decision: "±15% Uniform Jitter on All Poll & Heartbeat Loops",
+    rationale:
+      "Spreads concurrent SDK and CLI heartbeat timers evenly across the fleet after mass deployments.",
+    alternative: "Fixed 30-second timers (rejected because restarted pods synchronize permanent CPU and DB spikes).",
+  },
+  {
+    id: "ADR-036",
+    phase: "Phase 4",
+    category: "runtime-sdks",
+    area: "CLI Architecture",
+    decision: "Go spf13/cobra + Standard net/http + 0600 Credential Store",
+    rationale:
+      "Produces a dependency-free cross-platform static binary while enforcing strict 0600 permissions on ~/.config/iconfigly/credentials.json.",
+    alternative: "Node.js CLI wrapper (rejected because target servers would need Node.js preinstalled).",
+  },
+  {
+    id: "ADR-037",
+    phase: "Phase 4",
+    category: "runtime-sdks",
+    area: "Node.js / TypeScript SDK",
+    decision: "Zero-Dependency Native fetch + EventEmitter (iconfigly-sdk-js)",
+    rationale:
+      "Eliminates third-party runtime dependencies on Node.js 20 to 26 while supporting private #bundle snapshots and dual ESM/CJS builds.",
+    alternative: "Bundling axios or lodash (rejected due to unnecessary supply-chain surface area).",
+  },
+  {
+    id: "ADR-038",
+    phase: "Phase 4",
+    category: "runtime-sdks",
+    area: "Java 21 & Spring Boot Starter",
+    decision: "Java 21 HttpClient Core + Spring Boot 3.4 EnvironmentPostProcessor",
+    rationale:
+      "Binds iConfigly configs into Spring Environment before bean creation with automatic dot/kebab normalization so @Value works natively.",
+    alternative: "Manual imperative client lookups everywhere (rejected because Spring apps rely on @Value and @ConfigurationProperties).",
+  },
+  {
+    id: "ADR-039",
+    phase: "Phase 4",
+    category: "runtime-sdks",
+    area: "Containerized Polyglot CI",
+    decision: "Docker Compose tools Profile (cli-dev & sdk-test)",
+    rationale:
+      "Runs Go 1.27.2, Node.js 26, and Java 21 / Maven tests identically inside reproducible containers without local host toolchains.",
+    alternative: "Requiring Go, Node, and JDK installed directly on Windows (rejected due to cross-OS build drift).",
   },
 ];

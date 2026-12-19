@@ -19,9 +19,9 @@ export const capabilities: readonly Capability[] = [
   },
   {
     id: "audit",
-    title: "Immutable Audit",
+    title: "Immutable Audit & Live Fleet",
     summary:
-      "Every change is written to an append-only, hash-chained log you can verify at any time.",
+      "Every change writes to an append-only hash-chained ledger while CLI and polyglot SDKs report live ETag drift telemetry.",
     visual: "audit",
     highlighted: false,
   },

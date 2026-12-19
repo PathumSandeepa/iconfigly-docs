@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: `Architecture & ADRs | ${site.name}`,
   description:
-    "Domain-Driven Design (DDD) 4-layer anatomy, 8 bounded contexts, request lifecycle, OpenBao secret engine architecture, and 30 Architectural Decision Records (ADR-001 to ADR-030).",
+    "Domain-Driven Design (DDD) 4-layer anatomy, 10 bounded contexts, request lifecycle, OpenBao secret engine architecture, runtime bundles, and 39 Architectural Decision Records (ADR-001 to ADR-039).",
 };
 
 const QUICK_LINKS = [
@@ -26,15 +26,15 @@ const QUICK_LINKS = [
   { href: "#request-flow", label: "Request Flow" },
   { href: "#bounded-contexts", label: "Bounded Contexts" },
   { href: "#security-model", label: "Security Model" },
-  { href: "#adrs", label: "30 ADRs" },
+  { href: "#adrs", label: "39 ADRs" },
   { href: "#verification", label: "Test Gates" },
 ] as const;
 
 const ARCH_PILLARS = [
   { label: "Go 1.27.2 Modular Monolith", dotClass: "bg-signal" },
   { label: "PostgreSQL 18 + OpenBao 2.1", dotClass: "bg-amber" },
-  { label: "8 DDD Bounded Contexts", dotClass: "bg-ink" },
-  { label: "30 Documented ADRs", dotClass: "bg-mint" },
+  { label: "10 DDD Bounded Contexts", dotClass: "bg-ink" },
+  { label: "39 Documented ADRs", dotClass: "bg-mint" },
 ] as const;
 
 const layerToneClasses = {
@@ -66,6 +66,7 @@ const contextBadgeVariant = {
   Governance: "ink",
   "Change Safety": "mint",
   "Secrets Engine": "brand",
+  "Runtime & Fleet": "signal",
   Shared: "outline",
 } as const;
 
@@ -116,10 +117,10 @@ export default function ArchitecturePage() {
               </div>
 
               <p className="text-sm leading-relaxed text-zinc-600 sm:text-base">
-                Technical reference for how iconfigly is built across Phases 1 to 3: a 4-layer Domain-Driven modular
+                Technical reference for how iconfigly is built across Phases 1 to 4: a 4-layer Domain-Driven modular
                 monolith in Go 1.27.2, standard net/http routing, PostgreSQL 18 with UUIDv7 primary keys, OpenBao
-                secret rotation and dynamic SQL leases, transactional outbox delivery, and an append-only SHA-256 audit
-                ledger.
+                secret rotation and dynamic SQL leases, ETag runtime bundles, polyglot CLI and SDKs, and an append-only
+                SHA-256 audit ledger.
               </p>
 
               <nav aria-label="Architecture sections" className="flex flex-wrap items-center gap-2">
@@ -284,8 +285,8 @@ export default function ArchitecturePage() {
                   <p className="mt-2 text-sm leading-relaxed text-zinc-600 sm:text-base">
                     Package isolation enforced by Go&apos;s{" "}
                     <code className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs text-ink">internal/</code>{" "}
-                    compiler boundary across Phase 1 Foundation, Phase 2 Change-Safety, and Phase 3 OpenBao Secrets
-                    modules.
+                    compiler boundary across Phase 1 Foundation, Phase 2 Change-Safety, Phase 3 OpenBao Secrets, and
+                    Phase 4 Runtime &amp; Telemetry modules.
                   </p>
                 </div>
                 <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-canvas px-4 py-2 text-xs font-bold text-ink">
@@ -380,11 +381,11 @@ export default function ArchitecturePage() {
                 Architecture Decision Records
               </span>
               <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-                Technical Choices &amp; Tradeoffs (ADR-001 to ADR-030)
+                Technical Choices &amp; Tradeoffs (ADR-001 to ADR-039)
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-zinc-600 sm:text-base">
-                Filter by domain or search across all Phase 1, Phase 2, and Phase 3 engineering decisions, including
-                the alternatives evaluated and why they were rejected.
+                Filter by domain or search across all Phase 1 through Phase 4 engineering decisions, including the
+                alternatives evaluated and why they were rejected.
               </p>
             </div>
 

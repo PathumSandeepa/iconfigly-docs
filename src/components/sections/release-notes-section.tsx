@@ -1,6 +1,6 @@
 "use client";
 
-import { v1ReleaseNotes, v2ReleaseNotes, v3ReleaseNotes } from "@/content/release-notes";
+import { v1ReleaseNotes, v2ReleaseNotes, v3ReleaseNotes, v4ReleaseNotes } from "@/content/release-notes";
 import { ArrowBadge } from "@/components/brand/arrow-badge";
 import { StaggeredContainer } from "@/components/brand/animated-elements";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +22,7 @@ export function ReleaseNotesSection() {
           </h2>
         </div>
         <p className="max-w-xs text-sm leading-relaxed text-ink/70 md:text-right">
-          Verified releases, architectural milestones, and sub-phase deliverables across Phases 1 to 3.
+          Verified releases, architectural milestones, and sub-phase deliverables across Phases 1 to 4.
         </p>
       </div>
 
@@ -31,22 +31,22 @@ export function ReleaseNotesSection() {
           <div className="flex items-center gap-3">
             <span className="inline-flex size-2.5 rounded-full bg-lime" />
             <Badge variant="lime" className="font-mono text-xs font-bold">
-              v{v3ReleaseNotes.version}
+              v{v4ReleaseNotes.version}
             </Badge>
-            <span className="text-sm font-semibold text-lime">{v3ReleaseNotes.label}</span>
+            <span className="text-sm font-semibold text-lime">{v4ReleaseNotes.label}</span>
           </div>
-          <span className="text-xs font-medium text-white/75">Released: {v3ReleaseNotes.releaseDate}</span>
+          <span className="text-xs font-medium text-white/75">Released: {v4ReleaseNotes.releaseDate}</span>
         </div>
 
         <h3 className="mt-4 text-2xl font-bold tracking-tight text-white md:text-3xl">
-          {v3ReleaseNotes.title}
+          {v4ReleaseNotes.title}
         </h3>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/90">
-          {v3ReleaseNotes.summary}
+          {v4ReleaseNotes.summary}
         </p>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {v3ReleaseNotes.highlights.map((highlight) => (
+          {v4ReleaseNotes.highlights.map((highlight) => (
             <div
               key={highlight}
               className="flex items-start gap-2.5 rounded-2xl bg-white/10 p-3.5 text-xs text-white backdrop-blur-xs"
@@ -58,9 +58,9 @@ export function ReleaseNotesSection() {
         </div>
       </div>
 
-      {v3ReleaseNotes.metrics && (
+      {v4ReleaseNotes.metrics && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {v3ReleaseNotes.metrics.map((metric) => (
+          {v4ReleaseNotes.metrics.map((metric) => (
             <div key={metric.label} className="rounded-2xl border border-ink/15 bg-canvas/40 p-4">
               <span className="block text-2xl font-bold text-brand">{metric.value}</span>
               <span className="text-xs font-medium text-ink/70">{metric.label}</span>
@@ -70,14 +70,14 @@ export function ReleaseNotesSection() {
       )}
 
       <div>
-        <h4 className="text-base font-semibold text-ink">Phase 3 Sub-Phase Deliverables (3.0 to 3.9)</h4>
+        <h4 className="text-base font-semibold text-ink">Phase 4 Sub-Phase Deliverables (4.0 to 4.9)</h4>
         <StaggeredContainer
-          selector="[data-v3-deliverable-card]"
+          selector="[data-v4-deliverable-card]"
           stagger={0.05}
           className="mt-4 grid gap-3 sm:grid-cols-2"
         >
-          {v3ReleaseNotes.subPhases.map((sub) => (
-            <div key={sub.id} data-v3-deliverable-card>
+          {v4ReleaseNotes.subPhases.map((sub) => (
+            <div key={sub.id} data-v4-deliverable-card>
               <Card className="border-ink/20 p-4.5">
                 <CardHeader className="items-center">
                   <div className="flex flex-wrap items-center gap-2">
@@ -101,6 +101,24 @@ export function ReleaseNotesSection() {
       </div>
 
       <div className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Badge variant="brand" className="font-mono text-xs font-bold">
+              v{v3ReleaseNotes.version}
+            </Badge>
+            <span className="rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-semibold text-emerald-800">
+              {v3ReleaseNotes.label}
+            </span>
+          </div>
+          <span className="text-xs text-ink/60">Released: {v3ReleaseNotes.releaseDate}</span>
+        </div>
+
+        <div>
+          <h3 className="text-2xl font-bold tracking-tight text-ink md:text-3xl">
+            {v3ReleaseNotes.title}
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-ink/80">{v3ReleaseNotes.summary}</p>
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Badge variant="brand" className="font-mono text-xs font-bold">

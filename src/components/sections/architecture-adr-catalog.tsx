@@ -13,6 +13,7 @@ const FILTER_OPTIONS: ReadonlyArray<{ readonly value: FilterValue; readonly labe
   { value: "security", label: "Security & Auth" },
   { value: "change-safety", label: "Change Safety (v2)" },
   { value: "secrets-engine", label: "OpenBao & Leases (v3)" },
+  { value: "runtime-sdks", label: "CLI, SDKs & Fleet (v4)" },
 ];
 
 const categoryStyles: Record<AdrCategory, { idClass: string; badgeClass: string; borderHover: string }> = {
@@ -35,6 +36,11 @@ const categoryStyles: Record<AdrCategory, { idClass: string; badgeClass: string;
     idClass: "text-brand",
     badgeClass: "border-brand/25 bg-brand/10 text-brand",
     borderHover: "hover:border-brand/60",
+  },
+  "runtime-sdks": {
+    idClass: "text-signal",
+    badgeClass: "border-signal/25 bg-signal/10 text-signal",
+    borderHover: "hover:border-signal/60",
   },
 };
 

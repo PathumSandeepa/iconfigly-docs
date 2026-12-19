@@ -10,7 +10,7 @@ export const quickStartSteps: readonly QuickStartStep[] = [
     command: "docker compose --profile tools run --rm migrate",
   },
   {
-    title: "Open the console",
-    command: "http://localhost:3000",
+    title: "Open console or inject runtime",
+    command: "iconfigly run --project core-banking --service payment-service --env uat -- npm start",
   },
 ];
