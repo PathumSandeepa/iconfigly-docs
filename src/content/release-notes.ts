@@ -1,9 +1,21 @@
 import type { ReleaseVersion } from "@/domain/release";
 
 export const v4ReleaseNotes: ReleaseVersion = {
+  phase: 4,
   version: "4.0.0",
+  spotlight: {
+    headline: "v4.0: CLI, SDKs and",
+    emphasis: "live rollout tracking.",
+    body: "Inject OpenBao secrets into process memory with iconfigly-cli, drop in the Node.js, Go or Java 21 SDK, and watch every instance catch up to the latest config.",
+    pills: [
+      "Developer CLI",
+      "JS, Go and Java 21 SDKs",
+      "Fast, cached config updates",
+      "Live rollout tracking",
+    ],
+  },
   title:
-    "Developer CLI, Polyglot SDKs (Node.js, Go, Java), Runtime Bundle ETag & Fleet Drift Detection",
+    "Developer CLI, SDKs for Node.js, Go and Java, ETag Config Bundles & Live Rollout Tracking",
   label: "General Availability",
   status: "shipped",
   releaseDate: "December 2026",
@@ -16,19 +28,19 @@ export const v4ReleaseNotes: ReleaseVersion = {
     { value: "8 Active Repos", label: "CLI + JS, Go & Java SDKs" },
   ],
   highlights: [
-    "Unified Runtime Bundle & ETag Caching: Single GET /api/v1/runtime/bundle endpoint assembles config_items, resource metadata, and OpenBao secrets with 304 Not Modified short-circuits before calling OpenBao (ADR-031)",
+    "One Runtime Bundle & ETag Caching: A single GET /api/v1/runtime/bundle endpoint assembles config_items, resource metadata, and OpenBao secrets, and answers 304 Not Modified before calling OpenBao (ADR-031)",
     "Zero-Disk CLI Process Injection: iconfigly-cli injects resolved runtime variables directly into child process memory via os/exec without writing .env files to disk (ADR-032, ADR-036)",
-    "Polyglot SDK Coverage: Idiomatic runtime SDKs for Node.js/TypeScript (@iconfigly/sdk), Go (iconfigly-sdk-go), and Java 21 + Spring Boot 3.4 Starter (iconfigly-sdk-ja) (ADR-037, ADR-038)",
+    "SDKs for Three Languages: Runtime SDKs for Node.js/TypeScript (@iconfigly/sdk), Go (iconfigly-sdk-go), and a Java 21 + Spring Boot 3.4 starter (iconfigly-sdk-ja) (ADR-037, ADR-038)",
     "Thundering-Herd Jitter & Graceful Deregistration: Every CLI/SDK instance spreads polls and heartbeats with ±15% uniform jitter and deregisters cleanly on SIGTERM/SIGINT (ADR-033, ADR-035)",
-    "Multi-Dimensional Drift Detection & Live Rollouts: Tracks SERVICE_CONFIG, RESOURCE_METADATA, and SECRET_REF version vectors per instance and renders live 0/3 -> 3/3 fleet convergence in iconfigly-web (ADR-034)",
+    "Drift Detection & Live Rollouts: Tracks SERVICE_CONFIG, RESOURCE_METADATA, and SECRET_REF versions per instance and shows rollouts catching up from 0/3 to 3/3 in iconfigly-web (ADR-034)",
     "Background DriftWorker Sweeper: Marks silent instances STALE after 90s, flags stalled rollouts after 10m with Transactional Outbox alerts, and prunes old heartbeats after 7 days",
-    "Containerized Polyglot CI/CD: Docker Compose tools profile (cli-dev, sdk-test) validates Go 1.27.2, Node.js 26, and Java 21 / Maven 3 without local host toolchains (ADR-039)",
+    "Containerized Multi-Language CI/CD: Docker Compose tools profile (cli-dev, sdk-test) tests Go 1.27.2, Node.js 26, and Java 21 / Maven 3 without local toolchains (ADR-039)",
   ],
   subPhases: [
     {
       id: "sub-4.0",
       code: "Sub-Phase 4.0",
-      title: "Migrations 000018 to 000019 & Containerized Polyglot Toolchains",
+      title: "Migrations 000018 to 000019 & Containerized Multi-Language Toolchains",
       scope: "iconfigly-api & iconfigly-infra",
       deliverable:
         "Adds instance_heartbeats and service_rollouts PostgreSQL tables plus cli-dev and sdk-test services under Docker Compose tools profile.",
@@ -36,7 +48,7 @@ export const v4ReleaseNotes: ReleaseVersion = {
     {
       id: "sub-4.1",
       code: "Sub-Phase 4.1",
-      title: "Unified Runtime Bundle Assembler & Conditional ETag Caching",
+      title: "Runtime Bundle Assembler & Conditional ETag Caching",
       scope: "iconfigly-api/internal/runtime",
       deliverable:
         "Computes deterministic SHA-256 VersionVector ETags, short-circuits 304 Not Modified before OpenBao lookups, normalizes flat_env keys, and enforces secretref.resolve RBAC.",
@@ -47,7 +59,7 @@ export const v4ReleaseNotes: ReleaseVersion = {
       title: "Telemetry, Rollout Progress & Drift Detection Context",
       scope: "iconfigly-api/internal/{telemetry,change}",
       deliverable:
-        "Ingests heartbeats and deregistrations, initializes service_rollouts on Change Request apply, evaluates multi-dimensional drift, and exposes fleet & rollout endpoints.",
+        "Ingests heartbeats and deregistrations, initializes service_rollouts on Change Request apply, evaluates drift across every version dimension, and exposes fleet & rollout endpoints.",
     },
     {
       id: "sub-4.3",
@@ -100,7 +112,7 @@ export const v4ReleaseNotes: ReleaseVersion = {
     {
       id: "sub-4.9",
       code: "Sub-Phase 4.9",
-      title: "End-to-End Fleet, CLI, SDK & Release Propagation Verification",
+      title: "Full Fleet, CLI, SDK & Release Verification",
       scope: "All 8 Repositories",
       deliverable:
         "Verifies phase4-rollout-and-drift Playwright E2E, live CLI zero-disk OpenBao injection, JS/Go/Java SDK 304 caching, and central v4.0.0 cross-repo release propagation.",
@@ -131,7 +143,7 @@ export const v4ReleaseNotes: ReleaseVersion = {
     {
       id: "ADR-034",
       area: "Drift Detection",
-      decision: "Multi-Dimensional Version Vector Evaluation",
+      decision: "Comparing Every Version Dimension Together",
       rationale:
         "Compares active ConfigVersion, ResourceVersions, and SecretVersions simultaneously so database credential rotations also trigger reload signals.",
     },
@@ -165,7 +177,7 @@ export const v4ReleaseNotes: ReleaseVersion = {
     },
     {
       id: "ADR-039",
-      area: "Containerized Polyglot CI",
+      area: "Containerized Multi-Language CI",
       decision: "Docker Compose tools Profile (cli-dev & sdk-test)",
       rationale:
         "Runs Go 1.27.2, Node.js 26, and Java 21 / Maven suites inside reproducible containers without requiring local host toolchains.",
@@ -239,6 +251,7 @@ export const v4ReleaseNotes: ReleaseVersion = {
 };
 
 export const v3ReleaseNotes: ReleaseVersion = {
+  phase: 3,
   version: "3.0.0",
   title:
     "OpenBao Secret Engine, Dynamic Database Leases, Emergency Break-Glass & Zero-Leakage Guardrails",
@@ -246,7 +259,7 @@ export const v3ReleaseNotes: ReleaseVersion = {
   status: "shipped",
   releaseDate: "December 2026",
   summary:
-    "Phase 3 connects iconfigly to OpenBao for real secret verification, cryptographic KV v2 rotation, and short-lived PostgreSQL credential leases that revoke automatically. On-call engineers can also trigger time-capped Break-Glass emergency access with CRITICAL alerts and mandatory post-incident audit sign-off, backed by Go type-level secret redaction.",
+    "Phase 3 connects iconfigly to OpenBao for real secret checks, KV v2 secret rotation, and short-lived PostgreSQL logins that revoke themselves. On-call engineers can also trigger time-capped Break-Glass emergency access with CRITICAL alerts and a required post-incident sign-off, while Go type-level redaction keeps secrets out of logs.",
   metrics: [
     { value: "10 / 10", label: "Sub-Phases Verified (3.0 to 3.9)" },
     { value: "8 New ADRs", label: "ADR-023 to ADR-030" },
@@ -298,7 +311,7 @@ export const v3ReleaseNotes: ReleaseVersion = {
     {
       id: "sub-3.4",
       code: "Sub-Phase 3.4",
-      title: "Live Secret Verification & Cryptographic Rotation",
+      title: "Live Secret Checks & KV v2 Rotation",
       scope: "iconfigly-api/internal/{secretref,change}",
       deliverable:
         "Adds POST /secret-refs/{id}/verify connectivity checks, version-pinned secret resolution, and atomic OpenBao KV v2 rotation updating secret_refs.version_hint and resources.version.",
@@ -444,7 +457,7 @@ export const v3ReleaseNotes: ReleaseVersion = {
       ],
     },
     {
-      group: "Control Plane Integrations",
+      group: "Platform Integrations",
       basePath: "/api/v1/integrations",
       endpoints: ["GET /api/v1/integrations/status"],
     },
@@ -452,6 +465,7 @@ export const v3ReleaseNotes: ReleaseVersion = {
 };
 
 export const v2ReleaseNotes: ReleaseVersion = {
+  phase: 2,
   version: "2.0.0",
   title:
     "Change-Safety Core, Blast-Radius Impact Analysis, Approvals, Temporary Access & Transactional Outbox",
@@ -459,7 +473,7 @@ export const v2ReleaseNotes: ReleaseVersion = {
   status: "shipped",
   releaseDate: "November 2026",
   summary:
-    "Phase 2 added active change-safety and access governance on top of the Phase 1 catalog. Teams manage immutable versioned configurations with key-level diffs and forward-only rollbacks, register external secret pointers (secret_refs), compute exact Blast-Radius Impact across direct and transitive dependencies, enforce multi-approver Separation of Duties, grant expiring access leases, and deliver notifications through an atomic PostgreSQL Transactional Outbox.",
+    "Phase 2 added change safety and access governance on top of the Phase 1 catalog. Teams manage versioned configurations with key-level diffs and forward-only rollbacks, register external secret pointers (secret_refs), work out exactly what a change affects across direct and indirect dependencies, require approvals from more than one person, grant expiring access, and deliver notifications through a PostgreSQL Transactional Outbox.",
   metrics: [
     { value: "11 / 11", label: "Sub-Phases Verified (2.0 to 2.10)" },
     { value: "+8 Go Packages", label: "6 Contexts, SecretProvider & Worker" },
@@ -467,7 +481,7 @@ export const v2ReleaseNotes: ReleaseVersion = {
     { value: "24 Endpoints", label: "10 New ADRs (ADR-013 to ADR-022)" },
   ],
   highlights: [
-    "Versioned Configuration Core & Diffs: Immutable config_items and config_versions with sensitive-key guardrails, UAT vs PROD comparison matrix, and forward-only rollbacks (ADR-015)",
+    "Versioned Configuration Core & Diffs: Append-only config_items and config_versions with sensitive-key guardrails, UAT vs PROD comparison matrix, and forward-only rollbacks (ADR-015)",
     "Secret References & Hexagonal Provider: openbao:// URI pointers via SecretProvider port and deterministic MockProvider adapter with zero raw secrets in PostgreSQL (ADR-013, ADR-014)",
     "Blast-Radius Impact Analysis: PostgreSQL WITH RECURSIVE CTE (depth <= 5, cycle guard) traversing service_resource_bindings and service_dependencies with LOW to CRITICAL risk scoring (ADR-016)",
     "Multi-Approver Change Governance: Deterministic 9-state ChangeRequest machine with Idempotency-Key deduplication, CRITICAL-risk quorum elevation, and Separation of Duties (ADR-017)",
@@ -497,7 +511,7 @@ export const v2ReleaseNotes: ReleaseVersion = {
       title: "Versioned Configuration Bounded Context",
       scope: "iconfigly-api/internal/configitem",
       deliverable:
-        "Immutable append-only config_versions ledger, sensitive key-name rejection redirecting passwords and tokens to SecretRef, typed value validation, environment diffing, and forward-only rollbacks.",
+        "Append-only config_versions history, sensitive key-name rejection redirecting passwords and tokens to SecretRef, typed value validation, environment diffing, and forward-only rollbacks.",
     },
     {
       id: "sub-2.3",
@@ -581,10 +595,10 @@ export const v2ReleaseNotes: ReleaseVersion = {
     },
     {
       id: "ADR-015",
-      area: "Immutable Rollback Semantics",
-      decision: "Forward-Only Version Append (Rollback v15 -> v14 creates v16)",
+      area: "Rollback Semantics",
+      decision: "Forward-Only Version Append (Rolling back v15 to v14 creates v16)",
       rationale:
-        "Preserves an immutable ledger and monotonic version history linked to the rollback Change Request and audit trail.",
+        "Keeps an append-only ledger and steadily increasing version history linked to the rollback Change Request and audit trail.",
     },
     {
       id: "ADR-016",
@@ -617,7 +631,7 @@ export const v2ReleaseNotes: ReleaseVersion = {
     {
       id: "ADR-020",
       area: "Worker Deployment Model",
-      decision: "Unified Worker Engine Runnable In-Process or Standalone",
+      decision: "One Worker Engine, Runnable In-Process or Standalone",
       rationale:
         "Runs embedded in cmd/server during local development to save memory while offering cmd/worker for dedicated production worker replicas.",
     },
@@ -716,16 +730,16 @@ export const v2ReleaseNotes: ReleaseVersion = {
   ],
 };
 
-export const v2DevelopmentMilestone = v2ReleaseNotes;
 
 export const v1ReleaseNotes: ReleaseVersion = {
+  phase: 1,
   version: "1.0.0",
-  title: "Foundation, Microservice Catalog, Scoped RBAC & Immutable Audit",
+  title: "Foundation, Service Catalog, Role-Based Access & Audit Log",
   label: "Shipped",
   status: "shipped",
   releaseDate: "November 2026",
   summary:
-    "The initial release of iconfigly established the core developer control plane: a self-hosted Go modular monolith API, a Next.js console, multi-tier environment topology, hierarchical access control, and a tamper-evident audit ledger.",
+    "The first release of iconfigly set up the core platform: a self-hosted Go modular monolith API, a Next.js console, environments arranged in tiers, hierarchical access control, and an audit log that shows any tampering.",
   metrics: [
     { value: "10 / 10", label: "Sub-Phases Verified" },
     { value: "20 Packages", label: "Go Modular Monolith" },
@@ -738,7 +752,7 @@ export const v1ReleaseNotes: ReleaseVersion = {
     "PostgreSQL 18 Native uuidv7(): Time-ordered primary keys avoiding B-tree index page splits",
     "Multi-Tier Topology: DEV, QA, UAT, and PROD environments with service-to-resource binding matrices",
     "Granular Scoped RBAC: Hierarchical evaluation engine with ancestor inheritance and reverse-lookup inspection",
-    "Cryptographic Audit Ledger: Trigger-enforced append-only PostgreSQL table with SHA-256 hash chains",
+    "Tamper-Proof Audit Log: A trigger-enforced append-only PostgreSQL table with SHA-256 hash chains",
     "Same-Origin BFF Gateway: Next.js route proxy removing cross-origin cookie complexity",
   ],
   subPhases: [
@@ -804,12 +818,12 @@ export const v1ReleaseNotes: ReleaseVersion = {
       title: "Scoped Hierarchical RBAC & Who-Has-Access Engine",
       scope: "iconfigly-api/internal/access",
       deliverable:
-        "Hierarchical authorization engine evaluating Org -> Project -> Environment -> Resource scope trees with ancestor inheritance and reverse-lookup permission inspection.",
+        "Hierarchical authorization engine that checks Org, Project, Environment and Resource scope trees with ancestor inheritance and reverse-lookup permission inspection.",
     },
     {
       id: "sub-1.8",
       code: "Sub-Phase 1.8",
-      title: "Cryptographically Chained Immutable Audit Trail",
+      title: "Hash-Chained Audit Trail",
       scope: "iconfigly-api/internal/audit",
       deliverable:
         "Append-only PostgreSQL triggers blocking UPDATE and DELETE mutations, SHA-256 hash chains linking each event to its predecessor, and verification endpoints.",
@@ -817,7 +831,7 @@ export const v1ReleaseNotes: ReleaseVersion = {
     {
       id: "sub-1.9",
       code: "Sub-Phase 1.9",
-      title: "Next.js 16 Developer Control Plane Console",
+      title: "Next.js 16 Web Console",
       scope: "iconfigly-web",
       deliverable:
         "Console dashboard with App Router, Turbopack, Tailwind CSS v4, Lucide React, Shadcn UI primitives, responsive navigation, and same-origin BFF proxying.",
@@ -832,3 +846,11 @@ export const v1ReleaseNotes: ReleaseVersion = {
     },
   ],
 };
+
+/**
+ * RELEASE REGISTRY: every shipped phase, newest first.
+ *
+ * After adding a new `vNReleaseNotes` object above, put it at the TOP of this list.
+ * The releases page, home page and "up next" band all read from here, so no page needs editing.
+ */
+export const releases: readonly ReleaseVersion[] = [v4ReleaseNotes, v3ReleaseNotes, v2ReleaseNotes, v1ReleaseNotes];

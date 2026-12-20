@@ -3,9 +3,12 @@ import type { ReactNode } from "react";
 import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import { VersionProvider } from "@/components/providers/version-provider";
+import { assertContentIntegrity } from "@/content/validate";
 import { site } from "@/content/site";
 import { resolvePlatformVersion } from "@/lib/version";
 import "./globals.css";
+
+assertContentIntegrity();
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",

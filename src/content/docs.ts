@@ -30,7 +30,7 @@ docker compose ps
 curl -s http://localhost:8080/ready
 
 # 5. Access local services:
-# Control Plane Console: http://localhost:3000
+# Web console: http://localhost:3000
 # Docs & Product Site: http://localhost:3001
 # Backend Go REST API: http://localhost:8080/health
 # OpenBao Secret Engine: http://localhost:8200
@@ -47,7 +47,7 @@ docker exec -it iconfigly-web npm run lint
 # Run Playwright End-to-End browser suites (Phases 1 to 4)
 docker exec -it iconfigly-web npx playwright test
 
-# Run containerized CLI and Polyglot SDK suites (Go, JS, Java 21)
+# Run the CLI and SDK suites in containers (Go, JS, Java 21)
 docker compose --profile tools run --rm cli-dev
 docker compose --profile tools run --rm sdk-test
 
@@ -93,10 +93,10 @@ docker exec -t iconfigly-api go test -coverprofile=coverage.out ./...
 # Run Go race detector
 docker exec -t iconfigly-api go test -race ./...
 
-# Run Next.js control plane E2E tests (Phases 1 to 4)
+# Run the web console E2E tests (Phases 1 to 4)
 docker exec -t iconfigly-web npx playwright test
 
-# Run containerized CLI and Polyglot SDK suites (Go, JS, Java 21)
+# Run the CLI and SDK suites in containers (Go, JS, Java 21)
 docker compose --profile tools run --rm cli-dev
 docker compose --profile tools run --rm sdk-test
 
@@ -147,7 +147,7 @@ docker exec -it iconfigly-api go test -race ./...
 # Run Playwright E2E browser tests in web container (Phases 1 to 4)
 docker exec -it iconfigly-web npx playwright test
 
-# Run containerized CLI and Polyglot SDK suites (Go, JS, Java 21)
+# Run the CLI and SDK suites in containers (Go, JS, Java 21)
 docker compose --profile tools run --rm cli-dev
 docker compose --profile tools run --rm sdk-test
 
@@ -201,11 +201,11 @@ export const testSuiteCommands: readonly TestSuiteCommand[] = [
     target: "web",
     command: "docker exec -it iconfigly-web npx playwright test e2e/phase4-rollout-and-drift.spec.ts",
     purpose:
-      "Verifies runtime bundle 304 ETag caching, Fleet & Drift instance tables, SDK quick-start drawer tabs, and 0/3 -> 2/3 -> 3/3 live rollout convergence.",
+      "Verifies runtime bundle 304 ETag caching, Fleet & Drift instance tables, SDK quick-start drawer tabs, and rollout progress going from 0/3 to 2/3 to 3/3.",
     expectation: "Phase 4 Playwright E2E spec passes against live API, PostgreSQL, and OpenBao containers.",
   },
   {
-    name: "CLI & Polyglot SDK Suites (Docker Tools Profile)",
+    name: "CLI & SDK Suites (Docker Tools Profile)",
     target: "infra",
     command: "docker compose --profile tools run --rm cli-dev && docker compose --profile tools run --rm sdk-test",
     purpose:
@@ -323,7 +323,7 @@ export const codeReferenceSpecs: readonly CodeReferenceSpec[] = [
     signature:
       "func (r *Recorder) Record(ctx context.Context, tx pgx.Tx, evt Event) (*AuditEvent, error)",
     description:
-      "Appends a tamper-evident event to audit_logs by sanitizing metadata and computing a SHA-256 hash linked to the previous record.",
+      "Appends a tamper-proof event to audit_logs by cleaning the metadata and computing a SHA-256 hash linked to the previous record.",
     details: [
       "Runs redact.SanitizeMap over event metadata before persisting to PostgreSQL.",
       "Locks the chain head inside the active transaction to guarantee strict ordering.",
@@ -369,7 +369,7 @@ export const codeReferenceSpecs: readonly CodeReferenceSpec[] = [
     signature:
       "func (s *Service) AssembleBundle(ctx context.Context, actor access.Actor, query BundleQuery) (*RuntimeBundle, bool, error)",
     description:
-      "Assembles active service configs, resource metadata, and resolved secrets into a unified RuntimeBundle with deterministic SHA-256 ETag caching.",
+      "Assembles active service configs, resource metadata, and resolved secrets into one RuntimeBundle with deterministic SHA-256 ETag caching.",
     details: [
       "Evaluates config.read and (when resolve_secrets=true) secretref.resolve via Hierarchical Authorizer.",
       "Computes VersionVector ETag first and short-circuits HTTP 304 Not Modified before calling OpenBao.",
@@ -387,7 +387,7 @@ export const codeReferenceSpecs: readonly CodeReferenceSpec[] = [
       "Ingests CLI and SDK heartbeats, compares active version vectors against latest catalog state, and updates live service_rollouts convergence.",
     details: [
       "Deduplicates instances using composite key (environment_id, service_id, instance_id).",
-      "Detects multi-dimensional drift across SERVICE_CONFIG, RESOURCE_METADATA, and SECRET_REF.",
+      "Detects drift across SERVICE_CONFIG, RESOURCE_METADATA, and SECRET_REF together.",
       "Transitions service_rollouts from IN_PROGRESS to COMPLETED automatically when 100% of active pods reach IN_SYNC.",
     ],
   },
@@ -436,7 +436,7 @@ export const codeReferenceSpecs: readonly CodeReferenceSpec[] = [
     ],
   },
   {
-    layer: "Polyglot SDKs (JS & Go)",
+    layer: "SDKs (JS & Go)",
     packageOrModule: "@iconfigly/sdk (iconfigly-sdk-js)",
     symbol: "IconfiglyClient",
     kind: "Client",
@@ -450,7 +450,7 @@ export const codeReferenceSpecs: readonly CodeReferenceSpec[] = [
     ],
   },
   {
-    layer: "Polyglot SDKs (JS & Go)",
+    layer: "SDKs (JS & Go)",
     packageOrModule: "iconfigly-sdk-go",
     symbol: "NewClient",
     kind: "Client",
@@ -494,7 +494,7 @@ export const documentationCategories: readonly DocCategory[] = [
         codeExample: "docker --version && docker compose version",
         bulletPoints: [
           "Docker Desktop 4.25+ or Docker Engine 25+ with Compose v2",
-          "Port 3000 for the Next.js Control Plane Console (iconfigly-web)",
+          "Port 3000 for the Next.js web console (iconfigly-web)",
           "Port 3001 for the Docs & Product Site (iconfigly-docs)",
           "Port 8080 for the Go REST API engine (iconfigly-api)",
           "Port 5432 for PostgreSQL 18 with native uuidv7() support",
@@ -532,7 +532,7 @@ export const documentationCategories: readonly DocCategory[] = [
           "DEV: Sandbox tier with fast write access for engineering teams",
           "QA: Integration testing tier with isolated test bindings",
           "UAT: Pre-production staging tier matching production topology",
-          "PROD: Production tier guarded by multi-approver governance and immutable audit logs",
+          "PROD: Production tier guarded by approvals from more than one person and an audit log that can't be edited",
         ],
       },
       {
@@ -559,7 +559,7 @@ export const documentationCategories: readonly DocCategory[] = [
         id: "scope-tree",
         title: "Hierarchical Scope Resolution",
         description:
-          "Permissions evaluate down the scope tree: Organization -> Project -> Environment -> Service / Resource. Parent grants inherit downward unless overridden.",
+          "Permissions are checked down the scope tree: Organization, then Project, then Environment, then Service or Resource. Parent grants carry downward unless overridden.",
         bulletPoints: [
           "SUPER_ADMIN: Global cluster administrator across all organizations",
           "ORG_ADMIN / ENV_ADMIN: Governance, approval, and post-incident review authority",
@@ -583,7 +583,7 @@ export const documentationCategories: readonly DocCategory[] = [
   },
   {
     id: "audit-trail",
-    title: "4. Cryptographic Immutable Audit Trail",
+    title: "4. A Tamper-Proof Audit Trail",
     summary:
       "Tamper-evident audit ledger backed by PostgreSQL triggers, metadata redaction, and SHA-256 hash chains.",
     sections: [
@@ -591,7 +591,7 @@ export const documentationCategories: readonly DocCategory[] = [
         id: "hash-chain",
         title: "Append-Only Hash Chaining Algorithm",
         description:
-          "Every mutation records an immutable audit row whose record_hash hashes the previous row digest together with the sanitized event payload.",
+          "Every change records an audit row whose record_hash covers the previous row's hash plus the cleaned event payload, so no row can be changed without breaking the chain.",
         codeExample: "record_hash = SHA256(previous_hash || actor_id || action || payload || timestamp)",
         bulletPoints: [
           "PostgreSQL triggers reject any UPDATE or DELETE on audit_logs",
@@ -661,7 +661,7 @@ export const documentationCategories: readonly DocCategory[] = [
   },
   {
     id: "cli-sdks-fleet",
-    title: "7. Developer CLI, Polyglot SDKs & Live Fleet Drift",
+    title: "7. Developer CLI, SDKs & Live Rollout Tracking",
     summary:
       "Consume runtime bundles with 304 ETag caching, inject OpenBao secrets in memory with iconfigly-cli, and monitor rollout convergence across JS, Go, and Java SDKs.",
     sections: [
@@ -681,7 +681,7 @@ export const documentationCategories: readonly DocCategory[] = [
       },
       {
         id: "polyglot-sdks",
-        title: "Polyglot Runtime SDKs (Node.js, Go & Java 21 / Spring Boot 3.4)",
+        title: "Runtime SDKs (Node.js, Go & Java 21 / Spring Boot 3.4)",
         description:
           "Embed official, zero-overhead SDKs directly inside microservices to load atomic RuntimeBundles at startup, poll with conditional If-None-Match ETags (< 2ms 304 Not Modified without hitting OpenBao), and report live heartbeats.",
         codeExample:
@@ -697,12 +697,12 @@ export const documentationCategories: readonly DocCategory[] = [
         id: "polyglot-sdks-fleet",
         title: "Runtime Bundle ETag, Rollout Convergence & Drift State Machine",
         description:
-          "Close the loop between Control Plane state and running fleets. Applying a Change Request initializes a service_rollouts tracker and evaluates every instance heartbeat against the full VersionVector (ConfigVersion + ResourceVersions + SecretVersions).",
+          "Close the loop between iconfigly and your running services. Applying a Change Request starts a service_rollouts tracker and compares every instance heartbeat against the full VersionVector (ConfigVersion + ResourceVersions + SecretVersions).",
         codeExample:
           "GET  /api/v1/runtime/bundle?project=...&service=...&env=uat&resolve_secrets=true\nPOST /api/v1/telemetry/heartbeat\nPOST /api/v1/telemetry/deregister\nGET  /api/v1/projects/{projectID}/services/{serviceSlug}/fleet?env=uat\nGET  /api/v1/projects/{projectID}/change-requests/{changeID}/rollouts",
         bulletPoints: [
           "4-state instance lifecycle: IN_SYNC, DRIFTED (mismatch in config, bound resource, or secret version), STALE (no heartbeat for 90s), and DEREGISTERED (graceful shutdown)",
-          "Rollout convergence auto-transitions IN_PROGRESS -> COMPLETED when 100% of active instances report IN_SYNC, emitting rollout.completed to outbox_events",
+          "A rollout moves from IN_PROGRESS to COMPLETED once 100% of active instances report IN_SYNC, and rollout.completed is written to outbox_events",
           "Background DriftWorker sweeps every 30s: marks 90s-silent instances STALE, flags 10m-stalled rollouts with WARNING/CRITICAL outbox alerts, and prunes 7-day-old stale records",
           "iconfigly-web displays live 5s-polling RolloutProgressBar, FleetInstanceTable, Dashboard Fleet Health cards, and the interactive 4-tab SdkQuickStartDrawer",
         ],

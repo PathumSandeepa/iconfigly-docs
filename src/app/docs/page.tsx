@@ -7,8 +7,10 @@ import {
   testSuiteCommands,
 } from "@/content/docs";
 import { site } from "@/content/site";
+import { adrCount, contextCount } from "@/content/facts";
+import { CodeBlock } from "@/components/ui/code-block";
 import { CodeReferencesView } from "@/components/docs/code-references-view";
-import { DocsHero } from "@/components/docs/docs-hero";
+import { DocsToc, type TocGroup } from "@/components/docs/docs-toc";
 import { OSGuidesTabs } from "@/components/docs/os-guides-tabs";
 import { TestCommandsView } from "@/components/docs/test-commands-view";
 import { PageLayout } from "@/components/layout/page-layout";
@@ -17,145 +19,170 @@ import { AppLink } from "@/components/ui/app-link";
 export const metadata: Metadata = {
   title: `Documentation | ${site.name}`,
   description:
-    "Setup guides for macOS, Linux, and Windows, OpenBao secret engine docs, iconfigly-cli and polyglot SDK manuals (Node.js, Go, Java 21 / Spring Boot 3.4), live fleet drift specs, and test commands.",
+    "Setup guides for macOS, Linux, and Windows, OpenBao secret docs, manuals for the iconfigly CLI and the Node.js, Go and Java 21 / Spring Boot 3.4 SDKs, rollout tracking, and test commands.",
 };
+
+const CONTAINER = "mx-auto w-full max-w-[96rem] px-6 sm:px-10 lg:px-16";
+
+function splitTitle(title: string): { readonly number: string; readonly text: string } {
+  const match = /^(\d+)\.\s*(.*)$/.exec(title);
+  return match ? { number: match[1].padStart(2, "0"), text: match[2] } : { number: "", text: title };
+}
+
+const TOC_GROUPS: readonly TocGroup[] = [
+  { label: "Get started", items: [{ id: "os-matrix", label: "Setup by operating system" }] },
+  {
+    label: "Platform guides",
+    items: documentationCategories.map((cat) => ({ id: cat.id, label: splitTitle(cat.title).text })),
+  },
+  {
+    label: "Reference",
+    items: [
+      { id: "test-suites", label: "Test suites" },
+      { id: "code-references", label: "Code reference" },
+    ],
+  },
+];
+
+function SectionHeader({
+  kicker,
+  title,
+  summary,
+}: {
+  readonly kicker: string;
+  readonly title: string;
+  readonly summary: string;
+}) {
+  return (
+    <header className="flex flex-col gap-6">
+      <span className="font-mono text-sm font-semibold uppercase tracking-[0.18em] text-lime">{kicker}</span>
+      <h2 className="font-display text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl">
+        {title}
+      </h2>
+      <p className="max-w-3xl text-xl leading-[1.7] text-[#C4C4C4]">{summary}</p>
+    </header>
+  );
+}
 
 export default function DocsPage() {
   return (
     <PageLayout>
-      <DocsHero />
+      <section className="relative w-full overflow-hidden border-b border-hairline/70 bg-void py-28 text-white md:py-40">
+        
+        <div className={`${CONTAINER} relative z-10`}>
+          <span className="inline-flex items-center gap-3 rounded-full border border-hairline bg-elevated/80 px-5 py-2 text-sm text-[#D8D8D8]">
+            <span className="size-2 rounded-full bg-lime" />
+            Documentation
+          </span>
+          <h1 className="mt-10 max-w-5xl font-display text-5xl font-bold leading-[1.02] tracking-[-0.035em] text-white sm:text-7xl lg:text-[5.5rem]">
+            Everything you need to <span className="italic font-semibold text-lime">run it.</span>
+          </h1>
+          <p className="mt-10 max-w-3xl text-xl leading-[1.75] text-[#C4C4C4] sm:text-2xl sm:leading-[1.7]">
+            Setup on macOS, Linux and Windows, then the platform guides, test suites and a function-level reference for
+            the API, CLI and SDKs.
+          </p>
+        </div>
+      </section>
 
       <div className="w-full bg-charcoal text-white">
-        <div className="mx-auto max-w-[90rem] px-6 py-14 sm:px-10 lg:px-14">
-          <div className="grid gap-10 lg:grid-cols-4">
-            <aside className="lg:col-span-1">
-              <div className="sticky top-24 flex flex-col gap-4 rounded-[20px] border border-hairline bg-elevated p-5">
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-lime">
-                  Documentation Index
-                </span>
-                <nav className="flex flex-col gap-2">
-                  <a
-                    href="#os-matrix"
-                    className="text-xs font-semibold text-white transition-colors hover:text-lime"
-                  >
-                    Cross-Platform OS Guides
-                  </a>
-                  <a
-                    href="#test-suites"
-                    className="text-xs font-semibold text-white transition-colors hover:text-lime"
-                  >
-                    Test Suites &amp; Verification
-                  </a>
-                  <a
-                    href="#code-references"
-                    className="text-xs font-semibold text-white transition-colors hover:text-lime"
-                  >
-                    Function-Level Specs
-                  </a>
-                  <div className="my-1 border-t border-hairline" />
-                  {documentationCategories.map((cat) => (
-                    <a
-                      key={cat.id}
-                      href={`#${cat.id}`}
-                      className="text-xs font-normal text-[#C4C4C4] transition-colors hover:text-lime"
-                    >
-                      {cat.title}
-                    </a>
-                  ))}
-                </nav>
-                <div className="mt-2 border-t border-hairline pt-4">
-                  <AppLink
-                    href={site.links.console}
-                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-lime px-4 text-xs font-semibold text-ink transition-colors hover:bg-lime-hover"
-                  >
-                    <span>Launch Console</span>
-                    <ArrowUpRight className="size-3.5" />
-                  </AppLink>
-                </div>
-              </div>
-            </aside>
+        <div className={`${CONTAINER} grid gap-20 py-24 lg:grid-cols-[17rem_minmax(0,1fr)] lg:py-32 xl:grid-cols-[19rem_minmax(0,1fr)] xl:gap-28`}>
+          <aside className="hidden lg:block">
+            <div className="sticky top-32 max-h-[calc(100vh-10rem)] overflow-y-auto pr-4">
+              <DocsToc groups={TOC_GROUPS} />
+            </div>
+          </aside>
 
-            <main className="flex flex-col gap-12 lg:col-span-3">
-              <section id="os-matrix" className="scroll-mt-24">
+          <main className="flex min-w-0 max-w-4xl flex-col gap-32">
+            <section id="os-matrix" className="scroll-mt-32">
+              <div className="flex flex-col gap-14">
+                <SectionHeader
+                  kicker="Get started"
+                  title="Set up on your operating system"
+                  summary="Pick your host OS for the Docker Compose bootstrap, readiness checks and verification commands."
+                />
                 <OSGuidesTabs guides={osPlatformGuides} />
-              </section>
+              </div>
+            </section>
 
-              <section id="test-suites" className="scroll-mt-24">
-                <TestCommandsView commands={testSuiteCommands} />
-              </section>
+            {documentationCategories.map((cat) => {
+              const { number, text } = splitTitle(cat.title);
+              return (
+                <section key={cat.id} id={cat.id} className="scroll-mt-32 border-t border-hairline pt-28">
+                  <div className="flex flex-col gap-20">
+                    <SectionHeader kicker={number ? `Guide ${number}` : "Guide"} title={text} summary={cat.summary} />
 
-              <section id="code-references" className="scroll-mt-24">
-                <CodeReferencesView specs={codeReferenceSpecs} />
-              </section>
-
-              {documentationCategories.map((cat) => (
-                <section key={cat.id} id={cat.id} className="flex scroll-mt-24 flex-col gap-6">
-                  <div className="border-b border-hairline pb-4">
-                    <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                      {cat.title}
-                    </h2>
-                    <p className="mt-1.5 text-sm text-[#C4C4C4]">{cat.summary}</p>
-                  </div>
-
-                  <div className="flex flex-col gap-6">
                     {cat.sections.map((sec) => (
-                      <div
-                        key={sec.id}
-                        id={sec.id}
-                        className="flex flex-col gap-3.5 rounded-[20px] border border-hairline bg-elevated p-6"
-                      >
-                        <h3 className="text-lg font-semibold text-white">{sec.title}</h3>
-                        <p className="text-sm leading-relaxed text-[#C4C4C4]">{sec.description}</p>
+                      <article key={sec.id} id={sec.id} className="flex scroll-mt-32 flex-col gap-7">
+                        <h3 className="font-display text-2xl font-bold text-white sm:text-3xl">{sec.title}</h3>
+                        <p className="text-lg leading-[1.8] text-[#C4C4C4]">{sec.description}</p>
 
-                        {sec.codeExample && (
-                          <div className="mt-1 rounded-[14px] border border-hairline bg-void p-4 font-mono text-xs text-lime">
-                            <pre className="overflow-x-auto whitespace-pre-wrap leading-relaxed">{sec.codeExample}</pre>
-                          </div>
-                        )}
+                        {sec.codeExample && <CodeBlock code={sec.codeExample} title="example" />}
 
-                        <ul className="mt-2 flex flex-col gap-2">
+                        <ul className="flex flex-col gap-4">
                           {sec.bulletPoints.map((bp) => (
-                            <li key={bp} className="flex items-start gap-2.5 text-xs leading-relaxed text-[#D8D8D8]">
-                              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-lime" />
+                            <li key={bp} className="flex items-start gap-4 text-lg leading-[1.7] text-[#D8D8D8]">
+                              <span className="mt-3 size-2 shrink-0 rounded-full bg-lime" />
                               <span>{bp}</span>
                             </li>
                           ))}
                         </ul>
-                      </div>
+                      </article>
                     ))}
                   </div>
                 </section>
-              ))}
+              );
+            })}
 
-              <div className="rounded-[20px] border border-lime/30 bg-void p-8 text-white">
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-lime">
-                  Architectural Blueprints
-                </span>
-                <h3 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
-                  Looking for the 39 ADRs &amp; Bounded Contexts?
-                </h3>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#C4C4C4]">
-                  Read through the Domain-Driven Design bounded contexts, 39 Architectural Decision Records (ADR-001 to
-                  ADR-039), OpenBao boundaries, and Phase 4 CLI/SDK contracts.
-                </p>
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <AppLink
-                    href="/architecture"
-                    className="inline-flex h-11 items-center gap-2 rounded-[12px] bg-lime px-5 text-xs font-semibold text-ink transition-colors hover:bg-lime-hover"
-                  >
-                    <span>View Architecture &amp; ADRs</span>
-                    <ArrowUpRight className="size-3.5" />
-                  </AppLink>
-                  <AppLink
-                    href="/releases"
-                    className="inline-flex h-11 items-center gap-2 rounded-[12px] bg-stone px-5 text-xs font-semibold text-ink transition-colors hover:bg-stone-hover"
-                  >
-                    <span>Release Notes (v1 to v4)</span>
-                  </AppLink>
-                </div>
+            <section id="test-suites" className="scroll-mt-32 border-t border-hairline pt-28">
+              <div className="flex flex-col gap-14">
+                <SectionHeader
+                  kicker="Reference"
+                  title="Test suites and static analysis"
+                  summary="Every layer ships automated checks. Run them against the live Docker containers."
+                />
+                <TestCommandsView commands={testSuiteCommands} />
               </div>
-            </main>
-          </div>
+            </section>
+
+            <section id="code-references" className="scroll-mt-32 border-t border-hairline pt-28">
+              <div className="flex flex-col gap-14">
+                <SectionHeader
+                  kicker="Reference"
+                  title="Function-level code reference"
+                  summary="Handlers, adapters, redaction helpers, telemetry services, the CLI supervisor and the SDKs, explained one symbol at a time."
+                />
+                <CodeReferencesView specs={codeReferenceSpecs} />
+              </div>
+            </section>
+
+            <section className="rounded-[32px] border border-lime/30 bg-void p-10 sm:p-14">
+              <span className="font-mono text-sm font-semibold uppercase tracking-[0.16em] text-lime">
+                Looking for the why?
+              </span>
+              <h3 className="mt-5 font-display text-3xl font-bold sm:text-4xl">
+                The {adrCount} decisions and {contextCount} bounded contexts
+              </h3>
+              <p className="mt-5 max-w-2xl text-lg leading-[1.7] text-[#C4C4C4]">
+                Domain-Driven Design contexts, every architecture decision record, OpenBao boundaries and the CLI and
+                SDK contracts.
+              </p>
+              <div className="mt-10 flex flex-wrap items-center gap-4">
+                <AppLink
+                  href="/architecture"
+                  className="inline-flex h-14 items-center gap-2.5 rounded-[14px] bg-lime px-8 text-base font-semibold text-ink transition-colors hover:bg-lime-hover"
+                >
+                  <span>View architecture</span>
+                  <ArrowUpRight className="size-5" />
+                </AppLink>
+                <AppLink
+                  href="/releases"
+                  className="inline-flex h-14 items-center rounded-[14px] bg-stone px-8 text-base font-medium text-ink transition-colors hover:bg-stone-hover"
+                >
+                  Release notes
+                </AppLink>
+              </div>
+            </section>
+          </main>
         </div>
       </div>
     </PageLayout>

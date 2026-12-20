@@ -1,14 +1,15 @@
 import type { SiteProfile } from "@/domain/site";
+import { latestRelease } from "./facts";
 
 const env = typeof process !== "undefined" ? process.env : undefined;
 const consoleUrl = env?.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-const appVersion = (env?.NEXT_PUBLIC_APP_VERSION ?? "4.0.0").replace(/^v/, "");
+const appVersion = (env?.NEXT_PUBLIC_APP_VERSION ?? latestRelease.version).replace(/^v/, "");
 
 export const site: SiteProfile = {
   name: "iconfigly",
-  title: "iconfigly | Open-Source Developer Control Plane",
+  title: "iconfigly | Open-source config and secrets platform",
   description:
-    "Self-hosted internal developer platform built in Go and Next.js. Map microservices and shared resources across environments, manage OpenBao secret rotations and dynamic SQL leases, deliver runtime bundles with ETag caching via CLI and polyglot SDKs (JS, Go, Java), track live rollout convergence, and verify mutations with a SHA-256 audit ledger.",
+    "A self-hosted platform built in Go and Next.js. Keep track of your services and shared resources across every environment, rotate OpenBao secrets, hand out short-lived database logins, deliver config to running apps through a CLI and JS, Go and Java SDKs, watch rollouts catch up, and keep a tamper-proof audit log.",
   version: appVersion,
   author: {
     name: "Pathum Sandeepa",

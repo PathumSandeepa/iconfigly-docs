@@ -19,18 +19,24 @@ Public product website, architectural documentation, and phase engineering bluep
 
 ## Repository Structure
 
+> **Adding a phase, release or ADR?** Read [CONTENT.md](./CONTENT.md). It is content-only: no component or style changes.
+
 ```
 phases/                    Formal engineering blueprints (Phase 1 through Phase 9)
 src/
-├── domain/                Domain contracts and models (release notes, architecture, roadmap)
-├── content/               Structured engineering copy, ADRs, milestones, and samples
+├── domain/                Types and field docs (release, architecture, roadmap)
+├── content/               Single source of truth: roadmap, release notes, ADRs, home highlights
+│   ├── facts.ts           Derived counts and "next phase" (do not edit)
+│   └── validate.ts        Content checks that run at startup and build
 ├── components/
 │   ├── ui/                Atomic UI primitives (ButtonLink, Badge, Card, Separator)
-│   ├── brand/             Logo, arrow badges, and geometric accent decorations
+│   ├── brand/             Logo and animation helpers
 │   ├── icons/             Registry mapping domain IconName to Lucide icons
-│   ├── layout/            Page frame, site header, section heading, site footer
-│   └── sections/          Hero, showcase, capabilities, architecture, release notes, roadmap, quick start
-└── app/                   Next.js App Router root layout, home page, 404, and icon
+│   ├── layout/            Page layout, site header, site footer
+│   ├── roadmap/           Winding road generated from the roadmap list
+│   ├── releases/          Release section
+│   └── sections/          Home page sections and ADR catalog
+└── app/                   Next.js App Router pages, root layout, 404, and icons
 ```
 
 ---

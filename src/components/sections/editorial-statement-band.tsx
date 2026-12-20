@@ -1,23 +1,23 @@
-const CONTRAST_CARDS = [
+const CONTRAST_ROWS = [
   {
-    problem: "Unannounced DB Changes",
-    solution: "Recursive CTE Blast-Radius Preview",
-    accent: "bg-studio-cyan text-ink",
+    problem: "Unannounced database changes",
+    solution: "A preview of what each change will touch",
+    accent: "bg-studio-cyan",
   },
   {
-    problem: "Plaintext .env Files on Disk",
-    solution: "Zero-Disk iconfigly run Injection",
-    accent: "bg-lime text-ink",
+    problem: "Plaintext .env files on disk",
+    solution: "Secrets injected straight into memory",
+    accent: "bg-lime",
   },
   {
-    problem: "Shared Static Passwords",
-    solution: "OpenBao Ephemeral SQL Leases",
-    accent: "bg-studio-orchid text-ink",
+    problem: "Shared static passwords",
+    solution: "Database logins that expire on their own",
+    accent: "bg-studio-orchid",
   },
   {
-    problem: "Silent Fleet Config Drift",
-    solution: "Live Rollout & ETag Drift Telemetry",
-    accent: "bg-studio-coral text-ink",
+    problem: "Silent fleet config drift",
+    solution: "Live tracking of every rollout",
+    accent: "bg-studio-coral",
   },
 ] as const;
 
@@ -25,45 +25,31 @@ export function EditorialStatementBand() {
   return (
     <section
       aria-label="Why iconfigly exists"
-      className="relative w-full border-t border-hairline/70 bg-charcoal py-20 text-white md:py-28"
+      className="relative w-full border-t border-hairline/70 bg-void py-28 text-white md:py-40"
     >
-      <div className="mx-auto w-full max-w-[90rem] px-6 sm:px-10 lg:px-14">
-        {/* Signature Affinity editorial pull-quote block */}
-        <div className="mx-auto max-w-4xl">
-          <span
-            aria-hidden
-            className="block font-display text-7xl font-bold leading-none text-lime sm:text-8xl"
-          >
-            &ldquo;
-          </span>
-          <p className="-mt-3 font-display text-3xl font-normal leading-[1.15] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.5rem]">
-            Config drift creates <span className="italic font-semibold text-lime">outages</span>, not velocity. Every
-            service, secret lease, and running pod should converge on one verified source of truth.
+      <div className="mx-auto w-full max-w-[96rem] px-6 sm:px-10 lg:px-16">
+        <div className="mx-auto max-w-5xl text-center">
+          <span className="font-mono text-sm font-semibold uppercase tracking-[0.18em] text-lime">Why this exists</span>
+          <p className="mt-10 font-display text-4xl font-normal leading-[1.15] tracking-[-0.025em] text-white sm:text-6xl lg:text-[4.5rem]">
+            Config drift creates <span className="italic font-semibold text-lime">outages</span>, not velocity.
           </p>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-5 text-sm text-[#C4C4C4]">
-            <span>01 / Why Control Planes Matter</span>
-            <span className="font-mono text-xs text-lime">Preventing Operational Drift</span>
-          </div>
+          <p className="mx-auto mt-10 max-w-2xl text-lg leading-[1.7] text-[#C4C4C4] sm:text-xl sm:leading-[1.7]">
+            Every service, secret and running instance should agree on one source of truth.
+          </p>
         </div>
 
-        <div className="mt-14 grid gap-4 md:grid-cols-2">
-          {CONTRAST_CARDS.map((card) => (
-            <div
-              key={card.problem}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-hairline bg-elevated p-6"
+        <ul className="mx-auto mt-24 flex max-w-5xl flex-col divide-y divide-hairline border-y border-hairline">
+          {CONTRAST_ROWS.map((row) => (
+            <li
+              key={row.problem}
+              className="grid items-center gap-4 py-8 md:grid-cols-[1fr_auto_1fr] md:gap-10 md:py-10"
             >
-              <div>
-                <span className="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                  Without Control Plane
-                </span>
-                <span className="mt-1 block text-base font-semibold text-white">{card.problem}</span>
-              </div>
-              <span className={`shrink-0 rounded-[8px] px-3.5 py-1.5 text-xs font-semibold ${card.accent}`}>
-                {card.solution}
-              </span>
-            </div>
+              <span className="text-xl text-[#8E8A85] line-through decoration-hairline sm:text-2xl">{row.problem}</span>
+              <span aria-hidden className={`hidden size-3 rounded-full md:block ${row.accent}`} />
+              <span className="text-xl font-semibold text-white sm:text-2xl md:text-right">{row.solution}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
