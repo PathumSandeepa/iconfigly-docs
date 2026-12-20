@@ -1,20 +1,23 @@
-import { MessageCircle } from "lucide-react";
-
 const CONTRAST_CARDS = [
   {
     problem: "Unannounced DB Changes",
     solution: "Recursive CTE Blast-Radius Preview",
-    tone: "bg-signal text-white",
+    accent: "bg-studio-cyan text-ink",
+  },
+  {
+    problem: "Plaintext .env Files on Disk",
+    solution: "Zero-Disk iconfigly run Injection",
+    accent: "bg-lime text-ink",
   },
   {
     problem: "Shared Static Passwords",
     solution: "OpenBao Ephemeral SQL Leases",
-    tone: "bg-amber text-ink",
+    accent: "bg-studio-orchid text-ink",
   },
   {
-    problem: "Unreviewed Emergency Access",
-    solution: "60m Break-Glass + Audit Review",
-    tone: "bg-ink text-white",
+    problem: "Silent Fleet Config Drift",
+    solution: "Live Rollout & ETag Drift Telemetry",
+    accent: "bg-studio-coral text-ink",
   },
 ] as const;
 
@@ -22,65 +25,45 @@ export function EditorialStatementBand() {
   return (
     <section
       aria-label="Why iconfigly exists"
-      className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden border-t border-zinc-200/80 bg-canvas px-6 py-16 sm:px-12 md:py-20 lg:px-24 xl:px-32"
+      className="relative w-full border-t border-hairline/70 bg-charcoal py-20 text-white md:py-28"
     >
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between text-xs font-bold uppercase tracking-widest text-zinc-400">
-        <span>01 / Why Control Planes Matter</span>
-        <span className="hidden sm:inline">Preventing Operational Drift</span>
-      </div>
-
-      <div className="my-auto flex w-full flex-col items-center justify-center py-12 text-center">
-        <div className="relative flex flex-col items-center">
-          <p className="border-b-[5px] border-ink pb-2 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl md:text-6xl lg:text-7xl">
-            Config drift creates
-          </p>
-
-          <div className="relative mt-6 inline-flex items-center justify-center sm:mt-8">
-            <span
-              aria-hidden
-              className="absolute -left-10 -top-12 inline-flex size-11 items-center justify-center rounded-full rounded-br-sm bg-zinc-200/95 text-ink shadow-xs sm:-left-14 sm:-top-16 sm:size-14"
-            >
-              <MessageCircle className="size-5 fill-ink/80 text-ink/80 sm:size-6" />
-            </span>
-
-            <span aria-hidden className="absolute -left-1.5 -top-4 bottom-0 flex flex-col items-center">
-              <span className="size-4 rounded-full bg-signal shadow-xs sm:size-6" />
-              <span className="w-[3.5px] flex-1 bg-signal" />
-            </span>
-
-            <span className="bg-signal/12 px-6 py-2 text-6xl font-extrabold leading-none tracking-[-0.04em] text-ink sm:px-10 sm:text-8xl md:text-[7rem] lg:text-[8.5rem]">
-              outages.
-            </span>
-
-            <span aria-hidden className="absolute -bottom-4 -right-1.5 top-0 flex flex-col items-center">
-              <span className="w-[3.5px] flex-1 bg-signal" />
-              <span className="size-4 rounded-full bg-signal shadow-xs sm:size-6" />
-            </span>
-          </div>
-
-          <p className="mt-7 text-xl font-medium tracking-tight text-zinc-600 sm:mt-9 sm:text-3xl md:text-4xl">
-            Not velocity.
-          </p>
-        </div>
-      </div>
-
-      <div className="mx-auto grid w-full max-w-7xl gap-4 md:grid-cols-3">
-        {CONTRAST_CARDS.map((card) => (
-          <div
-            key={card.problem}
-            className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-2xs"
+      <div className="mx-auto w-full max-w-[90rem] px-6 sm:px-10 lg:px-14">
+        {/* Signature Affinity editorial pull-quote block */}
+        <div className="mx-auto max-w-4xl">
+          <span
+            aria-hidden
+            className="block font-display text-7xl font-bold leading-none text-lime sm:text-8xl"
           >
-            <div>
-              <span className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                Without Control Plane
-              </span>
-              <span className="mt-1 block text-sm font-bold text-ink">{card.problem}</span>
-            </div>
-            <span className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold ${card.tone}`}>
-              {card.solution}
-            </span>
+            &ldquo;
+          </span>
+          <p className="-mt-3 font-display text-3xl font-normal leading-[1.15] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.5rem]">
+            Config drift creates <span className="italic font-semibold text-lime">outages</span>, not velocity. Every
+            service, secret lease, and running pod should converge on one verified source of truth.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-5 text-sm text-[#C4C4C4]">
+            <span>01 / Why Control Planes Matter</span>
+            <span className="font-mono text-xs text-lime">Preventing Operational Drift</span>
           </div>
-        ))}
+        </div>
+
+        <div className="mt-14 grid gap-4 md:grid-cols-2">
+          {CONTRAST_CARDS.map((card) => (
+            <div
+              key={card.problem}
+              className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-hairline bg-elevated p-6"
+            >
+              <div>
+                <span className="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                  Without Control Plane
+                </span>
+                <span className="mt-1 block text-base font-semibold text-white">{card.problem}</span>
+              </div>
+              <span className={`shrink-0 rounded-[8px] px-3.5 py-1.5 text-xs font-semibold ${card.accent}`}>
+                {card.solution}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

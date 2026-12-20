@@ -3,25 +3,28 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold",
+  "inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-xs font-medium transition-colors",
   {
     variants: {
       variant: {
-        brand: "bg-signal text-white",
-        soft: "bg-signal/10 text-signal",
-        signal: "border border-signal/25 bg-signal/10 text-signal",
-        amber: "border border-amber/35 bg-amber/15 text-amber-800",
-        mint: "border border-mint/30 bg-mint/12 text-mint-hover",
-        ice: "border border-ice/30 bg-ice/10 text-ice",
-        ink: "bg-ink text-white",
-        gradient: "bg-hero-gradient text-white",
-        lime: "bg-gold text-ink",
-        outline: "border border-ink/20 bg-white text-ink/75",
-        highlight: "border-2 border-signal/60 bg-white text-inherit",
+        brand: "bg-lime text-ink font-semibold",
+        soft: "border border-hairline bg-elevated text-[#D8D8D8]",
+        signal: "bg-lime/15 text-lime border border-lime/30",
+        amber: "bg-studio-coral/15 text-studio-coral border border-studio-coral/30",
+        mint: "bg-lime/15 text-lime border border-lime/30",
+        ice: "bg-studio-cyan/15 text-studio-cyan border border-studio-cyan/30",
+        orchid: "bg-studio-orchid/15 text-studio-orchid border border-studio-orchid/30",
+        periwinkle: "bg-studio-periwinkle/15 text-studio-periwinkle border border-studio-periwinkle/30",
+        ink: "bg-void text-white border border-hairline",
+        gradient: "bg-affinity-lime-cyan text-ink font-semibold",
+        lime: "bg-lime text-ink font-semibold",
+        outline: "border border-[#505050] bg-transparent text-[#D8D8D8]",
+        lightOutline: "border border-[#505050] bg-transparent text-void",
+        highlight: "border border-lime/50 bg-lime/10 text-lime",
       },
     },
     defaultVariants: {
-      variant: "brand",
+      variant: "soft",
     },
   },
 );

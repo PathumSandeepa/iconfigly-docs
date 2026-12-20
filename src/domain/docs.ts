@@ -27,6 +27,8 @@ export interface CodeReferenceSpec {
   readonly layer:
     | "API Backend (Go 1.27)"
     | "Web Frontend (Next.js 16)"
+    | "Developer CLI (iconfigly-cli)"
+    | "Polyglot SDKs (JS & Go)"
     | "Java 21 & Spring Boot 3.4 Starter";
   readonly packageOrModule: string;
   readonly symbol: string;
@@ -39,7 +41,10 @@ export interface CodeReferenceSpec {
     | "Component"
     | "Adapter"
     | "Value Object"
-    | "PropertySource";
+    | "PropertySource"
+    | "Worker"
+    | "Supervisor"
+    | "Client";
   readonly signature: string;
   readonly description: string;
   readonly details: readonly string[];

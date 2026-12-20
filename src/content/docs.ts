@@ -93,8 +93,12 @@ docker exec -t iconfigly-api go test -coverprofile=coverage.out ./...
 # Run Go race detector
 docker exec -t iconfigly-api go test -race ./...
 
-# Run Next.js control plane E2E tests
-docker exec -t iconfigly-web npm test
+# Run Next.js control plane E2E tests (Phases 1 to 4)
+docker exec -t iconfigly-web npx playwright test
+
+# Run containerized CLI and Polyglot SDK suites (Go, JS, Java 21)
+docker compose --profile tools run --rm cli-dev
+docker compose --profile tools run --rm sdk-test
 
 # Run Next.js production build check
 docker exec -t iconfigly-web npm run build
@@ -140,8 +144,12 @@ docker exec -it iconfigly-api go test ./...
 # Run Go tests with race detection
 docker exec -it iconfigly-api go test -race ./...
 
-# Run Playwright E2E browser tests in web container
+# Run Playwright E2E browser tests in web container (Phases 1 to 4)
 docker exec -it iconfigly-web npx playwright test
+
+# Run containerized CLI and Polyglot SDK suites (Go, JS, Java 21)
+docker compose --profile tools run --rm cli-dev
+docker compose --profile tools run --rm sdk-test
 
 # Run TypeScript check and build in docs container
 docker exec -it iconfigly-docs npm run typecheck
@@ -384,6 +392,78 @@ export const codeReferenceSpecs: readonly CodeReferenceSpec[] = [
     ],
   },
   {
+    layer: "API Backend (Go 1.27)",
+    packageOrModule: "internal/worker",
+    symbol: "DriftWorker",
+    kind: "Worker",
+    signature: "func (w *DriftWorker) Run(ctx context.Context)",
+    description:
+      "Periodic 30-second background sweeper that marks silent instances STALE, flags stalled rollouts with outbox alerts, and prunes historical heartbeats.",
+    details: [
+      "Marks IN_SYNC or DRIFTED instances STALE when last_seen_at exceeds HeartbeatStaleSeconds (default 90s).",
+      "Transitions IN_PROGRESS service_rollouts to STALLED after RolloutStallMinutes (default 10m) with drifted_instances > 0.",
+      "Emits telemetry.drift_detected outbox alerts (WARNING in non-prod, CRITICAL in PROD) and telemetry.rollout_stalled audit rows.",
+      "Prunes DEREGISTERED and STALE instance_heartbeats older than 7 days to keep tables lean.",
+    ],
+  },
+  {
+    layer: "Web Frontend (Next.js 16)",
+    packageOrModule: "src/features/telemetry",
+    symbol: "RolloutProgressBar",
+    kind: "Component",
+    signature: "export function RolloutProgressBar(props: RolloutProgressBarProps)",
+    description:
+      "Live convergence progress panel on Change Request details polling every 5 seconds with TanStack Query to show Updated, Drifted, and Stale fleet counts.",
+    details: [
+      "Displays overall rollout status badge (IN_PROGRESS, COMPLETED, STALLED, SUPERSEDED) and percentage bar.",
+      "Breaks down affected services with expandable drifted instance rows showing exact VersionVector mismatches.",
+      "Paired with FleetInstanceTable and SdkQuickStartDrawer (CLI, Node.js, Go, Java tabs) on Service Context pages.",
+    ],
+  },
+  {
+    layer: "Developer CLI (iconfigly-cli)",
+    packageOrModule: "internal/runner",
+    symbol: "Supervisor",
+    kind: "Supervisor",
+    signature: "func (s *Supervisor) Run(ctx context.Context, opts RunOptions) (int, error)",
+    description:
+      "Flagship zero-disk process supervisor behind iconfigly run that injects resolved runtime bundles into child memory and manages heartbeat and shutdown lifecycles.",
+    details: [
+      "Loads PAT from ~/.config/iconfigly/credentials.json after enforcing strict 0600 file permissions.",
+      "Merges os.Environ() with bundle.FlatEnv directly in os/exec cmd.Env without writing any .env file to disk.",
+      "Runs a ±15% jittered heartbeat loop (supporting --watch hot-restarts on reload_required) and forwards SIGINT/SIGTERM.",
+      "Calls POST /api/v1/telemetry/deregister on exit and propagates the child process exit code.",
+    ],
+  },
+  {
+    layer: "Polyglot SDKs (JS & Go)",
+    packageOrModule: "@iconfigly/sdk (iconfigly-sdk-js)",
+    symbol: "IconfiglyClient",
+    kind: "Client",
+    signature: "class IconfiglyClient extends EventEmitter { load(): Promise<RuntimeBundle>; close(): Promise<void> }",
+    description:
+      "Zero-dependency Node.js 20-26 TypeScript SDK with private #bundle storage, O(1) typed getters, ETag 304 polling, and automatic SIGTERM deregistration.",
+    details: [
+      "Uses native fetch, AbortSignal.timeout, and .unref() timers so background loops never block graceful exit.",
+      "Hides resolved secrets inside private #bundle fields to prevent accidental console.log(client) dumps.",
+      "Emits configUpdated and driftDetected events whenever ETag refresh detects a new VersionVector.",
+    ],
+  },
+  {
+    layer: "Polyglot SDKs (JS & Go)",
+    packageOrModule: "iconfigly-sdk-go",
+    symbol: "NewClient",
+    kind: "Client",
+    signature: "func NewClient(ctx context.Context, opts Options) (*Client, error)",
+    description:
+      "100% standard-library Go 1.27 SDK storing RuntimeBundle snapshots in atomic.Pointer for lock-free high-throughput reads.",
+    details: [
+      "Zero external dependencies in go.mod (uses net/http, sync/atomic, context, and math/rand/v2).",
+      "Atomically swaps *RuntimeBundle on HTTP 200 and skips allocation on HTTP 304 Not Modified.",
+      "Invokes optional OnUpdate(old, new) callbacks and deregisters cleanly on Close(ctx).",
+    ],
+  },
+  {
     layer: "Java 21 & Spring Boot 3.4 Starter",
     packageOrModule: "dev.iconfigly.spring",
     symbol: "IconfiglyPropertySource",
@@ -587,29 +667,44 @@ export const documentationCategories: readonly DocCategory[] = [
     sections: [
       {
         id: "cli-zero-disk-run",
-        title: "Developer CLI (iconfigly-cli)",
+        title: "Developer CLI (iconfigly-cli / icfg) Command Manual",
         description:
-          "Authenticate once with a Personal Access Token (stored with 0600 permissions) and execute services with in-memory secret injection that never writes .env files to disk.",
+          "Authenticate once with a Personal Access Token (enforcing 0600 permissions on ~/.config/iconfigly/credentials.json), inspect service topology, diff environments, fetch ephemeral database leases, and execute services with zero-disk in-memory secret injection.",
         codeExample:
-          "iconfigly login --url http://localhost:8080 --token $ICONFIGLY_TOKEN\niconfigly service context payment-service --project core-banking --env uat\niconfigly run --project core-banking --service payment-service --env uat -- npm start",
+          "iconfigly login --url http://localhost:8080 --token $ICONFIGLY_TOKEN\niconfigly whoami --output table\niconfigly service context payment-service --project core-banking --env uat\niconfigly config pull payment-service --project core-banking --env uat --format env\niconfigly config diff payment-service --project core-banking --from-env uat --to-env prod\niconfigly run --project core-banking --service payment-service --env uat --watch -- npm start\niconfigly access request --project core-banking --env prod --resource payments-db --role VIEWER --duration 60 --reason \"Investigate checkout timeout\"\niconfigly access credentials <request-id> --project core-banking --psql",
         bulletPoints: [
-          "iconfigly run merges configs, resource metadata, and resolved secrets directly into child cmd.Env",
-          "Forwards SIGINT/SIGTERM to child processes and reports CLI heartbeats with graceful deregistration",
-          "Supports config pull, config diff across environments, and access request/credentials inspection",
+          "iconfigly run merges config_items, bound resource metadata (<RESOURCE_SLUG_UPPER_SNAKE>_<KEY>), and resolved OpenBao secrets into child cmd.Env with zero .env files on disk",
+          "--watch automatically restarts the child process when a heartbeat reply reports reload_required: true",
+          "Forwards SIGINT/SIGTERM to the child process, reports CLI heartbeats every 30s (±15% jitter), and calls POST /api/v1/telemetry/deregister on exit",
+          "iconfigly access credentials --psql launches an interactive psql session with ephemeral PGPASSWORD injected strictly in memory",
+        ],
+      },
+      {
+        id: "polyglot-sdks",
+        title: "Polyglot Runtime SDKs (Node.js, Go & Java 21 / Spring Boot 3.4)",
+        description:
+          "Embed official, zero-overhead SDKs directly inside microservices to load atomic RuntimeBundles at startup, poll with conditional If-None-Match ETags (< 2ms 304 Not Modified without hitting OpenBao), and report live heartbeats.",
+        codeExample:
+          "// Node.js / TypeScript (@iconfigly/sdk - zero runtime deps, ESM + CJS)\nconst client = new IconfiglyClient({ apiUrl, token, project: \"core-banking\", service: \"payment-service\", environment: \"uat\" });\nawait client.load(); // private #bundle, O(1) get()/getNumber()/getBoolean()/getResource()/getSecret()\n\n// Go 1.27 (iconfigly-sdk-go - 100% stdlib, atomic.Pointer[RuntimeBundle])\ncfg, err := iconfigly.NewClient(ctx, iconfigly.Options{APIURL: apiURL, Token: token, Project: \"core-banking\", Service: \"payment-service\", Environment: \"uat\"})\ndefer cfg.Close(ctx)\n\n# Java 21 & Spring Boot 3.4 (iconfigly-sdk-ja - EnvironmentPostProcessor)\niconfigly:\n  enabled: true\n  api-url: http://localhost:8080\n  project: core-banking\n  service: payment-service\n  environment: uat",
+        bulletPoints: [
+          "Node.js SDK (@iconfigly/sdk): native fetch, .unref() jittered timers, private #bundle snapshot, and EventEmitter configUpdated / driftDetected hooks",
+          "Go SDK (iconfigly-sdk-go): zero third-party deps in go.mod, lock-free atomic.Pointer reads, OnUpdate(old, new) callbacks, and context-aware Close(ctx)",
+          "Java 21 & Spring Boot 3.4 Starter (iconfigly-sdk-ja): two-module Maven build (iconfigly-client + iconfigly-spring-boot-starter) normalizing @Value(\"${payment.retry.count}\") to PAYMENT_RETRY_COUNT automatically",
+          "All SDKs apply uniform ±15% jitter (ADR-035) to prevent synchronized thundering-herd polls after mass deployments",
         ],
       },
       {
         id: "polyglot-sdks-fleet",
-        title: "Polyglot Runtime SDKs & Fleet Drift Telemetry",
+        title: "Runtime Bundle ETag, Rollout Convergence & Drift State Machine",
         description:
-          "Official zero-overhead SDKs for Node.js/TypeScript (iconfigly-sdk-js), Go 1.27 (iconfigly-sdk-go), and Java 21 / Spring Boot 3.4 (iconfigly-sdk-ja) cache bundles by ETag, apply ±15% jittered heartbeats, and drive real-time RolloutProgressBar views.",
+          "Close the loop between Control Plane state and running fleets. Applying a Change Request initializes a service_rollouts tracker and evaluates every instance heartbeat against the full VersionVector (ConfigVersion + ResourceVersions + SecretVersions).",
         codeExample:
-          "GET  /api/v1/runtime/bundle?project=...&service=...&env=uat&resolve_secrets=true\nPOST /api/v1/telemetry/heartbeat\nGET  /api/v1/projects/{projectID}/services/{serviceSlug}/fleet?env=uat\nGET  /api/v1/projects/{projectID}/change-requests/{changeID}/rollouts",
+          "GET  /api/v1/runtime/bundle?project=...&service=...&env=uat&resolve_secrets=true\nPOST /api/v1/telemetry/heartbeat\nPOST /api/v1/telemetry/deregister\nGET  /api/v1/projects/{projectID}/services/{serviceSlug}/fleet?env=uat\nGET  /api/v1/projects/{projectID}/change-requests/{changeID}/rollouts",
         bulletPoints: [
-          "Node.js SDK (@iconfigly/sdk): native fetch, private #bundle state, EventEmitter reload events",
-          "Go SDK (iconfigly-sdk-go): atomic.Pointer[RuntimeBundle] swaps and OnUpdate callbacks",
-          "Java 21 & Spring Boot 3.4 Starter (iconfigly-sdk-ja): IconfiglyPropertySource normalizing db.pool.max -> DB_POOL_MAX",
-          "DriftWorker marks 90s-silent instances STALE and alerts stalled rollouts after 10 minutes",
+          "4-state instance lifecycle: IN_SYNC, DRIFTED (mismatch in config, bound resource, or secret version), STALE (no heartbeat for 90s), and DEREGISTERED (graceful shutdown)",
+          "Rollout convergence auto-transitions IN_PROGRESS -> COMPLETED when 100% of active instances report IN_SYNC, emitting rollout.completed to outbox_events",
+          "Background DriftWorker sweeps every 30s: marks 90s-silent instances STALE, flags 10m-stalled rollouts with WARNING/CRITICAL outbox alerts, and prunes 7-day-old stale records",
+          "iconfigly-web displays live 5s-polling RolloutProgressBar, FleetInstanceTable, Dashboard Fleet Health cards, and the interactive 4-tab SdkQuickStartDrawer",
         ],
       },
     ],

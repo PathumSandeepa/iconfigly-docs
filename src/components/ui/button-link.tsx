@@ -4,23 +4,24 @@ import { AppLink } from "@/components/ui/app-link";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-full border-2 font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-[12px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime focus-visible:ring-offset-2 focus-visible:ring-offset-void",
   {
     variants: {
       variant: {
-        pill: "border-zinc-200 bg-white text-ink hover:border-ink hover:bg-zinc-50",
-        solid: "border-ink bg-ink text-white hover:border-signal hover:bg-signal",
-        gradient:
-          "border-transparent bg-hero-gradient text-white shadow-[0_12px_26px_-8px_rgba(255,72,0,0.48)] hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-8px_rgba(255,72,0,0.55)]",
-        lime: "border-gold bg-gold text-ink hover:bg-gold/90",
+        lime: "bg-lime text-ink hover:bg-lime-hover active:bg-lime-active",
+        stone: "bg-stone text-ink hover:bg-stone-hover active:bg-muted",
+        white: "bg-white text-void hover:bg-[#ECECEC] active:bg-[#D8D8D8]",
+        solid: "bg-lime text-ink hover:bg-lime-hover active:bg-lime-active",
+        pill: "border border-hairline bg-elevated text-white hover:bg-hairline",
+        gradient: "bg-lime text-ink hover:bg-lime-hover active:bg-lime-active",
       },
       size: {
         default: "h-10 gap-2 px-5 text-sm",
-        lg: "h-13 gap-3 pl-2.5 pr-6 text-sm md:text-base",
+        lg: "h-12 gap-2.5 px-6 text-base",
       },
     },
     defaultVariants: {
-      variant: "pill",
+      variant: "lime",
       size: "default",
     },
   },

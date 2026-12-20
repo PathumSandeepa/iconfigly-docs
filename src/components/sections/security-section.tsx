@@ -8,8 +8,8 @@ const SECURITY_LAYERS = [
     summary:
       "Browser sessions store only SHA-256 digests in PostgreSQL, allowing instant server-side revocation on role changes or offboarding.",
     icon: KeyRound,
-    iconBg: "bg-signal text-white",
-    tagClass: "border-signal/25 bg-signal/10 text-signal",
+    iconBg: "bg-studio-cyan text-ink",
+    tagClass: "border-studio-cyan/30 bg-studio-cyan/10 text-studio-cyan",
   },
   {
     layer: "02",
@@ -18,18 +18,18 @@ const SECURITY_LAYERS = [
     summary:
       "authz.Can checks permissions down Org -> Project -> Env. Emergency Break-Glass caps access at 60m, fires CRITICAL alerts, and requires peer sign-off.",
     icon: Lock,
-    iconBg: "bg-amber text-ink",
-    tagClass: "border-amber/35 bg-amber/15 text-amber-800",
+    iconBg: "bg-studio-orchid text-ink",
+    tagClass: "border-studio-orchid/30 bg-studio-orchid/10 text-studio-orchid",
   },
   {
     layer: "03",
-    title: "OpenBao Leases & redact.SecretString",
-    tag: "Zero Plaintext Secrets",
+    title: "OpenBao Leases & Zero-Disk CLI",
+    tag: "0600 PAT / os/exec Memory",
     summary:
-      "Config versions never store raw passwords. OpenBao rotates KV v2 secrets and issues temporary SQL roles while SecretString masks logs and JSON.",
+      "OpenBao rotates KV v2 secrets and issues ephemeral SQL roles, SecretString masks logs, and iconfigly run injects secrets into child memory with zero .env files on disk.",
     icon: ShieldAlert,
-    iconBg: "bg-ice text-white",
-    tagClass: "border-ice/25 bg-ice/10 text-ice",
+    iconBg: "bg-studio-coral text-ink",
+    tagClass: "border-studio-coral/30 bg-studio-coral/10 text-studio-coral",
   },
   {
     layer: "04",
@@ -38,19 +38,19 @@ const SECURITY_LAYERS = [
     summary:
       "Database triggers block any UPDATE or DELETE on audit_logs while every row hashes the previous record digest.",
     icon: ShieldCheck,
-    iconBg: "bg-mint text-white",
-    tagClass: "border-mint/30 bg-mint/12 text-mint-hover",
+    iconBg: "bg-lime text-ink",
+    tagClass: "border-lime/30 bg-lime/10 text-lime",
   },
 ] as const;
 
 const THREAT_MITIGATIONS = [
   {
-    threat: "Leaked Static DB Passwords",
-    defense: "Replaced by Ephemeral OpenBao SQL Leases Dropped on Expiry",
+    threat: "Plaintext .env Files Committed to Git",
+    defense: "Blocked by In-Memory iconfigly run Injection & 0600 PAT Store",
   },
   {
-    threat: "Unauthorized Prod Self-Approval",
-    defense: "Blocked by Domain Separation-of-Duties Guardrails",
+    threat: "Leaked Static DB Passwords",
+    defense: "Replaced by Ephemeral OpenBao SQL Leases Dropped on Expiry",
   },
   {
     threat: "Accidental Secret Logging",
@@ -64,9 +64,9 @@ const THREAT_MITIGATIONS = [
 
 const HASH_CHAIN_NODES = [
   { block: "Genesis", hash: "0000...0000" },
-  { block: "#0416 Lease", hash: "e91a...c03a" },
-  { block: "#0417 Review", hash: "4d21...91f7" },
-  { block: "#0418 Rotate", hash: "8f3c...d20e" },
+  { block: "#0417 Lease", hash: "e91a...c03a" },
+  { block: "#0418 Rotate", hash: "4d21...91f7" },
+  { block: "#0419 Bundle", hash: "8f3c...d20e" },
 ] as const;
 
 export function SecuritySection() {
@@ -74,23 +74,24 @@ export function SecuritySection() {
     <section
       id="security"
       aria-labelledby="security-heading"
-      className="relative w-full scroll-mt-20 border-y border-zinc-200/80 bg-canvas py-16 md:py-24"
+      className="relative w-full scroll-mt-20 border-t border-hairline/70 bg-charcoal py-20 text-white md:py-28"
     >
-      <div className="mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-14">
+      <div className="mx-auto w-full max-w-[90rem] px-6 sm:px-10 lg:px-14">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
           <div className="flex flex-col gap-6 lg:col-span-5">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-mint/30 bg-white px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-mint-hover shadow-2xs">
-                <span className="size-2 rounded-full bg-mint" />
+              <span className="inline-flex items-center gap-2 rounded-[6px] border border-lime/30 bg-lime/10 px-3 py-1 font-mono text-xs font-semibold text-lime">
+                <span className="size-1.5 rounded-full bg-lime" />
                 Zero-Trust Architecture
               </span>
               <h2
                 id="security-heading"
-                className="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl"
+                className="mt-4 font-display text-4xl font-bold leading-[1.05] tracking-[-0.025em] text-white sm:text-5xl"
               >
-                Security built into every type, lease, and trigger.
+                Security built into every{" "}
+                <span className="italic font-semibold text-lime">type, lease, and trigger.</span>
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-600 sm:text-base">
+              <p className="mt-4 text-sm leading-relaxed text-[#C4C4C4] sm:text-base">
                 Runs inside your own network with zero external SaaS dependencies, OpenBao dynamic credentials,
                 constant-time token checks, and database-enforced audit immutability.
               </p>
@@ -100,26 +101,26 @@ export function SecuritySection() {
               {THREAT_MITIGATIONS.map((item) => (
                 <div
                   key={item.threat}
-                  className="flex flex-col gap-1 rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-2xs"
+                  className="flex flex-col gap-1 rounded-[16px] border border-hairline bg-elevated p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
                       Threat: {item.threat}
                     </span>
-                    <CheckCircle2 className="size-4 shrink-0 text-mint" />
+                    <CheckCircle2 className="size-4 shrink-0 text-lime" />
                   </div>
-                  <span className="text-sm font-bold text-ink">{item.defense}</span>
+                  <span className="text-sm font-semibold text-white">{item.defense}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="flex flex-col gap-5 rounded-[2rem] border border-zinc-200/90 bg-white p-6 shadow-sm sm:p-8 lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-ink">
+          <div className="flex flex-col gap-5 rounded-[20px] border border-white/15 bg-elevated p-6 sm:p-8 lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-4">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#ECECEC]">
                 Defense-in-Depth Control Stack
               </span>
-              <span className="rounded-full bg-mint/12 px-3 py-1 font-mono text-[11px] font-bold text-mint-hover">
+              <span className="rounded-[6px] bg-lime/15 px-3 py-1 font-mono text-[11px] font-semibold text-lime">
                 4 Active Layers
               </span>
             </div>
@@ -130,41 +131,41 @@ export function SecuritySection() {
                 return (
                   <div
                     key={item.layer}
-                    className="flex flex-col justify-between gap-3 rounded-2xl border border-zinc-200/80 bg-canvas/70 p-4"
+                    className="flex flex-col justify-between gap-3 rounded-[16px] border border-hairline bg-void/65 p-5"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className={`inline-flex size-9 items-center justify-center rounded-xl ${item.iconBg}`}>
-                          <Icon className="size-4.5" />
+                        <span className={`inline-flex size-9 items-center justify-center rounded-[10px] ${item.iconBg}`}>
+                          <Icon className="size-4" />
                         </span>
-                        <span className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold ${item.tagClass}`}>
+                        <span className={`rounded-[6px] border px-2.5 py-0.5 font-mono text-[10px] font-semibold ${item.tagClass}`}>
                           {item.tag}
                         </span>
                       </div>
-                      <h3 className="mt-3 text-sm font-bold text-ink">{item.title}</h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">{item.summary}</p>
+                      <h3 className="mt-3.5 text-base font-semibold text-white">{item.title}</h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#C4C4C4]">{item.summary}</p>
                     </div>
                   </div>
                 );
               })}
             </div>
 
-            <div className="rounded-2xl bg-ink p-4 text-white">
+            <div className="rounded-[16px] border border-hairline bg-void p-4 text-white">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-studio-coral">
                   Cryptographic Audit Chain
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-mint">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-lime">
                   <ShieldCheck className="size-3.5" />
                   SHA256(prev || payload) Verified
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {HASH_CHAIN_NODES.map((node) => (
-                  <div key={node.block} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-                    <div className="truncate text-[11px] font-bold text-white">{node.block}</div>
-                    <div className="mt-0.5 font-mono text-[10px] text-amber">{node.hash}</div>
+                  <div key={node.block} className="rounded-[10px] border border-hairline bg-elevated px-3 py-2.5">
+                    <div className="truncate text-[11px] font-semibold text-white">{node.block}</div>
+                    <div className="mt-0.5 font-mono text-[10px] text-lime">{node.hash}</div>
                   </div>
                 ))}
               </div>
