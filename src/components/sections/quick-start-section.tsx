@@ -77,23 +77,21 @@ export function QuickStartSection() {
       ref={sectionRef}
       id="quick-start"
       aria-labelledby="quick-start-heading"
-      className="relative w-full scroll-mt-8 overflow-hidden bg-charcoal py-20 text-white md:py-28"
+      className="relative w-full scroll-mt-8 overflow-hidden       bg-charcoal py-28 text-white md:py-40"
     >
-      <div className="relative z-10 mx-auto w-full max-w-[90rem] px-6 sm:px-10 lg:px-14">
-        {/* Affinity "Zero bucks given" centered editorial header */}
-        <div data-qs-intro className="mx-auto max-w-3xl text-center will-change-transform">
-          <span className="inline-flex items-center gap-2 rounded-[6px] border border-lime/30 bg-lime/10 px-3 py-1 font-mono text-xs font-semibold text-lime">
-            <span className="size-1.5 rounded-full bg-lime" />
-            Zero Cloud Cost &middot; Docker Compose Ready
+            <div className="relative z-10 mx-auto w-full max-w-[96rem] px-6 sm:px-10 lg:px-16">
+              <div data-qs-intro className="mx-auto max-w-4xl text-center will-change-transform">
+                <span className="font-mono text-sm font-semibold uppercase tracking-[0.18em] text-lime">
+                  Zero cloud cost, Docker Compose ready
           </span>
           <h2
             id="quick-start-heading"
-            className="mt-4 font-display text-4xl font-bold leading-[1.02] tracking-[-0.025em] text-white sm:text-6xl"
+                  className="mt-6 font-display text-5xl font-bold leading-[1.02] tracking-[-0.03em] text-white sm:text-7xl"
           >
             Up and running in{" "}
             <span className="italic font-semibold text-lime">three steps.</span>
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-[#C4C4C4]">
+                <p className="mx-auto mt-8 max-w-2xl text-lg leading-[1.7] text-[#C4C4C4] sm:text-xl sm:leading-[1.7]">
             No cloud account, no license key, and no secrets leaving your machine. Boot PostgreSQL 18, OpenBao 2.1,
             Go API, Next.js Console, and Docs locally with{" "}
             <AppLink href="/docs#os-matrix" className="text-lime underline underline-offset-4 hover:text-lime-hover">
@@ -104,44 +102,42 @@ export function QuickStartSection() {
         </div>
 
         {/* Stacked horizontal cards matching Affinity's download cards */}
-        <ol className="mx-auto mt-12 flex max-w-4xl flex-col gap-4">
+        <ol className="mx-auto mt-20 flex max-w-4xl flex-col gap-6">
           {quickStartSteps.map((step, index) => (
             <li
               key={step.title}
               data-qs-step
-              className="flex flex-col gap-4 rounded-[20px] border border-hairline bg-elevated p-6 sm:flex-row sm:items-center sm:justify-between will-change-transform"
+              className="flex flex-col gap-6 rounded-[28px] border border-hairline bg-elevated p-8 sm:flex-row sm:items-center sm:p-10 will-change-transform"
             >
-              <div className="flex min-w-0 flex-1 items-start gap-4">
-                <span
-                  className={`inline-flex size-10 shrink-0 items-center justify-center rounded-[12px] font-mono text-sm font-bold ${
-                    stepBadgeStyles[index] ?? "bg-lime text-ink"
-                  }`}
-                >
-                  0{index + 1}
-                </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-2">
-                  <span className="text-base font-semibold text-white">{step.title}</span>
-                  <code className="flex items-center gap-2.5 overflow-x-auto rounded-[12px] border border-hairline bg-void px-4 py-3 font-mono text-xs text-lime sm:text-sm">
-                    <Terminal className="size-3.5 shrink-0 text-muted" />
-                    <span>{step.command}</span>
-                  </code>
-                </div>
+              <span
+                className={`inline-flex size-14 shrink-0 items-center justify-center rounded-[16px] font-mono text-lg font-bold ${
+                  stepBadgeStyles[index] ?? "bg-lime text-ink"
+                }`}
+              >
+                0{index + 1}
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-4">
+                <span className="text-xl font-semibold text-white">{step.title}</span>
+                <code className="flex items-center gap-3 overflow-x-auto rounded-[14px] border border-hairline bg-void px-5 py-4 font-mono text-sm text-lime sm:text-base">
+                  <Terminal className="size-4 shrink-0 text-muted" />
+                  <span>{step.command}</span>
+                </code>
               </div>
             </li>
           ))}
         </ol>
 
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3.5">
+        <div className="mt-16 flex flex-wrap items-center justify-center gap-4">
           <AppLink
             href={site.links.console}
-            className="inline-flex h-12 items-center gap-2 rounded-[12px] bg-lime px-7 text-base font-medium text-ink transition-colors hover:bg-lime-hover"
+            className="inline-flex h-14 items-center gap-2.5 rounded-[14px] bg-lime px-8 text-base font-semibold text-ink transition-colors hover:bg-lime-hover"
           >
             <span>Open Console</span>
-            <ArrowUpRight className="size-4" />
+            <ArrowUpRight className="size-5" />
           </AppLink>
           <AppLink
             href="/docs"
-            className="inline-flex h-12 items-center gap-2 rounded-[12px] bg-stone px-7 text-base font-medium text-ink transition-colors hover:bg-stone-hover"
+            className="inline-flex h-14 items-center gap-2 rounded-[14px] bg-stone px-8 text-base font-medium text-ink transition-colors hover:bg-stone-hover"
           >
             <span>Read Full Setup Manual</span>
           </AppLink>

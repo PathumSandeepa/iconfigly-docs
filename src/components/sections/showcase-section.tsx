@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Activity, ArrowUpRight, CheckCircle2, GitBranch, Layers, Lock, ShieldCheck, Terminal } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Terminal } from "lucide-react";
 import { AppLink } from "@/components/ui/app-link";
 import { cn } from "@/lib/utils";
 
@@ -16,59 +16,56 @@ interface WorkbenchStage {
   readonly activePillClass: string;
   readonly dotColor: string;
   readonly panelTitle: string;
-  readonly panelTag: string;
 }
 
 const STAGES: readonly WorkbenchStage[] = [
   {
     id: "catalog",
     label: "Catalog",
-    title: "Service Catalog & OpenBao Refs",
+    title: "Every service and secret pointer, mapped.",
     summary:
-      "Register microservices, PostgreSQL, Redis, Kafka, and OpenBao secret pointers across DEV, QA, UAT, and PROD with explicit dependency edges.",
+      "Register microservices, PostgreSQL, Redis, Kafka and OpenBao references across DEV, QA, UAT and PROD with explicit dependency edges.",
     href: "/docs#catalog-management",
     activePillClass: "bg-studio-cyan text-ink",
     dotColor: "bg-studio-cyan",
-    panelTitle: "payments-api / Dependency Topology",
-    panelTag: "4 Environments · OpenBao Connected",
+    panelTitle: "payments-api / dependency topology",
   },
   {
     id: "rbac",
-    label: "RBAC & Leases",
-    title: "Scoped RBAC & Ephemeral Leases",
+    label: "Access",
+    title: "Scoped roles with short-lived leases.",
     summary:
-      "Evaluate permissions down Org -> Project -> Environment -> Resource, issue temporary OpenBao SQL roles, and enforce Break-Glass review.",
+      "Permissions flow down from Org to Project, Environment and Resource. Temporary OpenBao SQL roles and break-glass review keep access honest.",
     href: "/docs#rbac-governance",
     activePillClass: "bg-studio-orchid text-ink",
     dotColor: "bg-studio-orchid",
-    panelTitle: "authz.Can / Effective Permission Matrix",
-    panelTag: "Hierarchical Scope Evaluation",
+    panelTitle: "authz.Can / effective permissions",
   },
   {
     id: "audit",
-    label: "Audit Ledger",
-    title: "Tamper-Evident Audit Ledger",
+    label: "Audit",
+    title: "A ledger nobody can quietly edit.",
     summary:
-      "Every rotation, dynamic lease, bundle resolve, and Break-Glass action appends to a trigger-protected PostgreSQL ledger with SHA-256 chaining.",
+      "Rotations, leases, bundle requests and break-glass actions are appended to a PostgreSQL log that can't be edited, with each row chained to the last by SHA-256.",
     href: "/docs#audit-trail",
     activePillClass: "bg-studio-coral text-ink",
     dotColor: "bg-studio-coral",
-    panelTitle: "audit_logs / Cryptographic Hash Chain",
-    panelTag: "BEFORE UPDATE / DELETE Locked",
+    panelTitle: "audit_logs / cryptographic hash chain",
   },
   {
     id: "runtime",
-    label: "CLI & SDK Fleet",
-    title: "CLI, Polyglot SDKs & Live Fleet",
+    label: "Runtime",
+    title: "Config reaches production, and you can watch it arrive.",
     summary:
-      "Deliver atomic config + resource + secret bundles with 304 ETag caching via iconfigly-cli and JS, Go, or Java 21 SDKs, then track rollout drift.",
+      "Config, resources and secrets reach your services in one bundle through the CLI or the JS, Go and Java SDKs. Cached responses are cheap (304 ETag), and you can see which instances are behind.",
     href: "/docs#cli-sdks-fleet",
     activePillClass: "bg-studio-periwinkle text-ink",
     dotColor: "bg-studio-periwinkle",
-    panelTitle: "payment-service (UAT) / Live Fleet & Rollouts",
-    panelTag: "ETag 304 + Jittered Heartbeats",
+    panelTitle: "payment-service (UAT) / live fleet",
   },
 ] as const;
+
+const ROW = "flex items-center justify-between gap-6 rounded-[18px] border border-hairline bg-void/60 px-6 py-5";
 
 export function ShowcaseSection() {
   const [activeId, setActiveId] = useState<StageId>("runtime");
@@ -77,25 +74,23 @@ export function ShowcaseSection() {
   return (
     <section
       aria-label="Unified control plane workbench"
-      className="relative w-full bg-charcoal py-20 text-white md:py-28"
+      className="relative w-full bg-charcoal py-28 text-white md:py-40"
     >
-      <div className="mx-auto w-full max-w-[90rem] px-6 sm:px-10 lg:px-14">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="font-display text-4xl font-bold leading-[1.02] tracking-[-0.025em] text-white sm:text-6xl lg:text-[4.75rem]">
+      <div className="mx-auto w-full max-w-[96rem] px-6 sm:px-10 lg:px-16">
+        <div className="mx-auto max-w-4xl text-center">
+          <h2 className="font-display text-5xl font-bold leading-[1.02] tracking-[-0.03em] text-white sm:text-7xl lg:text-[5.5rem]">
             No more <span className="italic font-semibold">tool switching.</span>
           </h2>
-          <p className="mt-5 text-base leading-relaxed text-[#C4C4C4] sm:text-lg">
-            Catalog topology, scoped RBAC, OpenBao dynamic leases, SHA-256 audit proofs, and polyglot fleet rollouts
-            live inside one unified control plane.
+          <p className="mx-auto mt-8 max-w-2xl text-lg leading-[1.7] text-[#C4C4C4] sm:text-xl sm:leading-[1.7]">
+            Topology, access, audit and rollouts live in one place, so nobody has to stitch four tools together at 2 a.m.
           </p>
         </div>
 
-        {/* Affinity-style floating pill switcher */}
-        <div className="mt-10 flex justify-center">
+        <div className="mt-16 flex justify-center">
           <div
             role="tablist"
             aria-label="Control plane studios"
-            className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-hairline bg-elevated p-2 shadow-lg"
+            className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-hairline bg-elevated p-2.5 shadow-lg"
           >
             {STAGES.map((stage) => {
               const isActive = stage.id === activeId;
@@ -107,18 +102,11 @@ export function ShowcaseSection() {
                   aria-selected={isActive}
                   onClick={() => setActiveId(stage.id)}
                   className={cn(
-                    "inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-all duration-200",
-                    isActive
-                      ? stage.activePillClass
-                      : "text-[#D8D8D8] hover:bg-hairline hover:text-white",
+                    "inline-flex h-12 items-center gap-2.5 rounded-full px-7 text-base font-semibold transition-all duration-200",
+                    isActive ? stage.activePillClass : "text-[#D8D8D8] hover:bg-hairline hover:text-white",
                   )}
                 >
-                  <span
-                    className={cn(
-                      "size-2 rounded-full",
-                      isActive ? "bg-ink" : stage.dotColor,
-                    )}
-                  />
+                  <span className={cn("size-2 rounded-full", isActive ? "bg-ink" : stage.dotColor)} />
                   <span>{stage.label}</span>
                 </button>
               );
@@ -126,228 +114,118 @@ export function ShowcaseSection() {
           </div>
         </div>
 
-        {/* Stage Window */}
-        <div className="mx-auto mt-8 max-w-5xl overflow-hidden rounded-[20px] border border-hairline bg-elevated shadow-[0_30px_90px_-30px_rgba(0,0,0,0.85)]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline bg-void/70 px-6 py-4">
-            <div className="flex items-center gap-3">
-              <span className={cn("size-2.5 rounded-full", activeStage.dotColor)} />
-              <span className="font-mono text-xs font-semibold text-white sm:text-sm">
-                {activeStage.panelTitle}
-              </span>
-            </div>
-            <span className="rounded-[6px] border border-hairline bg-elevated px-3 py-1 font-mono text-[11px] text-[#D8D8D8]">
-              {activeStage.panelTag}
-            </span>
+        <div className="mx-auto mt-14 max-w-6xl overflow-hidden rounded-[28px] border border-hairline bg-elevated shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)]">
+          <div className="flex items-center gap-3 border-b border-hairline bg-void/70 px-8 py-5">
+            <span className={cn("size-3 rounded-full", activeStage.dotColor)} />
+            <span className="font-mono text-sm font-medium text-white">{activeStage.panelTitle}</span>
           </div>
 
-          <div className="p-6 sm:p-8">
-            <div className="mb-6 flex flex-col justify-between gap-4 border-b border-hairline/70 pb-6 md:flex-row md:items-end">
-              <div className="max-w-2xl">
-                <h3 className="font-display text-2xl font-bold text-white sm:text-3xl">{activeStage.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#C4C4C4]">{activeStage.summary}</p>
-              </div>
+          <div className="grid gap-12 p-8 sm:p-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16 lg:p-16">
+            <div className="flex flex-col items-start justify-center">
+              <h3 className="font-display text-3xl font-bold leading-[1.1] tracking-tight text-white sm:text-4xl">
+                {activeStage.title}
+              </h3>
+              <p className="mt-6 text-base leading-[1.75] text-[#C4C4C4] sm:text-lg sm:leading-[1.75]">
+                {activeStage.summary}
+              </p>
               <AppLink
                 href={activeStage.href}
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[12px] bg-white px-4 text-xs font-semibold text-void transition-colors hover:bg-[#ECECEC]"
+                className="mt-10 inline-flex h-12 items-center gap-2 rounded-[12px] bg-white px-6 text-sm font-semibold text-void transition-colors hover:bg-[#ECECEC]"
               >
-                <span>Open Spec</span>
-                <ArrowUpRight className="size-3.5" />
+                <span>Open the spec</span>
+                <ArrowUpRight className="size-4" />
               </AppLink>
             </div>
 
-            {activeId === "catalog" && (
-              <div className="flex flex-col gap-4">
-                <div className="grid grid-cols-4 gap-2.5">
-                  {["DEV", "QA", "UAT", "PROD"].map((env, idx) => (
-                    <div
-                      key={env}
-                      className={cn(
-                        "rounded-[12px] border px-3 py-2.5 text-center font-mono text-xs font-bold",
-                        idx === 3
-                          ? "border-studio-cyan bg-studio-cyan text-ink"
-                          : "border-hairline bg-void/60 text-[#D8D8D8]",
-                      )}
-                    >
-                      {env}
+            <div className="flex flex-col justify-center gap-4">
+              {activeId === "catalog" &&
+                [
+                  { name: "payments-api", kind: "Go 1.27 service", tier: "PROD healthy" },
+                  { name: "payments-db", kind: "PostgreSQL 18", tier: "Dynamic lease" },
+                  { name: "openbao-kv", kind: "OpenBao 2.1", tier: "KV v2 rotated" },
+                ].map((node) => (
+                  <div key={node.name} className={ROW}>
+                    <div>
+                      <div className="font-mono text-base font-semibold text-white">{node.name}</div>
+                      <div className="mt-1 text-sm text-[#B0A79E]">{node.kind}</div>
                     </div>
-                  ))}
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {[
-                    { name: "payments-api", kind: "Go 1.27 Service", tier: "PROD Healthy" },
-                    { name: "payments-db", kind: "PostgreSQL 18", tier: "Dynamic SQL Lease" },
-                    { name: "openbao-kv", kind: "OpenBao 2.1", tier: "KV v2 Rotated" },
-                    { name: "checkout-events", kind: "Kafka Topic", tier: "Outbox Consumer" },
-                  ].map((node) => (
-                    <div
-                      key={node.name}
-                      className="flex items-center justify-between rounded-[14px] border border-hairline bg-void/60 p-4"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="flex size-9 items-center justify-center rounded-[10px] bg-studio-cyan/15 text-studio-cyan">
-                          <Layers className="size-4" />
-                        </span>
-                        <div>
-                          <div className="font-mono text-xs font-bold text-white">{node.name}</div>
-                          <div className="text-[11px] text-[#B0A79E]">{node.kind}</div>
-                        </div>
-                      </div>
-                      <span className="inline-flex items-center gap-1 rounded-[6px] bg-charcoal px-2.5 py-1 font-mono text-[10px] font-semibold text-studio-cyan">
-                        <GitBranch className="size-3" />
-                        {node.tier}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {activeId === "rbac" && (
-              <div className="flex flex-col gap-4">
-                <div className="flex flex-wrap items-center gap-2 rounded-[14px] border border-hairline bg-void/60 px-4 py-3 font-mono text-xs text-[#C4C4C4]">
-                  <Lock className="size-4 text-studio-orchid" />
-                  <span>Scope Inheritance:</span>
-                  <span className="font-bold text-white">Org</span>
-                  <span className="text-muted">-&gt;</span>
-                  <span className="font-bold text-white">Project (Checkout)</span>
-                  <span className="text-muted">-&gt;</span>
-                  <span className="rounded-[6px] bg-studio-orchid px-2 py-0.5 font-bold text-ink">PROD</span>
-                </div>
-
-                <div className="overflow-hidden rounded-[14px] border border-hairline bg-void/60">
-                  <div className="grid grid-cols-4 border-b border-hairline px-4 py-3 text-xs font-semibold text-muted">
-                    <span>Team</span>
-                    <span className="text-center">DEV</span>
-                    <span className="text-center">UAT</span>
-                    <span className="text-center">PROD</span>
-                  </div>
-                  {[
-                    { team: "Platform", levels: ["Write", "Write", "Write"] },
-                    { team: "Payments", levels: ["Write", "Read", "Lease"] },
-                    { team: "Security", levels: ["Read", "Read", "Review"] },
-                  ].map((row) => (
-                    <div
-                      key={row.team}
-                      className="grid grid-cols-4 items-center border-b border-hairline/60 px-4 py-3.5 text-xs last:border-b-0"
-                    >
-                      <span className="font-semibold text-white">{row.team}</span>
-                      {row.levels.map((lvl, i) => (
-                        <span key={`${row.team}-${i}`} className="flex items-center justify-center gap-1.5">
-                          <span
-                            className={cn(
-                              "size-2 rounded-full",
-                              lvl === "Write"
-                                ? "bg-lime"
-                                : lvl === "Read" || lvl === "Review"
-                                  ? "bg-studio-orchid"
-                                  : "bg-studio-coral",
-                            )}
-                          />
-                          <span className="font-mono text-[#ECECEC]">{lvl}</span>
-                        </span>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {activeId === "audit" && (
-              <div className="flex flex-col gap-3">
-                {[
-                  { seq: "#0419", action: "runtime.bundle_resolved (payment-service v15)", actor: "cli-laptop-a18c", hash: "9c4a12b0...f18a" },
-                  { seq: "#0418", action: "secret_ref.rotated (payments-db v2)", actor: "pathum@iconfigly.dev", hash: "8f3c91a4...d20e" },
-                  { seq: "#0417", action: "access.dynamic_lease_issued (60m)", actor: "dev@iconfigly.dev", hash: "4d21e80b...91f7" },
-                ].map((entry) => (
-                  <div
-                    key={entry.seq}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-hairline bg-void/60 px-4 py-3.5"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="rounded-[6px] bg-studio-coral/15 px-2.5 py-1 font-mono text-xs font-bold text-studio-coral">
-                        {entry.seq}
-                      </span>
-                      <div>
-                        <div className="font-mono text-xs font-semibold text-white">{entry.action}</div>
-                        <div className="text-[11px] text-[#B0A79E]">actor: {entry.actor}</div>
-                      </div>
-                    </div>
-                    <span className="font-mono text-xs text-lime">{entry.hash}</span>
+                    <span className="rounded-full bg-studio-cyan/15 px-4 py-1.5 font-mono text-xs font-semibold text-studio-cyan">
+                      {node.tier}
+                    </span>
                   </div>
                 ))}
-                <div className="mt-1 flex items-center justify-center gap-2 rounded-[12px] border border-lime/30 bg-lime/10 py-2.5 text-xs font-semibold text-lime">
-                  <CheckCircle2 className="size-4" />
-                  <span>Hash Chain Verified &mdash; 0 Tampered Rows</span>
-                </div>
-              </div>
-            )}
 
-            {activeId === "runtime" && (
-              <div className="flex flex-col gap-4">
-                <div className="rounded-[14px] border border-hairline bg-void p-4 font-mono text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#B0A79E]">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-studio-periwinkle">
-                      <Terminal className="size-3.5" />
-                      Zero-Disk Process Injection
-                    </span>
-                    <span className="rounded-[6px] bg-lime/15 px-2 py-0.5 text-[10px] font-semibold text-lime">
-                      304 Not Modified (&lt;2ms)
+              {activeId === "rbac" &&
+                [
+                  { team: "Platform", scope: "All environments", level: "Write", tone: "bg-lime/15 text-lime" },
+                  { team: "Payments", scope: "PROD via lease", level: "Lease", tone: "bg-studio-coral/15 text-studio-coral" },
+                  { team: "Security", scope: "Review only", level: "Read", tone: "bg-studio-orchid/15 text-studio-orchid" },
+                ].map((row) => (
+                  <div key={row.team} className={ROW}>
+                    <div>
+                      <div className="text-base font-semibold text-white">{row.team}</div>
+                      <div className="mt-1 text-sm text-[#B0A79E]">{row.scope}</div>
+                    </div>
+                    <span className={cn("rounded-full px-4 py-1.5 font-mono text-xs font-semibold", row.tone)}>
+                      {row.level}
                     </span>
                   </div>
-                  <div className="mt-2 overflow-x-auto text-white">
-                    $ iconfigly run --project core-banking --service payment-service --env uat -- npm start
-                  </div>
-                </div>
+                ))}
 
-                <div className="rounded-[14px] border border-hairline bg-void/60 p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
-                      <Activity className="size-3.5 text-lime" />
-                      Rollout Convergence (CR #118 -&gt; v15)
-                    </span>
-                    <span className="font-mono text-[11px] font-semibold text-lime">
-                      3 / 4 instances IN_SYNC (75%)
-                    </span>
-                  </div>
-                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-charcoal">
-                    <div className="h-full w-3/4 rounded-full bg-lime" />
-                  </div>
-                </div>
-
-                <div className="grid gap-2.5 sm:grid-cols-2">
+              {activeId === "audit" && (
+                <>
                   {[
-                    { id: "pod-pay-7f9b2", sdk: "SDK_GO", ver: "v15", status: "IN_SYNC", tone: "text-lime bg-lime/15" },
-                    { id: "pod-pay-3c1a8", sdk: "SDK_JS", ver: "v15", status: "IN_SYNC", tone: "text-lime bg-lime/15" },
-                    { id: "spring-pay-01", sdk: "SDK_JAVA", ver: "v15", status: "IN_SYNC", tone: "text-lime bg-lime/15" },
-                    { id: "pod-pay-9e4d1", sdk: "SDK_GO", ver: "v14", status: "DRIFTED", tone: "text-studio-coral bg-studio-coral/15" },
-                  ].map((inst) => (
-                    <div
-                      key={inst.id}
-                      className="flex items-center justify-between gap-2 rounded-[12px] border border-hairline bg-void/60 px-3.5 py-2.5"
-                    >
+                    { seq: "#0419", action: "runtime.bundle_resolved", hash: "9c4a12b0...f18a" },
+                    { seq: "#0418", action: "secret_ref.rotated", hash: "8f3c91a4...d20e" },
+                    { seq: "#0417", action: "access.lease_issued", hash: "4d21e80b...91f7" },
+                  ].map((entry) => (
+                    <div key={entry.seq} className={ROW}>
                       <div>
-                        <div className="font-mono text-xs font-semibold text-white">{inst.id}</div>
-                        <div className="font-mono text-[10px] text-[#B0A79E]">
-                          {inst.sdk} &middot; config {inst.ver}
-                        </div>
+                        <div className="font-mono text-base font-semibold text-white">{entry.action}</div>
+                        <div className="mt-1 font-mono text-sm text-lime">{entry.hash}</div>
                       </div>
-                      <span className={`rounded-[6px] px-2.5 py-0.5 font-mono text-[10px] font-semibold ${inst.tone}`}>
+                      <span className="rounded-full bg-studio-coral/15 px-4 py-1.5 font-mono text-xs font-semibold text-studio-coral">
+                        {entry.seq}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="flex items-center gap-3 rounded-[18px] border border-lime/30 bg-lime/10 px-6 py-4 text-sm font-semibold text-lime">
+                    <CheckCircle2 className="size-5" />
+                    Hash chain verified, 0 tampered rows
+                  </div>
+                </>
+              )}
+
+              {activeId === "runtime" && (
+                <>
+                  <div className="rounded-[18px] border border-hairline bg-void p-6 font-mono text-sm leading-relaxed">
+                    <div className="mb-3 inline-flex items-center gap-2 text-xs font-semibold text-studio-periwinkle">
+                      <Terminal className="size-4" />
+                      Zero-disk injection
+                    </div>
+                    <div className="text-white">$ iconfigly run --env uat -- npm start</div>
+                    <div className="mt-2 text-[#B0A79E]">
+                      <span className="text-lime">200 OK</span> bundle v15, 0 .env files written
+                    </div>
+                  </div>
+                  {[
+                    { id: "pod-pay-7f9b2", sdk: "Go SDK", status: "IN_SYNC", tone: "bg-lime/15 text-lime" },
+                    { id: "spring-pay-01", sdk: "Java SDK", status: "IN_SYNC", tone: "bg-lime/15 text-lime" },
+                    { id: "pod-pay-9e4d1", sdk: "Go SDK", status: "DRIFTED", tone: "bg-studio-coral/15 text-studio-coral" },
+                  ].map((inst) => (
+                    <div key={inst.id} className={ROW}>
+                      <div>
+                        <div className="font-mono text-base font-semibold text-white">{inst.id}</div>
+                        <div className="mt-1 text-sm text-[#B0A79E]">{inst.sdk}</div>
+                      </div>
+                      <span className={cn("rounded-full px-4 py-1.5 font-mono text-xs font-semibold", inst.tone)}>
                         {inst.status}
                       </span>
                     </div>
                   ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-hairline bg-void/50 px-6 py-3.5 text-xs text-[#B0A79E]">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="size-4 text-lime" />
-              <span>PostgreSQL 18 uuidv7(), OpenBao 2.1, ETag Runtime Bundles &amp; RFC 9457</span>
+                </>
+              )}
             </div>
-            <span className="font-mono text-[11px] text-[#C4C4C4]">iconfigly-api · Go 1.27.2</span>
           </div>
         </div>
       </div>

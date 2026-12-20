@@ -30,7 +30,12 @@ export interface ReleaseEndpointGroup {
   readonly endpoints: readonly string[];
 }
 
+/**
+ * One shipped release. Add a new object per phase and register it in `releases` at the bottom of
+ * content/release-notes.ts. The `phase` must match a "live" phase in content/roadmap.ts.
+ */
 export interface ReleaseVersion {
+  readonly phase: number;
   readonly version: string;
   readonly title: string;
   readonly label: string;
@@ -43,4 +48,13 @@ export interface ReleaseVersion {
   readonly adrs?: readonly ReleaseAdrSummary[];
   readonly repositories?: readonly ReleaseRepoScope[];
   readonly endpointGroups?: readonly ReleaseEndpointGroup[];
+  /** Optional. When set on the newest release, it drives the "latest release" band on the home page. */
+  readonly spotlight?: ReleaseSpotlight;
+}
+
+export interface ReleaseSpotlight {
+  readonly headline: string;
+  readonly emphasis: string;
+  readonly body: string;
+  readonly pills: readonly string[];
 }

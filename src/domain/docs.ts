@@ -28,7 +28,7 @@ export interface CodeReferenceSpec {
     | "API Backend (Go 1.27)"
     | "Web Frontend (Next.js 16)"
     | "Developer CLI (iconfigly-cli)"
-    | "Polyglot SDKs (JS & Go)"
+    | "SDKs (JS & Go)"
     | "Java 21 & Spring Boot 3.4 Starter";
   readonly packageOrModule: string;
   readonly symbol: string;

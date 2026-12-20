@@ -65,24 +65,17 @@ export function ClosingSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex w-full flex-col items-center gap-7 overflow-hidden bg-void px-6 py-24 text-center text-white sm:px-10 md:py-32 lg:px-16"
+      className="relative flex w-full flex-col items-center gap-10 overflow-hidden bg-void px-6 py-32 text-center text-white sm:px-10 md:py-48 lg:px-16"
     >
       <p
         ref={quoteRef}
-        className="relative z-10 max-w-4xl font-display text-4xl font-bold leading-[1.06] tracking-[-0.025em] text-white sm:text-6xl md:text-7xl will-change-transform"
+        className="relative z-10 max-w-5xl font-display text-5xl font-bold leading-[1.04] tracking-[-0.03em] text-white sm:text-7xl xl:text-[6rem] will-change-transform"
       >
-        Keep <span className="italic font-semibold text-lime">shipping</span> until you
-        <br />
-        own your platform.
+        Keep <span className="italic font-semibold text-lime">shipping</span> until you own your platform.
       </p>
 
-      <p ref={authorRef} className="relative z-10 text-sm text-[#C4C4C4]">
-        <span className="font-semibold text-white">{site.author.name}</span>
-        <span className="mx-2 text-hairline">&middot;</span>
-        <span className="inline-flex items-center gap-1.5 text-xs text-muted">
-          <span className="size-1.5 rounded-full bg-lime" />
-          {site.author.role}
-        </span>
+      <p ref={authorRef} className="relative z-10 text-base text-[#C4C4C4]">
+        Built by <span className="font-semibold text-white">{site.author.name}</span>, {site.author.role}
       </p>
     </section>
   );

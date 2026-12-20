@@ -50,23 +50,23 @@ export function SiteHeader() {
         aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-lime will-change-transform"
       />
-      <div className="mx-auto flex h-20 w-full max-w-[90rem] items-center justify-between px-6 sm:px-10 lg:px-14">
+      <div className="mx-auto flex h-24 w-full max-w-[96rem] items-center justify-between px-6 sm:px-10 lg:px-16">
         <div className="flex items-center gap-4">
           <AppLink href="/" aria-label={`${site.name} home`}>
             <Logo name={site.name} />
           </AppLink>
-          <span className="hidden items-center gap-1.5 rounded-[6px] border border-hairline bg-elevated px-2.5 py-1 font-mono text-[11px] font-medium text-lime sm:inline-flex">
+          <span className="hidden items-center gap-1.5 rounded-full border border-hairline bg-elevated px-3 py-1.5 font-mono text-xs font-medium text-lime xl:inline-flex">
             <span className="size-1.5 rounded-full bg-lime" />
             v{appVersion} GA
           </span>
         </div>
 
-        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-8 whitespace-nowrap lg:flex xl:gap-10">
           {primaryNavigation.map((item) => (
             <AppLink
               key={item.href}
               href={item.href}
-              className="relative py-2 text-sm font-normal text-[#ECECEC] transition-colors hover:font-medium hover:text-white after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-white after:transition-transform hover:after:scale-x-100"
+              className="relative py-2 text-[15px] font-normal text-[#ECECEC] transition-colors hover:font-medium hover:text-white after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-white after:transition-transform hover:after:scale-x-100"
             >
               {item.label}
             </AppLink>
@@ -77,13 +77,13 @@ export function SiteHeader() {
           <AppLink
             href={site.links.docs}
             aria-label="GitHub Repository"
-            className="hidden h-10 w-10 items-center justify-center rounded-[12px] border border-hairline bg-elevated text-[#ECECEC] transition-colors hover:border-muted hover:text-white sm:inline-flex"
+            className="hidden h-11 w-11 items-center justify-center rounded-[12px] border border-hairline bg-elevated text-[#ECECEC] transition-colors hover:border-muted hover:text-white sm:inline-flex"
           >
             <GithubIcon className="size-4" />
           </AppLink>
           <AppLink
             href={consoleLink.href}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-[12px] bg-lime px-5 text-sm font-medium text-ink transition-colors duration-200 hover:bg-lime-hover active:bg-lime-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime focus-visible:ring-offset-2 focus-visible:ring-offset-void"
+            className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[12px] bg-lime px-6 text-[15px] font-medium text-ink transition-colors duration-200 hover:bg-lime-hover active:bg-lime-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime focus-visible:ring-offset-2 focus-visible:ring-offset-void"
           >
             <span>{consoleLink.label}</span>
             <ArrowUpRight aria-hidden className="size-4" strokeWidth={2.2} />
@@ -92,7 +92,7 @@ export function SiteHeader() {
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle navigation menu"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] border border-hairline bg-elevated text-[#ECECEC] hover:bg-hairline hover:text-white md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] border border-hairline bg-elevated text-[#ECECEC] hover:bg-hairline hover:text-white lg:hidden"
           >
             {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -100,7 +100,7 @@ export function SiteHeader() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-hairline bg-void px-6 py-5 md:hidden">
+        <div className="border-t border-hairline bg-void px-6 py-5 lg:hidden">
           <nav className="flex flex-col gap-3">
             {primaryNavigation.map((item) => (
               <AppLink

@@ -1,4 +1,10 @@
-export type AdrPhase = "Phase 1" | "Phase 2" | "Phase 3" | "Phase 4";
+/** "Phase 5", "Phase 6" and so on. Must match a phase number in content/roadmap.ts. */
+export type AdrPhase = `Phase ${number}`;
+
+/**
+ * Grouping used by the decision filter. To add a new category, add it here,
+ * then add its label to `adrCategoryLabels` in content/architecture.ts (TypeScript will remind you).
+ */
 export type AdrCategory =
   | "core"
   | "security"
@@ -19,14 +25,7 @@ export interface ArchitectureDecision {
 export interface BoundedContextInfo {
   readonly name: string;
   readonly pkg: string;
-  readonly category:
-    | "Core"
-    | "Catalog"
-    | "Governance"
-    | "Change Safety"
-    | "Secrets Engine"
-    | "Runtime & Fleet"
-    | "Shared";
+  readonly category: string;
   readonly phase: AdrPhase;
   readonly summary: string;
   readonly keyArtifacts: readonly string[];

@@ -13,7 +13,6 @@ const buttonVariants = cva(
         white: "bg-white text-void hover:bg-[#ECECEC] active:bg-[#D8D8D8]",
         solid: "bg-lime text-ink hover:bg-lime-hover active:bg-lime-active",
         pill: "border border-hairline bg-elevated text-white hover:bg-hairline",
-        gradient: "bg-lime text-ink hover:bg-lime-hover active:bg-lime-active",
       },
       size: {
         default: "h-10 gap-2 px-5 text-sm",

@@ -16,7 +16,6 @@ const badgeVariants = cva(
         orchid: "bg-studio-orchid/15 text-studio-orchid border border-studio-orchid/30",
         periwinkle: "bg-studio-periwinkle/15 text-studio-periwinkle border border-studio-periwinkle/30",
         ink: "bg-void text-white border border-hairline",
-        gradient: "bg-affinity-lime-cyan text-ink font-semibold",
         lime: "bg-lime text-ink font-semibold",
         outline: "border border-[#505050] bg-transparent text-[#D8D8D8]",
         lightOutline: "border border-[#505050] bg-transparent text-void",

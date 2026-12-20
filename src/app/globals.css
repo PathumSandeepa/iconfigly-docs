@@ -55,42 +55,14 @@
 }
 
 @layer utilities {
+  @media (prefers-reduced-motion: reduce) {
+    .animate-affinity-marquee {
+      animation: none;
+    }
+  }
+
   .font-display {
     font-family: var(--font-fraunces), Georgia, serif;
-  }
-
-  .bg-affinity-glow {
-    background-image: radial-gradient(
-      140% 90% at 50% 0%,
-      rgba(167, 241, 117, 0.14) 0%,
-      rgba(8, 217, 242, 0.06) 42%,
-      rgba(0, 0, 0, 0) 76%
-    );
-  }
-
-  .bg-affinity-lime-cyan {
-    background-image: radial-gradient(203.76% 119.16% at 13.08% 82.64%, #a7f175 0%, #0dc7c5 100%);
-  }
-
-  .bg-dot-matrix {
-    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-
-  .bg-dot-matrix-dark {
-    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-
-  .bg-hero-gradient {
-    background-image: linear-gradient(95deg, #a7f175 0%, #7de89c 54%, #08d9f2 100%);
-  }
-
-  .text-hero-gradient {
-    background-image: linear-gradient(95deg, #a7f175 0%, #7de89c 55%, #08d9f2 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
   }
 
   .animate-affinity-marquee {

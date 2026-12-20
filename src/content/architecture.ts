@@ -1,4 +1,5 @@
 import type {
+  AdrCategory,
   ArchitectureDecision,
   BoundedContextInfo,
   DddLayerSpec,
@@ -6,6 +7,21 @@ import type {
   SecurityControlSpec,
   VerificationGateSpec,
 } from "@/domain/architecture";
+
+/**
+ * ARCHITECTURE CONTENT: layers, request flow, security controls, test gates, bounded contexts and ADRs.
+ * To record a new decision: append to `architectureDecisions` with the next ADR number and a "Phase N" value.
+ * To record a new module: append to `boundedContexts`. The architecture page picks up both automatically.
+ */
+
+/** Label shown on the ADR filter for each category. Every `AdrCategory` must have one. */
+export const adrCategoryLabels: Record<AdrCategory, string> = {
+  core: "Core and data",
+  security: "Security",
+  "change-safety": "Change safety",
+  "secrets-engine": "OpenBao",
+  "runtime-sdks": "CLI and SDKs",
+};
 
 export const dddLayers: readonly DddLayerSpec[] = [
   {
@@ -128,7 +144,7 @@ export const verificationGates: readonly VerificationGateSpec[] = [
     tone: "ink",
   },
   {
-    label: "Playwright E2E & Polyglot SDK Suites",
+    label: "Playwright E2E & Multi-Language SDK Suites",
     command: "npx playwright test && docker compose --profile tools run --rm sdk-test",
     scope: "Phases 1 to 4 UI rollout specs plus CLI, Node.js, Go, and Java 21 contract suites",
     tone: "mint",
@@ -173,7 +189,7 @@ export const boundedContexts: readonly BoundedContextInfo[] = [
     keyArtifacts: ["PermissionEvaluator", "AccessRequest", "BreakGlassGuard", "PostIncidentReview"],
   },
   {
-    name: "Immutable Audit Context",
+    name: "Audit Context",
     pkg: "internal/audit",
     category: "Governance",
     phase: "Phase 1",
@@ -316,7 +332,7 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     area: "Authorization Model",
     decision: "Hierarchical Scoped RBAC (authz.Can)",
     rationale:
-      "Evaluates grants along Organization -> Project -> Environment -> Service/Resource with time-bound leases and ancestor inheritance.",
+      "Evaluates grants along Organization, then Project, Environment and Service or Resource, with time-bound leases and ancestor inheritance.",
     alternative: "Flat organization roles (rejected because teams need per-environment access boundaries).",
   },
   {
@@ -374,7 +390,7 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     phase: "Phase 2",
     category: "change-safety",
     area: "Rollback Semantics",
-    decision: "Forward-Only Immutable Version Append",
+    decision: "Forward-Only Version Append",
     rationale:
       "Rolling back v15 to v14 appends v16 with v14 values, preserving a monotonic ledger linked to the rollback Change Request.",
     alternative: "Deleting versions or moving pointers backward (rejected because it destroys audit history).",
@@ -424,7 +440,7 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     phase: "Phase 2",
     category: "change-safety",
     area: "Worker Deployment",
-    decision: "Unified internal/worker (Embedded or Standalone)",
+    decision: "One internal/worker (Embedded or Standalone)",
     rationale:
       "Runs embedded in cmd/server for lightweight local dev while cmd/worker scales out as dedicated worker replicas in production.",
     alternative: "Mandatory separate worker container locally (rejected because it doubles local container memory usage).",
@@ -564,7 +580,7 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     phase: "Phase 4",
     category: "runtime-sdks",
     area: "Drift Evaluation",
-    decision: "Multi-Dimensional VersionVector Comparison",
+    decision: "Comparing Every VersionVector Dimension Together",
     rationale:
       "Evaluates ConfigVersion, ResourceVersions, and SecretVersions simultaneously so database credential rotations also trigger reload_required.",
     alternative: "Comparing only a single config version integer (rejected because resource and OpenBao rotations would be missed).",
@@ -613,7 +629,7 @@ export const architectureDecisions: readonly ArchitectureDecision[] = [
     id: "ADR-039",
     phase: "Phase 4",
     category: "runtime-sdks",
-    area: "Containerized Polyglot CI",
+    area: "Containerized Multi-Language CI",
     decision: "Docker Compose tools Profile (cli-dev & sdk-test)",
     rationale:
       "Runs Go 1.27.2, Node.js 26, and Java 21 / Maven tests identically inside reproducible containers without local host toolchains.",
