@@ -49,7 +49,7 @@ export function RoadmapSection() {
       <SectionHeading
         id="roadmap-heading"
         title="Multi-Phase Engineering Roadmap"
-        description="Phases 1 through 3 are live with catalog governance, change safety, OpenBao secret rotation, dynamic SQL leases, and Break-Glass review. Phase 4 CLI and SDKs is next."
+        description="Phases 1 through 4 are live with catalog governance, change safety, OpenBao secret rotation, dynamic SQL leases, Break-Glass review, iconfigly-cli, and Node.js, Go, and Java 21 SDKs. Phase 5 Kubernetes Operator & Helm is next."
       />
       <StaggeredContainer
         selector="li"

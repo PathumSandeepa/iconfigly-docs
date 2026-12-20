@@ -2,7 +2,7 @@ import type { SiteProfile } from "@/domain/site";
 
 const env = typeof process !== "undefined" ? process.env : undefined;
 const consoleUrl = env?.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-const appVersion = (env?.NEXT_PUBLIC_APP_VERSION ?? "1.0.0").replace(/^v/, "");
+const appVersion = (env?.NEXT_PUBLIC_APP_VERSION ?? "4.0.0").replace(/^v/, "");
 
 export const site: SiteProfile = {
   name: "iconfigly",
@@ -19,5 +19,10 @@ export const site: SiteProfile = {
     docs: "https://github.com/PathumSandeepa/iconfigly-docs",
     api: "https://github.com/PathumSandeepa/iconfigly-api",
     web: "https://github.com/PathumSandeepa/iconfigly-web",
+    infra: "https://github.com/PathumSandeepa/iconfigly-infra",
+    cli: "https://github.com/PathumSandeepa/iconfigly-cli",
+    sdkJs: "https://github.com/PathumSandeepa/iconfigly-sdk-js",
+    sdkGo: "https://github.com/PathumSandeepa/iconfigly-sdk-go",
+    sdkJava: "https://github.com/PathumSandeepa/iconfigly-sdk-ja",
   },
 };

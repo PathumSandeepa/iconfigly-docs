@@ -1,60 +1,62 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowUpRight, KeyRound, Layers, Presentation } from "lucide-react";
+import { Activity, ArrowUpRight, CheckCircle2, KeyRound, Layers, ShieldCheck, Terminal } from "lucide-react";
 import { ensureGsapRegistered, gsap, REDUCED_MOTION_QUERY, useGSAP } from "@/lib/gsap";
 import { site } from "@/content/site";
 import { useAppVersion } from "@/components/providers/version-provider";
 import { AppLink } from "@/components/ui/app-link";
 
-const TECH_LOGOS = [
-  { name: "Go 1.27", style: "font-sans italic font-bold tracking-tight" },
-  { name: "PostgreSQL 18", style: "font-sans font-extrabold tracking-tight" },
-  { name: "OpenBao 2.1", style: "font-mono font-bold tracking-tight" },
-  { name: "Next.js 16", style: "font-mono font-semibold tracking-tight" },
-  { name: "Docker Compose", style: "font-serif font-semibold tracking-normal" },
+const MARQUEE_ITEMS = [
+  "Go 1.27 Monolith",
+  "PostgreSQL 18 UUIDv7",
+  "OpenBao 2.1 Secrets",
+  "Next.js 16 Console",
+  "iconfigly-cli Zero-Disk Run",
+  "@iconfigly/sdk (Node.js / TS)",
+  "iconfigly-sdk-go (Stdlib)",
+  "iconfigly-sdk-ja (Java 21 / Spring Boot 3.4)",
+  "304 ETag Runtime Bundles",
+  "SHA-256 Audit Ledger",
+  "Docker Compose Ready",
 ] as const;
 
 export function HeroSection() {
   const appVersion = useAppVersion();
   const sectionRef = useRef<HTMLElement>(null);
-  const row1Ref = useRef<HTMLDivElement>(null);
-  const row2Ref = useRef<HTMLDivElement>(null);
-  const row3Ref = useRef<HTMLDivElement>(null);
-  const row4Ref = useRef<HTMLDivElement>(null);
-  const bottomBarRef = useRef<HTMLDivElement>(null);
+  const eyebrowRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const subtitleRef = useRef<HTMLParagraphElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       ensureGsapRegistered();
       if (!sectionRef.current) return;
 
-      const rows = [row1Ref.current, row2Ref.current, row3Ref.current, row4Ref.current].filter(Boolean);
-      const mm = gsap.matchMedia();
+      const targets = [
+        eyebrowRef.current,
+        titleRef.current,
+        subtitleRef.current,
+        ctaRef.current,
+        stageRef.current,
+      ].filter(Boolean);
 
+      const mm = gsap.matchMedia();
       mm.add(REDUCED_MOTION_QUERY, () => {
-        gsap.set([...rows, bottomBarRef.current].filter(Boolean), { clearProps: "all" });
+        gsap.set(targets, { clearProps: "all" });
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-        tl.from(rows, {
-          y: 22,
+        gsap.from(targets, {
+          y: 20,
           opacity: 0,
-          scale: 0.97,
           stagger: 0.08,
           duration: 0.65,
+          ease: "power3.out",
           clearProps: "transform",
-        }).from(
-          bottomBarRef.current,
-          {
-            y: 16,
-            opacity: 0,
-            duration: 0.5,
-            clearProps: "transform",
-          },
-          "-=0.25",
-        );
+        });
       });
 
       return () => mm.revert();
@@ -66,192 +68,216 @@ export function HeroSection() {
     <section
       ref={sectionRef}
       aria-labelledby="hero-heading"
-      className="relative flex min-h-[calc(100vh-4rem)] w-full flex-col justify-between overflow-hidden bg-white px-6 pb-8 pt-6 sm:px-12 sm:pb-10 sm:pt-8 lg:px-20 xl:px-24"
+      className="relative flex w-full flex-col overflow-hidden bg-void text-white"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-dot-matrix opacity-45"
-        style={{
-          maskImage: "radial-gradient(ellipse 88% 76% at 50% 46%, black 42%, transparent 100%)",
-          WebkitMaskImage: "radial-gradient(ellipse 88% 76% at 50% 46%, black 42%, transparent 100%)",
-        }}
-      />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-affinity-glow" />
 
-      <div className="relative z-10 flex w-full items-center justify-between text-[11px] font-semibold uppercase tracking-widest text-zinc-400">
-        <span className="inline-flex items-center gap-2">
-          <span className="size-2 rounded-full bg-signal" />
-          Open-Source Developer Control Plane
-        </span>
-        <span className="hidden items-center gap-2 sm:inline-flex">
-          Self-Hosted, Docker Ready
-          <span className="size-2 rounded-full bg-mint" />
-        </span>
-      </div>
-
-      <div className="relative z-10 my-auto flex w-full flex-col items-center justify-center py-8 md:py-10">
+      <div className="relative z-10 mx-auto flex w-full max-w-[90rem] flex-col items-center px-6 pb-16 pt-14 text-center sm:px-10 sm:pb-20 sm:pt-20 lg:px-14 lg:pt-24">
         <div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 top-1/2 h-96 w-[88%] max-w-6xl -translate-x-1/2 -translate-y-1/2 rounded-full bg-signal/16 blur-3xl"
-        />
+          ref={eyebrowRef}
+          className="inline-flex flex-wrap items-center justify-center gap-2.5 rounded-[6px] border border-hairline bg-elevated px-3.5 py-1.5 text-xs font-medium text-[#D8D8D8]"
+        >
+          <span className="size-2 rounded-full bg-lime" />
+          <span className="font-mono font-semibold text-lime">v{appVersion} GA</span>
+          <span className="text-hairline">|</span>
+          <span>Open-Source Developer Control Plane</span>
+          <span className="hidden text-hairline sm:inline">|</span>
+          <span className="hidden text-[#B0A79E] sm:inline">Self-Hosted &amp; Zero Cloud Cost</span>
+        </div>
 
-        <span aria-hidden className="pointer-events-none absolute left-4 top-1/3 size-2.5 rounded-full bg-mint sm:left-12" />
-        <span aria-hidden className="pointer-events-none absolute bottom-12 left-8 size-4 rounded-full bg-signal sm:left-20" />
-        <span aria-hidden className="pointer-events-none absolute left-20 top-12 hidden size-2 rounded-full bg-ink/40 md:block" />
-        <span aria-hidden className="pointer-events-none absolute right-8 top-14 hidden size-2.5 rounded-full bg-amber md:block lg:right-20" />
-        <span aria-hidden className="pointer-events-none absolute bottom-14 right-6 size-4 rounded-full bg-signal sm:right-20" />
-        <span aria-hidden className="pointer-events-none absolute bottom-24 right-4 size-2.5 rounded-full bg-mint sm:right-12" />
-
-        <h1 id="hero-heading" className="sr-only">
-          iconfigly control plane, Self-Hosted Internal Developer Platform
+        <h1
+          id="hero-heading"
+          ref={titleRef}
+          className="mt-7 max-w-5xl font-display text-[3.5rem] font-bold leading-[0.98] tracking-[-0.03em] text-white sm:text-[5.5rem] lg:text-[7.75rem]"
+        >
+          Control{" "}
+          <span className="italic font-semibold text-white">freely.</span>
         </h1>
 
-        <div className="relative flex flex-col items-center gap-3.5 sm:gap-5 md:gap-6">
-          <div
-            ref={row1Ref}
-            className="relative z-20 flex items-center justify-center drop-shadow-[0_20px_34px_rgba(255,72,0,0.18)]"
-          >
-            <div className="relative flex items-center rounded-full bg-signal p-1.5 pr-1.5 shadow-sm">
-              <div className="relative z-10 flex h-16 items-center rounded-full border-2 border-signal bg-white px-8 sm:h-22 sm:px-12 md:h-26 md:px-16 lg:h-28 lg:px-20">
-                <span className="pb-1 text-[2.15rem] font-extrabold leading-[1.1] tracking-[-0.04em] text-ink sm:text-[3.35rem] md:text-[4.35rem] lg:text-[5rem]">
-                  iconfigly
-                </span>
-              </div>
+        <p
+          ref={subtitleRef}
+          className="mt-6 max-w-2xl text-base leading-relaxed text-[#C4C4C4] sm:text-xl sm:leading-relaxed"
+        >
+          Map microservices and shared resources across every environment, rotate OpenBao secrets and dynamic SQL
+          leases, deliver runtime bundles via CLI and polyglot SDKs, and track live fleet convergence — all from one
+          self-hosted platform.
+        </p>
 
-              <div className="hidden h-16 w-12 bg-signal sm:block sm:h-22 sm:w-20 md:h-26 md:w-28 lg:h-28 lg:w-40" />
-
-              <div className="relative flex h-16 items-center gap-2.5 rounded-full bg-gradient-to-r from-white via-[#ffe8c2] to-amber pl-1.5 pr-2.5 sm:h-22 sm:gap-3.5 sm:pr-4 md:h-26 md:pr-5 lg:h-28 lg:pr-6">
-                <div className="flex size-14 items-center justify-center rounded-full border-2 border-signal/70 bg-white shadow-xs sm:size-19 md:size-23 lg:size-25">
-                  <svg viewBox="0 0 40 40" className="size-8 sm:size-11 md:size-13" fill="none" aria-hidden>
-                    <path d="M20 7L31 13V26L20 32L9 26V13L20 7Z" fill="#dbeafe" stroke="#3b82f6" strokeWidth="1.5" />
-                    <path d="M20 7V19.5M31 13L20 19.5M9 13L20 19.5" stroke="#3b82f6" strokeWidth="1.4" />
-                    <rect x="18" y="17.5" width="4" height="4" fill="#ffffff" stroke="#3b82f6" strokeWidth="1.2" />
-                  </svg>
-                </div>
-                <div className="hidden size-12 rounded-full bg-gradient-to-br from-[#fde68a] via-amber to-signal opacity-95 sm:block sm:size-16 md:size-20 lg:size-22" />
-              </div>
-            </div>
-          </div>
-
-          <div
-            ref={row2Ref}
-            className="relative z-20 flex flex-wrap items-center justify-center gap-4 sm:gap-7 md:gap-9"
-          >
-            <div className="flex h-15 items-center gap-4 rounded-full bg-amber-pill pl-8 pr-2.5 shadow-[0_14px_28px_-10px_rgba(255,72,0,0.4)] sm:h-20 sm:gap-5 sm:pl-11 sm:pr-3 md:h-24 md:pl-14">
-              <span className="text-[1.85rem] font-extrabold leading-none tracking-[-0.03em] text-white sm:text-[2.85rem] md:text-[3.5rem] lg:text-[4rem]">
-                control
-              </span>
-              <span className="flex size-11 items-center justify-center rounded-full bg-white shadow-inner sm:size-15 md:size-18">
-                <span className="size-5 rounded-full bg-gradient-to-br from-[#fef08a] via-amber to-signal shadow-xs sm:size-7 md:size-8" />
-              </span>
-            </div>
-
-            <div className="relative flex h-15 items-center rounded-full rounded-bl-sm bg-gradient-to-r from-ink via-[#26262a] to-[#52525b] px-3.5 shadow-md sm:h-20 sm:px-5 md:h-24 md:px-6">
-              <div className="flex items-center gap-3 rounded-full bg-white px-4 py-2 shadow-xs sm:px-5 sm:py-2.5 md:px-6 md:py-3">
-                <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-signal text-white sm:size-9">
-                  <Layers className="size-4 sm:size-5" />
-                  <span className="absolute -right-0.5 -top-0.5 size-3 rounded-full border-2 border-white bg-mint" />
-                </span>
-                <div className="flex flex-col leading-tight">
-                  <span className="text-xs font-bold text-ink sm:text-sm md:text-base">iconfigly Core</span>
-                  <span className="text-[10px] text-zinc-500 sm:text-xs">@control-plane v{appVersion} GA</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div ref={row3Ref} className="relative z-20 flex items-center justify-center">
-            <div className="relative flex items-center rounded-full bg-signal p-1.5 shadow-[0_14px_28px_-10px_rgba(255,72,0,0.38)]">
-              <div className="flex h-14 items-center pl-2.5 pr-4 sm:h-18 sm:pl-4 sm:pr-7 md:h-22 md:pr-9">
-                <span className="flex size-10 items-center justify-center rounded-full border-2 border-white/90 text-white sm:size-14 md:size-16">
-                  <Presentation className="size-5 sm:size-6 md:size-7" />
-                </span>
-              </div>
-
-              <div className="relative flex h-14 items-center rounded-full bg-white px-8 shadow-xs sm:h-18 sm:px-12 md:h-22 md:px-16">
-                <span className="bg-gradient-to-r from-ink via-ink to-zinc-400 bg-clip-text text-[2rem] font-extrabold leading-none tracking-[-0.035em] text-transparent sm:text-[3.1rem] md:text-[3.85rem]">
-                  plane.
-                </span>
-                <span
-                  aria-hidden
-                  className="absolute -right-1.5 top-1/2 size-3.5 -translate-y-1/2 rounded-full bg-gradient-to-br from-[#fde047] to-signal shadow-xs"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div ref={row4Ref} className="relative z-10 flex items-center justify-center">
-            <div className="flex items-center gap-2 rounded-full bg-signal p-2 shadow-[0_18px_32px_-12px_rgba(255,72,0,0.4)] sm:gap-3 sm:p-2.5">
-              <div className="flex size-13 items-center justify-center rounded-full bg-sand sm:size-17 md:size-19">
-                <span className="flex size-8 items-center justify-center rounded-md bg-ink text-xs font-extrabold leading-none text-white sm:size-10">
-                  iC.
-                </span>
-              </div>
-              <div className="flex size-13 items-center justify-center rounded-full bg-ink sm:size-17 md:size-19">
-                <span className="relative flex size-9 items-center justify-center rounded-full border border-zinc-700 sm:size-12">
-                  <span className="absolute left-2 top-2 size-2.5 rounded-full bg-white" />
-                </span>
-              </div>
-              <div className="flex size-13 items-center justify-center rounded-full bg-white text-ink sm:size-17 md:size-19">
-                <KeyRound aria-hidden className="size-6 sm:size-7" strokeWidth={2} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="relative z-10 mx-auto my-2 flex w-full max-w-4xl flex-wrap items-center justify-center gap-x-10 gap-y-2 sm:gap-x-14">
-        {TECH_LOGOS.map((item) => (
-          <span key={item.name} className={`text-sm text-zinc-400 sm:text-base ${item.style}`}>
-            {item.name}
-          </span>
-        ))}
-      </div>
-
-      <div
-        ref={bottomBarRef}
-        className="relative z-10 flex w-full flex-col justify-between gap-6 border-t border-zinc-200/80 pt-5 lg:flex-row lg:items-center"
-      >
-        <div className="flex flex-wrap items-center gap-6 sm:gap-8">
-          <div className="flex flex-col">
-            <span className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">20+</span>
-            <span className="text-xs font-medium text-zinc-500">Go Packages</span>
-          </div>
-
-          <div className="h-8 w-px bg-zinc-200" aria-hidden />
-
-          <div className="flex flex-col">
-            <span className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">30 ADRs</span>
-            <span className="text-xs font-medium text-zinc-500">Blueprints</span>
-          </div>
-
+        <div ref={ctaRef} className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
           <AppLink
-            href="/releases"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-live px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-xs transition-transform hover:-translate-y-0.5"
+            href="/docs"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-[12px] bg-lime px-7 text-base font-medium text-ink transition-colors duration-200 hover:bg-lime-hover active:bg-lime-active"
           >
-            <span>v{appVersion} GA</span>
+            <span>Explore Docs</span>
+            <ArrowUpRight className="size-4" strokeWidth={2.2} />
+          </AppLink>
+          <AppLink
+            href={site.links.console}
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-[12px] bg-stone px-7 text-base font-medium text-ink transition-colors duration-200 hover:bg-stone-hover active:bg-muted"
+          >
+            <span>Launch Console</span>
+          </AppLink>
+          <AppLink
+            href="/architecture"
+            className="inline-flex h-12 items-center justify-center rounded-[12px] border border-hairline bg-elevated px-6 text-sm font-medium text-white transition-colors hover:border-muted hover:bg-hairline/60"
+          >
+            39 ADRs &amp; Architecture
           </AppLink>
         </div>
 
-        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
-          <p className="max-w-lg text-xs leading-relaxed text-zinc-600 sm:text-sm">
-            {site.description}
-          </p>
-
-          <div className="flex shrink-0 items-center gap-2.5">
-            <AppLink
-              href="/docs"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-ink px-6 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-signal"
-            >
-              <span>Explore Docs</span>
-              <ArrowUpRight className="size-4" />
-            </AppLink>
-            <AppLink
-              href="/architecture"
-              className="inline-flex h-11 items-center justify-center rounded-full border border-zinc-200 bg-white px-5 text-xs font-semibold text-ink transition-colors hover:border-ink"
-            >
-              Architecture
-            </AppLink>
+        {/* Architectural Control Plane Command Stage */}
+        <div
+          ref={stageRef}
+          className="mt-14 w-full max-w-6xl overflow-hidden rounded-[20px] border border-hairline bg-elevated text-left shadow-[0_24px_80px_-24px_rgba(0,0,0,0.9)]"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline bg-charcoal/80 px-5 py-3.5">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1.5" aria-hidden>
+                <span className="size-2.5 rounded-full bg-studio-coral" />
+                <span className="size-2.5 rounded-full bg-lime" />
+                <span className="size-2.5 rounded-full bg-studio-cyan" />
+              </div>
+              <span className="font-mono text-xs font-medium text-[#ECECEC]">
+                iconfigly control plane &mdash; core-banking / payment-service (UAT)
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-[6px] bg-lime/15 px-2.5 py-0.5 font-mono text-[11px] font-medium text-lime">
+                ETag 304 (&lt;2ms)
+              </span>
+              <span className="rounded-[6px] border border-hairline bg-void px-2.5 py-0.5 font-mono text-[11px] text-[#C4C4C4]">
+                OpenBao 2.1 Connected
+              </span>
+            </div>
           </div>
+
+          <div className="grid divide-y divide-hairline lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+            {/* Left: Zero-disk CLI runtime terminal */}
+            <div className="flex flex-col justify-between gap-5 p-6 lg:col-span-7">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-lime">
+                    <Terminal className="size-3.5" />
+                    Zero-Disk Runtime Injection
+                  </span>
+                  <span className="font-mono text-[11px] text-muted">0 .env files written</span>
+                </div>
+
+                <div className="mt-3 rounded-[14px] border border-hairline bg-void p-4 font-mono text-xs leading-relaxed">
+                  <div className="text-[#B0A79E]">$ iconfigly run --project core-banking --service payment-service --env uat -- npm start</div>
+                  <div className="mt-2.5 flex flex-col gap-1 text-[#D8D8D8]">
+                    <div>
+                      <span className="text-lime">[bundle]</span> GET /api/v1/runtime/bundle &rarr; <span className="text-studio-cyan">200 OK</span> (v15, sha256:9f2c41a)
+                    </div>
+                    <div>
+                      <span className="text-studio-orchid">[openbao]</span> resolved 2 KV v2 refs in memory (<span className="text-[#B0A79E]">[REDACTED]</span>)
+                    </div>
+                    <div>
+                      <span className="text-studio-periwinkle">[fleet]</span> heartbeat IN_SYNC &middot; next poll 30s (&plusmn;15% jitter)
+                    </div>
+                    <div>
+                      <span className="text-studio-coral">[audit]</span> sealed #0419 runtime.bundle_resolved (SHA-256 verified)
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                {[
+                  { value: "8 Repos", label: "CLI + JS, Go & Java SDKs", accent: "text-lime" },
+                  { value: "39 ADRs", label: "Phases 1 to 4 Shipped", accent: "text-studio-cyan" },
+                  { value: "0 Files", label: "Secrets Never Hit Disk", accent: "text-studio-orchid" },
+                ].map((stat) => (
+                  <div key={stat.label} className="rounded-[12px] border border-hairline bg-charcoal/55 px-3.5 py-3">
+                    <div className={`font-display text-xl font-bold sm:text-2xl ${stat.accent}`}>{stat.value}</div>
+                    <div className="mt-0.5 text-[11px] text-[#C4C4C4]">{stat.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right: Live 4-pillar status + fleet convergence */}
+            <div className="flex flex-col justify-between gap-5 bg-charcoal/40 p-6 lg:col-span-5">
+              <div className="flex flex-col gap-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-white">
+                    <Activity className="size-3.5 text-lime" />
+                    Live Rollout Convergence
+                  </span>
+                  <span className="font-mono text-xs font-semibold text-lime">4 / 4 IN_SYNC</span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-void">
+                  <div className="h-full w-full rounded-full bg-lime" />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2.5">
+                {[
+                  {
+                    icon: Layers,
+                    label: "Service Topology",
+                    detail: "payments-db · session-cache · events-bus",
+                    pill: "4 Tiers",
+                    color: "text-studio-cyan bg-studio-cyan/15",
+                  },
+                  {
+                    icon: KeyRound,
+                    label: "OpenBao Secrets",
+                    detail: "KV v2 Rotated · Dynamic SQL Leases",
+                    pill: "Active",
+                    color: "text-studio-orchid bg-studio-orchid/15",
+                  },
+                  {
+                    icon: ShieldCheck,
+                    label: "Audit Hash Chain",
+                    detail: "PostgreSQL Trigger-Locked Ledger",
+                    pill: "Verified",
+                    color: "text-studio-coral bg-studio-coral/15",
+                  },
+                  {
+                    icon: CheckCircle2,
+                    label: "Polyglot Fleet",
+                    detail: "CLI · SDK_JS · SDK_GO · SDK_JAVA",
+                    pill: "v15 Synced",
+                    color: "text-lime bg-lime/15",
+                  },
+                ].map((row) => {
+                  const Icon = row.icon;
+                  return (
+                    <div
+                      key={row.label}
+                      className="flex items-center justify-between gap-3 rounded-[12px] border border-hairline bg-void/70 px-3.5 py-2.5"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className={`inline-flex size-8 shrink-0 items-center justify-center rounded-[8px] ${row.color}`}>
+                          <Icon className="size-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-white">{row.label}</div>
+                          <div className="truncate font-mono text-[11px] text-[#B0A79E]">{row.detail}</div>
+                        </div>
+                      </div>
+                      <span className={`shrink-0 rounded-[6px] px-2 py-0.5 font-mono text-[10px] font-semibold ${row.color}`}>
+                        {row.pill}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Signature Affinity-style high-contrast Lime Marquee Ribbon */}
+      <div className="relative z-10 w-full overflow-hidden bg-lime py-4 text-ink">
+        <div className="animate-affinity-marquee flex w-max items-center gap-10 whitespace-nowrap">
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+            <div key={`${item}-${idx}`} className="inline-flex items-center gap-10">
+              <span className="font-sans text-sm font-bold tracking-tight text-ink sm:text-base">{item}</span>
+              <span aria-hidden className="size-1.5 rounded-full bg-ink/40" />
+            </div>
+          ))}
         </div>
       </div>
     </section>

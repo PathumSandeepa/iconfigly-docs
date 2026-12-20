@@ -44,29 +44,29 @@ export function SiteHeader() {
   });
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-zinc-200/80 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-hairline/70 bg-void/90 backdrop-blur-md">
       <div
         ref={progressRef}
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-hero-gradient will-change-transform"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-lime will-change-transform"
       />
-      <div className="flex h-16 w-full items-center justify-between px-6 sm:px-10 lg:px-14 xl:px-20">
+      <div className="mx-auto flex h-20 w-full max-w-[90rem] items-center justify-between px-6 sm:px-10 lg:px-14">
         <div className="flex items-center gap-4">
           <AppLink href="/" aria-label={`${site.name} home`}>
             <Logo name={site.name} />
           </AppLink>
-          <span className="hidden items-center gap-1.5 rounded-full border border-signal/25 bg-signal/8 px-2.5 py-0.5 text-[11px] font-semibold text-signal sm:inline-flex">
-            <span className="size-1.5 rounded-full bg-mint" />
+          <span className="hidden items-center gap-1.5 rounded-[6px] border border-hairline bg-elevated px-2.5 py-1 font-mono text-[11px] font-medium text-lime sm:inline-flex">
+            <span className="size-1.5 rounded-full bg-lime" />
             v{appVersion} GA
           </span>
         </div>
 
-        <nav aria-label="Primary" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
           {primaryNavigation.map((item) => (
             <AppLink
               key={item.href}
               href={item.href}
-              className="text-sm font-medium text-zinc-600 transition-colors hover:text-ink"
+              className="relative py-2 text-sm font-normal text-[#ECECEC] transition-colors hover:font-medium hover:text-white after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-white after:transition-transform hover:after:scale-x-100"
             >
               {item.label}
             </AppLink>
@@ -77,22 +77,22 @@ export function SiteHeader() {
           <AppLink
             href={site.links.docs}
             aria-label="GitHub Repository"
-            className="hidden rounded-full border border-zinc-200 p-2 text-zinc-700 transition-colors hover:border-ink hover:text-ink sm:inline-flex"
+            className="hidden h-10 w-10 items-center justify-center rounded-[12px] border border-hairline bg-elevated text-[#ECECEC] transition-colors hover:border-muted hover:text-white sm:inline-flex"
           >
             <GithubIcon className="size-4" />
           </AppLink>
           <AppLink
             href={consoleLink.href}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-ink px-5 text-xs font-semibold text-white shadow-xs transition-all duration-200 hover:bg-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-[12px] bg-lime px-5 text-sm font-medium text-ink transition-colors duration-200 hover:bg-lime-hover active:bg-lime-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime focus-visible:ring-offset-2 focus-visible:ring-offset-void"
           >
             <span>{consoleLink.label}</span>
-            <ArrowUpRight aria-hidden className="size-3.5" strokeWidth={2.5} />
+            <ArrowUpRight aria-hidden className="size-4" strokeWidth={2.2} />
           </AppLink>
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle navigation menu"
-            className="inline-flex items-center justify-center rounded-lg p-2 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] border border-hairline bg-elevated text-[#ECECEC] hover:bg-hairline hover:text-white md:hidden"
           >
             {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -100,22 +100,22 @@ export function SiteHeader() {
       </div>
 
       {mobileOpen && (
-        <div className="border-b border-zinc-200 bg-white px-6 py-4 md:hidden">
+        <div className="border-t border-hairline bg-void px-6 py-5 md:hidden">
           <nav className="flex flex-col gap-3">
             {primaryNavigation.map((item) => (
               <AppLink
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="py-1 text-sm font-medium text-zinc-700 hover:text-signal"
+                className="rounded-[10px] px-3 py-2 text-base font-medium text-[#ECECEC] transition-colors hover:bg-elevated hover:text-lime"
               >
                 {item.label}
               </AppLink>
             ))}
-            <div className="pt-2">
+            <div className="mt-2 border-t border-hairline pt-3">
               <AppLink
                 href={site.links.docs}
-                className="flex items-center gap-2 py-1 text-sm font-medium text-zinc-600"
+                className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-[#C4C4C4] hover:text-white"
               >
                 <GithubIcon className="size-4" />
                 GitHub Repository

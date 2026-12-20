@@ -122,6 +122,13 @@ export const v4ReleaseNotes: ReleaseVersion = {
         "Prevents secret leakage onto developer disks or git trees by never writing temporary .env files.",
     },
     {
+      id: "ADR-033",
+      area: "Instance Identity",
+      decision: "Composite Key (environment_id, service_id, instance_id) + Deregister Hook",
+      rationale:
+        "Prevents NAT IP collisions across local containers and pods, and marks gracefully shutting-down instances DEREGISTERED so deployments never trigger false drift.",
+    },
+    {
       id: "ADR-034",
       area: "Drift Detection",
       decision: "Multi-Dimensional Version Vector Evaluation",
@@ -136,11 +143,32 @@ export const v4ReleaseNotes: ReleaseVersion = {
         "Randomizes interval sleeps across restarted service fleets to prevent synchronized API request spikes.",
     },
     {
+      id: "ADR-036",
+      area: "CLI Framework & Credentials",
+      decision: "Go spf13/cobra + Standard net/http + 0600 Credential Store",
+      rationale:
+        "Compiles to a single dependency-free cross-platform binary while enforcing strict 0600 permissions on ~/.config/iconfigly/credentials.json.",
+    },
+    {
+      id: "ADR-037",
+      area: "Node.js / TypeScript SDK",
+      decision: "Zero-Dependency Native fetch + EventEmitter (@iconfigly/sdk)",
+      rationale:
+        "Eliminates transitive runtime dependencies on Node.js 20 to 26 while supporting private #bundle storage and dual ESM/CJS builds.",
+    },
+    {
       id: "ADR-038",
       area: "Java & Spring Integration",
       decision: "Java 21 HttpClient Core + Spring Boot 3.4 EnvironmentPostProcessor",
       rationale:
         "Injects iConfigly runtime configs before bean initialization with automatic dot/kebab-case normalization to UPPER_SNAKE_CASE.",
+    },
+    {
+      id: "ADR-039",
+      area: "Containerized Polyglot CI",
+      decision: "Docker Compose tools Profile (cli-dev & sdk-test)",
+      rationale:
+        "Runs Go 1.27.2, Node.js 26, and Java 21 / Maven suites inside reproducible containers without requiring local host toolchains.",
     },
   ],
   repositories: [

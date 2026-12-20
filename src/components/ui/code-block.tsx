@@ -32,14 +32,14 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 text-xs font-mono shadow-md",
+        "group relative flex flex-col overflow-hidden rounded-[16px] border border-hairline bg-void text-xs font-mono",
         className,
       )}
     >
-      <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900/90 px-3.5 py-2">
+      <div className="flex items-center justify-between border-b border-hairline bg-elevated px-4 py-2.5">
         <div className="flex items-center gap-2">
           <Terminal className="size-3.5 text-lime" />
-          <span className="font-mono text-2xs uppercase tracking-wider text-zinc-400">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-[#B0A79E]">
             {title ?? language}
           </span>
         </div>
@@ -47,7 +47,7 @@ export function CodeBlock({
           type="button"
           onClick={handleCopy}
           aria-label="Copy code to clipboard"
-          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-2xs font-sans text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
+          className="inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1 font-sans text-[11px] font-medium text-[#C4C4C4] transition-colors hover:bg-hairline hover:text-white"
         >
           {copied ? (
             <>
@@ -62,7 +62,7 @@ export function CodeBlock({
           )}
         </button>
       </div>
-      <pre className="overflow-x-auto p-4 text-lime/95 leading-relaxed selection:bg-brand selection:text-white">
+      <pre className="overflow-x-auto p-4 leading-relaxed text-[#E5F9D5] selection:bg-lime selection:text-ink">
         <code>{code}</code>
       </pre>
     </div>

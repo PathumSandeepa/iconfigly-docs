@@ -17,21 +17,22 @@ export function CodeReferencesView({ specs }: CodeReferencesViewProps) {
   const activeSpecs = specs.filter((s) => s.layer === activeLayer);
 
   return (
-    <div className="flex flex-col gap-6 rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xs">
+    <div className="flex flex-col gap-6 rounded-[20px] border border-hairline bg-elevated p-6 text-white sm:p-8">
       <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand">
-          <Code2 className="size-4 text-brand" />
+        <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-studio-orchid">
+          <Code2 className="size-4" />
           <span>Internal Engineering Mechanics</span>
         </div>
-        <h3 className="text-xl font-bold tracking-tight text-zinc-900">
+        <h3 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
           Function-Wise Codebase Reference
         </h3>
-        <p className="text-xs leading-relaxed text-zinc-600">
-          Technical breakdown of core HTTP handlers, OpenBao adapters, secret redaction helpers, and Next.js proxy routing.
+        <p className="text-sm leading-relaxed text-[#C4C4C4]">
+          Technical breakdown of core HTTP handlers, OpenBao adapters, secret redaction helpers, runtime bundle &amp;
+          telemetry services, iconfigly-cli supervisor, polyglot SDKs, and Next.js proxy routing.
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-zinc-200 pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-hairline pb-4">
         {layers.map((layer) => {
           const isActive = layer === activeLayer;
           return (
@@ -40,10 +41,10 @@ export function CodeReferencesView({ specs }: CodeReferencesViewProps) {
               type="button"
               onClick={() => setActiveLayer(layer)}
               className={cn(
-                "inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all",
+                "inline-flex items-center gap-2 rounded-[10px] px-3.5 py-2 text-xs font-semibold transition-colors",
                 isActive
-                  ? "bg-brand text-white shadow-xs"
-                  : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900",
+                  ? "bg-lime text-ink"
+                  : "border border-hairline bg-void text-[#D8D8D8] hover:border-muted hover:text-white",
               )}
             >
               <Cpu className="size-3.5" />
@@ -53,43 +54,36 @@ export function CodeReferencesView({ specs }: CodeReferencesViewProps) {
         })}
       </div>
 
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5">
         {activeSpecs.map((spec) => (
           <div
             key={`${spec.packageOrModule}-${spec.symbol}`}
-            className="flex flex-col gap-3 rounded-xl border border-zinc-200/90 bg-zinc-50/50 p-5 transition-all hover:border-zinc-300"
+            className="flex flex-col gap-3.5 rounded-[16px] border border-hairline bg-void/65 p-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <FileCode2 className="size-4 text-brand" />
-                <span className="font-mono text-xs font-semibold text-zinc-500">
-                  {spec.packageOrModule}
-                </span>
-                <span className="text-zinc-300">/</span>
-                <span className="font-mono text-sm font-bold text-zinc-900">
-                  {spec.symbol}
-                </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <FileCode2 className="size-4 text-lime" />
+                <span className="font-mono text-xs font-medium text-[#B0A79E]">{spec.packageOrModule}</span>
+                <span className="text-hairline">/</span>
+                <span className="font-mono text-sm font-bold text-white">{spec.symbol}</span>
               </div>
-              <span className="rounded-full bg-brand/10 border border-brand/20 px-2.5 py-0.5 text-2xs font-bold text-brand">
+              <span className="rounded-[6px] border border-lime/30 bg-lime/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-lime">
                 {spec.kind}
               </span>
             </div>
 
             <CodeBlock code={spec.signature} language="signature" />
 
-            <p className="text-xs leading-relaxed text-zinc-700">{spec.description}</p>
+            <p className="text-xs leading-relaxed text-[#D8D8D8]">{spec.description}</p>
 
-            <div className="flex flex-col gap-1.5 rounded-lg border border-zinc-200/70 bg-white p-3.5">
-              <span className="text-2xs font-bold uppercase tracking-wider text-zinc-500">
-                Implementation Details & Guarantees
+            <div className="flex flex-col gap-2 rounded-[12px] border border-hairline bg-elevated p-4">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
+                Implementation Details &amp; Guarantees
               </span>
               <ul className="flex flex-col gap-1.5">
                 {spec.details.map((detail) => (
-                  <li
-                    key={detail}
-                    className="flex items-start gap-2 text-xs leading-relaxed text-zinc-600"
-                  >
-                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand" />
+                  <li key={detail} className="flex items-start gap-2 text-xs leading-relaxed text-[#C4C4C4]">
+                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-lime" />
                     <span>{detail}</span>
                   </li>
                 ))}

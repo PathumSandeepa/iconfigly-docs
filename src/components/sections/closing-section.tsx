@@ -22,16 +22,15 @@ export function ClosingSection() {
         if (quoteRef.current) {
           gsap.fromTo(
             quoteRef.current,
-            { y: 36, scale: 0.94, opacity: 0.15 },
+            { y: 28, opacity: 0.2 },
             {
               y: 0,
-              scale: 1,
               opacity: 1,
               ease: "power2.out",
               clearProps: "transform",
               scrollTrigger: {
                 trigger: sectionRef.current,
-                start: "top 92%",
+                start: "top 90%",
                 end: "top 58%",
                 scrub: 0.8,
               },
@@ -42,7 +41,7 @@ export function ClosingSection() {
         if (authorRef.current) {
           gsap.fromTo(
             authorRef.current,
-            { y: 18, opacity: 0 },
+            { y: 16, opacity: 0 },
             {
               y: 0,
               opacity: 1,
@@ -66,32 +65,22 @@ export function ClosingSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex w-full flex-col items-center gap-6 overflow-hidden border-t border-zinc-200/80 bg-canvas px-6 py-20 text-center sm:px-10 md:py-28 lg:px-16"
+      className="relative flex w-full flex-col items-center gap-7 overflow-hidden bg-void px-6 py-24 text-center text-white sm:px-10 md:py-32 lg:px-16"
     >
-      {/* Balanced tactile confetti dots matching hero */}
-      <span aria-hidden className="pointer-events-none absolute left-12 top-16 size-3 rounded-full bg-signal/80" />
-      <span aria-hidden className="pointer-events-none absolute left-24 bottom-16 size-2 rounded-full bg-mint" />
-      <span aria-hidden className="pointer-events-none absolute right-14 top-20 size-2.5 rounded-full bg-amber" />
-      <span aria-hidden className="pointer-events-none absolute right-24 bottom-14 size-3 rounded-full bg-signal" />
-
       <p
         ref={quoteRef}
-        className="relative z-10 text-3xl font-extrabold leading-snug tracking-tight text-ink sm:text-4xl md:text-5xl will-change-transform"
+        className="relative z-10 max-w-4xl font-display text-4xl font-bold leading-[1.06] tracking-[-0.025em] text-white sm:text-6xl md:text-7xl will-change-transform"
       >
-        Keep{" "}
-        <span className="inline-flex items-center rounded-full border-2 border-signal bg-white px-5 py-0.5 text-ink shadow-xs">
-          shipping
-        </span>{" "}
-        until you
+        Keep <span className="italic font-semibold text-lime">shipping</span> until you
         <br />
-        own your <span className="text-hero-gradient">platform.</span>
+        own your platform.
       </p>
 
-      <p ref={authorRef} className="relative z-10 text-sm text-zinc-600">
-        <span className="font-bold text-ink">{site.author.name}</span>
-        <br />
-        <span className="inline-flex items-center gap-1.5 text-xs text-zinc-500">
-          <span className="size-1.5 rounded-full bg-mint" />
+      <p ref={authorRef} className="relative z-10 text-sm text-[#C4C4C4]">
+        <span className="font-semibold text-white">{site.author.name}</span>
+        <span className="mx-2 text-hairline">&middot;</span>
+        <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+          <span className="size-1.5 rounded-full bg-lime" />
           {site.author.role}
         </span>
       </p>

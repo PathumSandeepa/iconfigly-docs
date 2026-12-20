@@ -13,31 +13,31 @@ interface TestCommandsViewProps {
 export function TestCommandsView({ commands }: TestCommandsViewProps) {
   const [filter, setFilter] = useState<"all" | "api" | "web" | "infra">("all");
 
-  const filteredCommands =
-    filter === "all" ? commands : commands.filter((c) => c.target === filter);
+  const filteredCommands = filter === "all" ? commands : commands.filter((c) => c.target === filter);
 
   return (
-    <div className="flex flex-col gap-6 rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xs">
+    <div className="flex flex-col gap-6 rounded-[20px] border border-hairline bg-elevated p-6 text-white sm:p-8">
       <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand">
-          <Play className="size-4 text-brand" />
-          <span>Verification & Quality Assurance</span>
+        <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-studio-cyan">
+          <Play className="size-4" />
+          <span>Verification &amp; Quality Assurance</span>
         </div>
-        <h3 className="text-xl font-bold tracking-tight text-zinc-900">
-          Automated Test Suites & Static Analysis
+        <h3 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          Automated Test Suites &amp; Static Analysis
         </h3>
-        <p className="text-xs leading-relaxed text-zinc-600">
-          Every layer of the platform contains automated verification. Execute unit tests, concurrent race checks, end-to-end browser workflows, and schema migrations against live Docker containers.
+        <p className="text-sm leading-relaxed text-[#C4C4C4]">
+          Every layer of the platform contains automated verification. Execute unit tests, concurrent race checks,
+          polyglot SDK suites, end-to-end browser workflows, and schema migrations against live Docker containers.
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-zinc-200 pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-hairline pb-4">
         {(
           [
             { id: "all", label: "All Suites" },
             { id: "api", label: "API Backend (Go)" },
             { id: "web", label: "Web Frontend (Next.js)" },
-            { id: "infra", label: "Infra (PostgreSQL)" },
+            { id: "infra", label: "Infra, CLI & SDKs" },
           ] as const
         ).map((tab) => {
           const isActive = filter === tab.id;
@@ -47,10 +47,10 @@ export function TestCommandsView({ commands }: TestCommandsViewProps) {
               type="button"
               onClick={() => setFilter(tab.id)}
               className={cn(
-                "rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all",
+                "rounded-[10px] px-3.5 py-2 text-xs font-semibold transition-colors",
                 isActive
-                  ? "bg-zinc-900 text-lime shadow-xs"
-                  : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900",
+                  ? "bg-lime text-ink"
+                  : "border border-hairline bg-void text-[#D8D8D8] hover:border-muted hover:text-white",
               )}
             >
               {tab.label}
@@ -63,23 +63,23 @@ export function TestCommandsView({ commands }: TestCommandsViewProps) {
         {filteredCommands.map((test) => (
           <div
             key={test.name}
-            className="flex flex-col justify-between gap-4 rounded-xl border border-zinc-200/90 bg-zinc-50/60 p-4 transition-all hover:border-zinc-300 hover:bg-zinc-50"
+            className="flex flex-col justify-between gap-4 rounded-[16px] border border-hairline bg-void/65 p-5"
           >
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-zinc-900">{test.name}</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-zinc-200/70 px-2 py-0.5 text-2xs font-mono font-semibold text-zinc-700">
-                  <Target className="size-2.5 text-brand" />
+                <span className="text-sm font-semibold text-white">{test.name}</span>
+                <span className="inline-flex items-center gap-1 rounded-[6px] border border-hairline bg-elevated px-2 py-0.5 font-mono text-[10px] font-semibold text-lime">
+                  <Target className="size-2.5" />
                   {test.target.toUpperCase()}
                 </span>
               </div>
-              <p className="text-xs leading-relaxed text-zinc-600">{test.purpose}</p>
+              <p className="text-xs leading-relaxed text-[#C4C4C4]">{test.purpose}</p>
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2.5">
               <CodeBlock code={test.command} title="terminal command" />
-              <div className="flex items-start gap-1.5 rounded-lg border border-emerald-200/70 bg-emerald-50/60 p-2 text-2xs text-emerald-800">
-                <CheckCircle2 className="mt-0.5 size-3 shrink-0 text-emerald-600" />
+              <div className="flex items-start gap-2 rounded-[10px] border border-lime/25 bg-lime/10 p-2.5 text-[11px] text-lime">
+                <CheckCircle2 className="mt-0.5 size-3.5 shrink-0" />
                 <span className="font-mono">{test.expectation}</span>
               </div>
             </div>
