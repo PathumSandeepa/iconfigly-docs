@@ -1,10 +1,11 @@
 import Image from "next/image";
+import logoImg from "../../../public/logo.png";
 import { cn } from "@/lib/utils";
 
 export function LogoMark({ className }: { readonly className?: string }) {
   return (
     <Image
-      src="/logo.png"
+      src={logoImg}
       alt=""
       width={512}
       height={512}

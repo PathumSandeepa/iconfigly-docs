@@ -25,14 +25,58 @@ interface HeroCard {
   readonly word: string;
   readonly line: string;
   readonly bg: string;
+  readonly graphic: "map" | "rotate" | "ship" | "watch";
 }
 
 const HERO_CARDS: readonly HeroCard[] = [
-  { step: "01", word: "Map", line: "your services and resources", bg: "bg-card-aqua" },
-  { step: "02", word: "Rotate", line: "secrets without downtime", bg: "bg-lime" },
-  { step: "03", word: "Ship", line: "config to running apps", bg: "bg-cream" },
-  { step: "04", word: "Watch", line: "every instance catch up", bg: "bg-studio-coral" },
+  { step: "01", word: "Map", line: "your services and resources", bg: "bg-card-aqua", graphic: "map" },
+  { step: "02", word: "Rotate", line: "secrets without downtime", bg: "bg-lime", graphic: "rotate" },
+  { step: "03", word: "Ship", line: "config to running apps", bg: "bg-cream", graphic: "ship" },
+  { step: "04", word: "Watch", line: "every instance catch up", bg: "bg-studio-coral", graphic: "watch" },
 ];
+
+function HeroCardGraphic({ kind }: { readonly kind: HeroCard["graphic"] }) {
+  if (kind === "map") {
+    return (
+      <svg viewBox="0 0 64 48" fill="none" aria-hidden className="h-11 w-14 text-ink/75 sm:h-12 sm:w-16">
+        <path d="M14 14L32 24M32 24L50 12M32 24L48 36M32 24L14 36" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="32" cy="24" r="6" fill="currentColor" />
+        <circle cx="14" cy="14" r="4.5" stroke="currentColor" strokeWidth="2" fill="none" />
+        <circle cx="50" cy="12" r="4.5" stroke="currentColor" strokeWidth="2" fill="none" />
+        <circle cx="48" cy="36" r="4.5" stroke="currentColor" strokeWidth="2" fill="none" />
+        <circle cx="14" cy="36" r="4.5" stroke="currentColor" strokeWidth="2" fill="none" />
+      </svg>
+    );
+  }
+  if (kind === "rotate") {
+    return (
+      <svg viewBox="0 0 64 48" fill="none" aria-hidden className="h-11 w-14 text-ink/75 sm:h-12 sm:w-16">
+        <path d="M22 14A14 14 0 1 1 18 28" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M18 10V17H25" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="32" cy="24" r="4" stroke="currentColor" strokeWidth="2.2" />
+        <path d="M36 24H42M40 24V27.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (kind === "ship") {
+    return (
+      <svg viewBox="0 0 64 48" fill="none" aria-hidden className="h-11 w-14 text-ink/75 sm:h-12 sm:w-16">
+        <rect x="10" y="20" width="28" height="20" rx="5" stroke="currentColor" strokeWidth="2.2" />
+        <path d="M17 28H31M17 34H25" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path d="M38 14L52 14L52 28" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M52 14L34 32" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 64 48" fill="none" aria-hidden className="h-11 w-14 text-ink/75 sm:h-12 sm:w-16">
+      <rect x="10" y="28" width="8" height="12" rx="2.5" fill="currentColor" fillOpacity="0.35" />
+      <rect x="22" y="22" width="8" height="18" rx="2.5" fill="currentColor" fillOpacity="0.55" />
+      <rect x="34" y="15" width="8" height="25" rx="2.5" fill="currentColor" fillOpacity="0.78" />
+      <rect x="46" y="8" width="8" height="32" rx="2.5" fill="currentColor" />
+    </svg>
+  );
+}
 
 export function HeroSection() {
   const appVersion = useAppVersion();
@@ -125,7 +169,10 @@ export function HeroSection() {
                 card.bg,
               )}
             >
-              <span className="font-mono text-base font-semibold opacity-60">{card.step}</span>
+              <div className="flex items-start justify-between gap-2">
+                <span className="font-mono text-base font-semibold opacity-60">{card.step}</span>
+                <HeroCardGraphic kind={card.graphic} />
+              </div>
               <div>
                 <p className="font-display text-5xl font-bold leading-none tracking-[-0.02em] sm:text-6xl">{card.word}</p>
                 <p className="mt-4 min-h-[3rem] text-base leading-snug sm:text-lg">{card.line}</p>
