@@ -34,12 +34,21 @@ const appVersion =
   resolveGitTagVersion() ||
   packageJson.version.replace(/^v/, "");
 
+const isGitHubPages = process.env.GITHUB_PAGES === "true";
+
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   devIndicators: false,
   env: {
     NEXT_PUBLIC_APP_VERSION: appVersion,
   },
+  ...(isGitHubPages
+    ? {
+        output: "export",
+        basePath: "/iconfigly-docs",
+        images: { unoptimized: true },
+      }
+    : {}),
 };
 
 export default nextConfig;
