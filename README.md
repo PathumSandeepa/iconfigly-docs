@@ -2,16 +2,16 @@
 
 # iconfigly-docs
 
-**Marketing site, engineering documentation, ADR catalog, and 9-phase blueprints for iconfigly.**
+**Marketing site, engineering documentation, ADR catalog, and blueprints for iconfigly.**
 
 [![Live Site](https://img.shields.io/badge/docs-live_on_GitHub_Pages-A7F175?style=flat-square&labelColor=0e1318)](https://pathumsandeepa.github.io/iconfigly-docs/)
-[![Release](https://img.shields.io/badge/release-v4.1.1-A7F175?style=flat-square&labelColor=0e1318)](https://github.com/PathumSandeepa/iconfigly-docs/releases)
+[![Release](https://img.shields.io/badge/release-v4.1.2-A7F175?style=flat-square&labelColor=0e1318)](https://github.com/PathumSandeepa/iconfigly-docs/releases)
 [![Next.js](https://img.shields.io/badge/Next.js-16.4-000000?style=flat-square&logo=next.js&logoColor=white&labelColor=0e1318)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.3-61DAFB?style=flat-square&logo=react&logoColor=black&labelColor=0e1318)](https://react.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white&labelColor=0e1318)](https://tailwindcss.com/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-white?style=flat-square&labelColor=0e1318)](https://opensource.org/licenses/MIT)
 
-[Live Website](https://pathumsandeepa.github.io/iconfigly-docs/) &middot; [Architecture & 39 ADRs](https://pathumsandeepa.github.io/iconfigly-docs/architecture) &middot; [Release Notes](https://pathumsandeepa.github.io/iconfigly-docs/releases) &middot; [9-Phase Roadmap](https://pathumsandeepa.github.io/iconfigly-docs/roadmap)
+[Live Website](https://pathumsandeepa.github.io/iconfigly-docs/) | [Architecture & 39 ADRs](https://pathumsandeepa.github.io/iconfigly-docs/architecture) | [Release Notes](https://pathumsandeepa.github.io/iconfigly-docs/releases) | [Roadmap](https://pathumsandeepa.github.io/iconfigly-docs/roadmap)
 
 </div>
 
@@ -19,20 +19,29 @@
 
 ## Overview
 
-`iconfigly-docs` hosts the public product website, technical documentation, interactive Architecture Decision Record (ADR) catalog, and formal Phase 1 through Phase 9 engineering blueprints for **iconfigly**. It is built with Next.js 16 (App Router), React 19, Tailwind CSS v4, and GSAP, and deploys automatically to **GitHub Pages** (static export) as well as **Vercel** and **Docker**.
+`iconfigly-docs` hosts the public product website, technical documentation, interactive Architecture Decision Record (ADR) catalog, and formal engineering blueprints for **iconfigly**. It is built with Next.js 16 (App Router), React 19, Tailwind CSS v4, and GSAP, and deploys automatically to **GitHub Pages** (static export) as well as **Vercel** and **Docker**.
 
 ---
 
 ## What's Inside
 
-- **Product & Marketing Home (`/`)**: High-contrast editorial landing page covering Phases 1–4 GA (`Map`, `Rotate`, `Ship`, `Watch`), interactive 4-pillar workbench switcher, defense-in-depth security model, and 3-step quick start.
+- **Product & Marketing Home (`/`)**: High-contrast editorial landing page covering `Map`, `Rotate`, `Ship`, and `Watch`, an interactive 4-pillar workbench switcher, defense-in-depth security model, and 3-step quick start.
 - **Architecture & ADRs (`/architecture`)**: 4-layer DDD anatomy, request lifecycle flow, 10 bounded contexts, security controls, and a searchable/filterable catalog of **ADR-001 through ADR-039**.
 - **Engineering Docs (`/docs`)**: Cross-platform OS execution guides (`macOS`, `Linux`, `Windows`), automated test suites, function-level code references, OpenBao secret engine guide, `iconfigly-cli` command manual, and Node.js / Go / Java 21 SDK docs.
-- **Release Notes (`/releases`)**: Verified sub-phase deliverables, metrics, ADRs, repositories, and API surfaces for `v1.0.0` through `v4.0.0`.
-- **9-Phase Roadmap (`/roadmap`)**: Visual roadmap tracking Phases 1–4 (Live) through Phases 5–9 (Planned).
-- **Engineering Blueprints (`phases/`)**: Complete markdown engineering plans from Phase 1 (Foundation Core) to Phase 9 (Policy Engine & Incident Lock-Down).
+- **Release Notes (`/releases`)**: Verified deliverables, metrics, ADRs, repositories, and API surfaces for `v1.0.0` through `v4.0.0`.
+- **Roadmap (`/roadmap`)**: Visual product roadmap showing shipped and planned capabilities.
+- **Engineering Blueprints (`phases/`)**: Detailed markdown engineering design documents for the platform.
 
-> **Adding a phase, release, or ADR?** Read [`CONTENT.md`](./CONTENT.md) — updates are content-only with built-in startup/build validation via `src/content/validate.ts`.
+> **Adding a release, roadmap entry, or ADR?** Read [`CONTENT.md`](./CONTENT.md). Updates are content-only with built-in startup/build validation via `src/content/validate.ts`.
+
+---
+
+## CLI & SDKs Covered
+
+- **[`iconfigly-cli`](https://github.com/PathumSandeepa/iconfigly-cli)**: Terminal tool (`iconfigly` / `icfg`) that runs local processes with configs and OpenBao secrets injected strictly in memory (no `.env` files on disk), diffs environments, inspects service context, and fetches ephemeral database credentials with optional `psql` launch.
+- **[`iconfigly-sdk-js`](https://github.com/PathumSandeepa/iconfigly-sdk-js)**: Zero-dependency Node.js and TypeScript SDK (`@iconfigly/sdk`) offering synchronous typed getters, conditional `ETag` polling, private `#bundle` storage, update/rotation/drift events, and automatic shutdown deregistration.
+- **[`iconfigly-sdk-go`](https://github.com/PathumSandeepa/iconfigly-sdk-go)**: Zero-dependency Go SDK storing the active bundle in an `atomic.Pointer` for lock-free reads, polling with `If-None-Match` ETags, sending jittered heartbeats, and deregistering on `Close(ctx)`.
+- **[`iconfigly-sdk-ja`](https://github.com/PathumSandeepa/iconfigly-sdk-ja)**: Two-module Maven SDK with a pure Java 21 client (`iconfigly-client`) and a Spring Boot 3.4 starter (`iconfigly-spring-boot-starter`) that loads config before bean initialization and normalizes keys for `@Value` and `@ConfigurationProperties`.
 
 ---
 
@@ -42,7 +51,7 @@
 .github/workflows/
 ├── pages.yml                 # Static export build & deploy to GitHub Pages
 └── release.yml               # Tag-triggered GHCR image & GitHub Release workflow
-phases/                       # Formal Phase 1–9 Engineering Blueprints (Markdown)
+phases/                       # Formal engineering blueprints (Markdown)
 public/
 └── logo.png                  # Shared brand mark (imported statically for basePath safety)
 src/
@@ -61,7 +70,7 @@ src/
 ├── content/                  # Single source of truth (facts.ts, home.ts, docs.ts, validate.ts)
 ├── domain/                   # Domain interfaces & content schemas
 └── lib/                      # Utilities, GSAP registration & SemVer resolver
-CONTENT.md                    # Guide for updating phases, releases, and ADRs
+CONTENT.md                    # Guide for updating roadmap, releases, and ADRs
 next.config.ts                # Conditional static export (GITHUB_PAGES=true)
 ```
 
@@ -121,7 +130,7 @@ docker exec -it iconfigly-docs npm run build
 | Variable | Default | Description |
 | :--- | :--- | :--- |
 | `PORT` | `3001` | Server listen port |
-| `API_URL` | — | Optional `iconfigly-api` URL for live `/health` version resolution |
+| `API_URL` | (optional) | `iconfigly-api` URL for live `/health` version resolution |
 | `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` | Target URL for **Launch Console** buttons |
 | `NEXT_PUBLIC_APP_VERSION` | git tag / `4.0.0` | Explicit platform version override |
 | `GITHUB_PAGES` | `false` | Set to `true` for GitHub Pages static export build |
@@ -140,7 +149,7 @@ docker exec -it iconfigly-docs npm run build
 
 | Repository | Role |
 | :--- | :--- |
-| [**iconfigly-docs**](https://github.com/PathumSandeepa/iconfigly-docs) | Marketing site, docs & 9-phase blueprints *(this repo)* |
+| [**iconfigly-docs**](https://github.com/PathumSandeepa/iconfigly-docs) | Marketing site, docs & engineering blueprints (this repo) |
 | [iconfigly-api](https://github.com/PathumSandeepa/iconfigly-api) | Go 1.27 modular monolith control-plane API |
 | [iconfigly-web](https://github.com/PathumSandeepa/iconfigly-web) | Next.js 16 web console |
 | [iconfigly-infra](https://github.com/PathumSandeepa/iconfigly-infra) | Docker Compose stack, OpenBao bootstrap & release orchestration |
@@ -148,7 +157,7 @@ docker exec -it iconfigly-docs npm run build
 | [iconfigly-sdk-js](https://github.com/PathumSandeepa/iconfigly-sdk-js) | Zero-dependency Node.js / TypeScript SDK (`@iconfigly/sdk`) |
 | [iconfigly-sdk-go](https://github.com/PathumSandeepa/iconfigly-sdk-go) | Zero-dependency Go SDK (`atomic.Pointer` snapshots) |
 | [iconfigly-sdk-ja](https://github.com/PathumSandeepa/iconfigly-sdk-ja) | Java 21 client & Spring Boot 3.4 Starter SDK |
-| [iconfigly-operator](https://github.com/PathumSandeepa/iconfigly-operator) | Kubernetes Operator (Phase 5) |
+| [iconfigly-operator](https://github.com/PathumSandeepa/iconfigly-operator) | Kubernetes Operator for `ServiceConfigBinding` CRDs |
 
 ---
 
